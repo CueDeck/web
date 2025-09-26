@@ -20,9 +20,10 @@ class DeviceController
 
     public function showDevices(): void
     {
+        global $twig;
         $model = new deviceModel();
         $devices = $model->getAllDevices();
-        // Call the view
+        echo $twig->render('DeviceView.html', ['dView' => $devices]); // Call the view
     }
 
     function error(): void
