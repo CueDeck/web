@@ -14,11 +14,15 @@ class ComposerStaticInita6287a55fe354aae4af95d1e4395c915
     public static $prefixLengthsPsr4 = array (
         'm' => 
         array (
-            'modeles\\' => 8,
+            'models\\' => 7,
+        ),
+        'e' => 
+        array (
+            'entities\\' => 9,
         ),
         'c' => 
         array (
-            'controleur\\' => 11,
+            'controller\\' => 11,
             'config\\' => 7,
         ),
         'T' => 
@@ -33,13 +37,17 @@ class ComposerStaticInita6287a55fe354aae4af95d1e4395c915
     );
 
     public static $prefixDirsPsr4 = array (
-        'modeles\\' => 
+        'models\\' => 
         array (
-            0 => __DIR__ . '/../..' . '/modeles',
+            0 => __DIR__ . '/../..' . '/models',
         ),
-        'controleur\\' => 
+        'entities\\' => 
         array (
-            0 => __DIR__ . '/../..' . '/controleur',
+            0 => __DIR__ . '/../..' . '/entities',
+        ),
+        'controller\\' => 
+        array (
+            0 => __DIR__ . '/../..' . '/controllers',
         ),
         'config\\' => 
         array (

@@ -1,13 +1,13 @@
 {
   "require": {
-    "twig/twig": "^3.0"
+    "twig/twig": "^3.0",
+    "ext-pdo": "*"
   },
   "autoload": {
     "psr-4": {
       "controller\\": "controllers/",
       "config\\": "config/",
       "models\\": "models/",
-      "views\\": "templates/views",
       "entities\\": "entities"
     }
   }

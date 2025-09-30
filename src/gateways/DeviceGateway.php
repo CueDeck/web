@@ -4,7 +4,7 @@ namespace Gateway;
 
 
 use Connection;
-use Entity\Device;
+use entities\Device;
 use PDO;
 
 /**

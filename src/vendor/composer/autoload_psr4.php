@@ -6,8 +6,9 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
-    'modeles\\' => array($baseDir . '/modeles'),
-    'controleur\\' => array($baseDir . '/controleur'),
+    'models\\' => array($baseDir . '/models'),
+    'entities\\' => array($baseDir . '/entities'),
+    'controller\\' => array($baseDir . '/controllers'),
     'config\\' => array($baseDir . '/config'),
     'Twig\\' => array($vendorDir . '/twig/twig/src'),
     'Symfony\\Polyfill\\Mbstring\\' => array($vendorDir . '/symfony/polyfill-mbstring'),
