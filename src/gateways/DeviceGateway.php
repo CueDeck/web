@@ -1,9 +1,8 @@
-﻿<?php
+<?php
 
-namespace Gateway;
+namespace gateways;
 
-
-use Connection;
+use config\Connection;
 use entities\Device;
 use PDO;
 
@@ -22,6 +21,7 @@ class DeviceGateway
     public function selectAll() : array
     {
         $query = "SELECT * FROM `Device`";
+        $devices = [];
 
         if ($this->con->executeQuery($query))
         {
@@ -36,9 +36,9 @@ class DeviceGateway
                     $value['model']
                 );
             }
+
             return $devices;
         }
-        return [];
     }
 
     /**

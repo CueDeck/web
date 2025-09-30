@@ -7,6 +7,7 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'models\\' => array($baseDir . '/models'),
+    'gateways\\' => array($baseDir . '/gateways'),
     'entities\\' => array($baseDir . '/entities'),
     'controller\\' => array($baseDir . '/controllers'),
     'config\\' => array($baseDir . '/config'),

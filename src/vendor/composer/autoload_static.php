@@ -16,6 +16,10 @@ class ComposerStaticInita6287a55fe354aae4af95d1e4395c915
         array (
             'models\\' => 7,
         ),
+        'g' => 
+        array (
+            'gateways\\' => 9,
+        ),
         'e' => 
         array (
             'entities\\' => 9,
@@ -40,6 +44,10 @@ class ComposerStaticInita6287a55fe354aae4af95d1e4395c915
         'models\\' => 
         array (
             0 => __DIR__ . '/../..' . '/models',
+        ),
+        'gateways\\' => 
+        array (
+            0 => __DIR__ . '/../..' . '/gateways',
         ),
         'entities\\' => 
         array (

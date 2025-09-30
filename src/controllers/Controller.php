@@ -1,7 +1,7 @@
-﻿<?php
+<?php
 namespace controller;
 
-use Model\DeviceModel;
+use models\DeviceModel;
 
 class Controller
 {
@@ -33,8 +33,10 @@ class Controller
     public function showDevices(): void
     {
         global $twig;
-        $model = new deviceModel();
-        //$devices = $model->getAllDevices();
-        echo $twig->render('DeviceView.html', ['dView' => $model->getAllDevices()]); // Call the view
+        $model = new DeviceModel();
+        echo $twig->render('DeviceView.html', [
+            'devices' => $model->getAllDevices()
+        ]);
+         // Call the view
     }
 }

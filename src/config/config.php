@@ -1,7 +1,7 @@
 <?php
 
 // DATABASE
-$db="mysql:host=londres.uca.local;dbname=dbgacoudelko";
+$dsn="mysql:host=londres.uca.local;dbname=dbgacoudelko";
 $user="gacoudelko";
 $passwd="achanger";
 // VIEWS
