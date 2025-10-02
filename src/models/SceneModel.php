@@ -7,9 +7,9 @@ class SceneModel{
     private array $data = array();
 
     public function getAllScene(): array {
-        global $db, $user, $passwd;
+        global $dsn, $user, $passwd;
 
-        $sceneGw = new \gateways\SceneGateway($db, $user, $passwd);
+        $sceneGw = new \gateways\SceneGateway($dsn, $user, $passwd);
         return $sceneGw->findAll();
     }
 }
