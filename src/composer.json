@@ -1,0 +1,14 @@
+{
+  "require": {
+    "twig/twig": "^3.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "controleurs\\": "controleurs/",
+      "config\\": "config/",
+      "models\\": "models/",
+      "entities\\": "entities/",
+      "gateways\\": "gateways/"
+    }
+  }
+}
