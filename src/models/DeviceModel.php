@@ -1,6 +1,5 @@
-﻿<?php
-
-namespace Model;
+<?php
+namespace models;
 
 use Gateway\DeviceGateway;
 

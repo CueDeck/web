@@ -1,6 +1,5 @@
-﻿<?php
-
-namespace Gateway;
+<?php
+namespace gateways;
 
 
 use Connection;
