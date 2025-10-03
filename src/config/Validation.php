@@ -3,39 +3,39 @@ namespace config;
 
 class Validation {
 
-static function val_action($action) {
+    static function val_action($action) {
 
-if (!isset($action)) {
-throw new \Exception('pas d\'action');
-    //on pourrait aussi utiliser
-//$action = $_GET['action'] ?? 'no';
-    // This is equivalent to:
-    //$action =  if (isset($_GET['action'])) $action=$_GET['action']  else $action='no';
-}
-}
-
-    static function val_form(string &$nom, string &$age, array &$dVueEreur) {
-
-        if (!isset($nom)||$nom=="") {
-            $dVueEreur[] =	"pas de nom";
-            $nom="";
+        if (!isset($action)) {
+        throw new \Exception('pas d\'action');
+            //on pourrait aussi utiliser
+            //$action = $_GET['action'] ?? 'no';
+            // This is equivalent to:
+            //$action =  if (isset($_GET['action'])) $action=$_GET['action']  else $action='no';
         }
+    }
+
+    static function val_formScene(string &$nom, int &$duree, int &$fadeIn, int &$fadeOut, int &$intensite, array &$dVueErreur) {
 
         if ($nom != filter_var($nom, FILTER_SANITIZE_FULL_SPECIAL_CHARS))
         {
-            $dVueEreur[] =	"testative d'injection de code (attaque sécurité)";
-            $nom="";
-
+            $dVueErreur[] =	"tentative d'injection de code (attaque sécurité)";
         }
 
-        if (!isset($age)||$age==""||!filter_var($age, FILTER_VALIDATE_INT)) {
-            $dVueEreur[] =	"pas d'age ";
-            $age=0;
+        if (!isset($duree)||!filter_var($duree, FILTER_VALIDATE_INT)) {
+            $duree=0;
+        }
+        if (!isset($fadeIn)||!filter_var($fadeIn, FILTER_VALIDATE_INT)) {
+            $fadeIn=0;
+        }
+        if (!isset($fadeOut)||!filter_var($fadeOut, FILTER_VALIDATE_INT)) {
+            $fadeOut=0;
+        }
+        if (!isset($intensite)||!filter_var($intensite, FILTER_VALIDATE_INT)) {
+            $intensite=255;
         }
 
     }
 
 }
 ?>
-
         

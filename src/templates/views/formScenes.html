@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ajouter une scene</title>
+  </head>
+
+  <body>
+    <h1>Ajouter une scène</h1>
+
+    {% if dvueErreur is defined and dvueErreur|length > 0 %}
+        <ul>
+            {% for err in dvueErreur %}
+                <li style="color:red">{{ err }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="post" action="index.php?action=ajouterScene">
+        <label>Nom :</label>
+        <input type="text" name="nom" required><br>
+
+        <label>Durée :</label>
+        <input type="number" name="duree"><br>
+
+        <label>Fade In :</label>
+        <input type="number" name="fadeIn" min="0" max="255"><br>
+
+        <label>Fade Out :</label>
+        <input type="number" name="fadeOut" min="0" max="255"><br>
+
+        <label>Intensité :</label>
+        <input type="number" name="intensite" min="0" max="255"><br>
+
+        <button type="submit">Créer</button>
+    </form>
+  </body>

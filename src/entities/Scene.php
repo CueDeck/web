@@ -8,7 +8,7 @@ class Scene{
     private int $intensité;
     private string $date;
     
-    public function __construct(string $nom, int $durée = 0, int $fadeIn=0, int $fadeOut = 0, int $intensité = 255, string $date){
+    public function __construct(string $nom, string $date, int $durée = 0, int $fadeIn=0, int $fadeOut = 0, int $intensité = 255){
         $this->setNom($nom);
         $this->setDurée($durée);
         $this->setFadeIn($fadeIn);
