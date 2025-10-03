@@ -8,6 +8,8 @@
     <body>
         <h2 align="center">List of devices</h2>
 
+        <a href="index.php?action=addDevice"><button>Ajouter un appareil</button></a>
+
         {% if devices is not empty %}
         <div class="device-list">
             {% for device in devices %}

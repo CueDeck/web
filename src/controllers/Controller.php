@@ -18,6 +18,12 @@ class Controller
                 case null:
                     $this->showDevices();
                     break;
+                case 'showDevices':
+                    $this->showDevices();
+                    break;
+                case 'addDevice':
+                    $this->addDevice();
+                    break;
                 default:
                     $dVueError[] = 'Erreur';
                     echo $twig->render();
@@ -30,13 +36,17 @@ class Controller
         }
         exit(0);
     }
-    public function showDevices(): void
+    private function showDevices(): void
     {
         global $twig;
         $model = new DeviceModel();
-        echo $twig->render('DeviceView.html', [
-            'devices' => $model->getAllDevices()
-        ]);
-         // Call the view
+        echo $twig->render('DeviceView.html', ['devices' => $model->getAllDevices()]); // Call the view
+    }
+
+    private function addDevice(): void
+    {
+        global $twig;
+        $model = new DeviceModel();
+        echo $twig->render('AddDeviceView.html');
     }
 }

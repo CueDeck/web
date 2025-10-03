@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="stylesheet" href="templates/css/index.css">
+        <title>Device View</title>
+    </head>
+    <body>
+        <h2 align="center">Adding a new device</h2>
+
+        <form method="post" name="myform" id="myform">
+            <table>
+                <tr>
+                    <td>Model</td>
+                    <td>
+                        <input name="txtNom" value="{{dVue.nom}}" type="text" size="20" />
+                    </td>
+                </tr>
+                <tr>
+                    <td>Brand</td>
+                    <td>
+                        <input name="txtAge" value="{{dVue.age}}" type="text" size="3" required/>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Address</td>
+                    <td>
+                        <input name="txtNom" value="{{dVue.nom}}" type="text" size="20" />
+                    </td>
+                </tr>
+            </table>
+            <table>
+                <tr>
+                    <td><input type="submit" value="Envoyer" /></td>
+                    <td><input type="reset" value="Rétablir" /></td>
+                    <td>
+                        <input type="button" value="Effacer" onclick="clearForm(this.form);"
+                        />
+                    </td>
+                </tr>
+            </table>
+            <!-- action !!!!!!!!!! -->
+            <input type="hidden" name="action" value="validationFormulaire" />
+        </form>
+
+
+    </body>
+</html>
