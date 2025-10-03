@@ -1,0 +1,29 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="stylesheet" href="templates/css/index.css">
+        <title>Device View</title>
+    </head>
+    <body>
+        <h2 align="center">List of devices</h2>
+
+        {% if devices is not empty %}
+        <div class="device-list">
+            {% for device in devices %}
+            <div class="device-card">
+                <div class="device-model">{{ device.getModel() }}</div>
+                <div class="device-details">
+                    ID: {{ device.getId() }} <br>
+                    Address: {{ device.getAddress() ?? 'N/A' }}
+                </div>
+                <div class="device-brand">{{ device.getBrand() }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No device found.</p>
+    {% endif %}
+        
+    </body>
+</html>

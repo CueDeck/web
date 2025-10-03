@@ -1,8 +1,10 @@
-﻿<?php
+<?php
 
-namespace Model;
+namespace models;
 
-use Gateway\DeviceGateway;
+use entities\Device;
+use gateways\DeviceGateway;
+use config\Connection;
 
 /**
  * @author Gabriel COUDEL-KOUMBA
@@ -11,7 +13,24 @@ class DeviceModel
 {
     private $gateway;
 
-    public function __construct() { $this->gateway = new DeviceGateway(); }
+    public function __construct() { 
+        global $dsn, $user, $passwd; 
+        $this->gateway = new DeviceGateway(new Connection($dsn,$user,$passwd)); 
+    }
 
-    public function getAllDevices() { return $this->gateway->selectAll(); }
+    public function getAllDevices(): array
+    {
+        $result = $this->gateway->selectAll();
+        $devices = [];
+        foreach ($result as $value)
+        {
+            $devices[] = new Device(
+                $value['id'],
+                $value['address'],
+                $value['brand'],
+                $value['model']
+            );
+        }
+        return $devices;
+    }
 }

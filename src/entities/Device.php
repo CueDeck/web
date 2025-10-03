@@ -1,6 +1,6 @@
-﻿<?php
+<?php
 
-namespace Entity;
+namespace entities;
 
 /**
  * @author Gabriel COUDEL-KOUMBA

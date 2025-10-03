@@ -1,10 +1,9 @@
 <?php
 
 // DATABASE
-$db="";
-$user="";
-$passwd="";
-
+$dsn="mysql:host=londres.uca.local;dbname=dbgacoudelko";
+$user="gacoudelko";
+$passwd="achanger";
 // VIEWS
 
 ?>
