@@ -21,24 +21,8 @@ class DeviceGateway
     public function selectAll() : array
     {
         $query = "SELECT * FROM `Device`";
-        $devices = [];
-
-        if ($this->con->executeQuery($query))
-        {
-            $result = $this->con->getResults();
-
-            foreach ($result as $value)
-            {
-                $devices[] = new Device(
-                    $value['id'],
-                    $value['address'],
-                    $value['brand'],
-                    $value['model']
-                );
-            }
-
-            return $devices;
-        }
+        $this->con->executeQuery($query);
+        return $this->con->getResults();
     }
 
     /**

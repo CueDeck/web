@@ -2,6 +2,7 @@
 
 namespace models;
 
+use entities\Device;
 use gateways\DeviceGateway;
 use config\Connection;
 
@@ -18,7 +19,18 @@ class DeviceModel
     }
 
     public function getAllDevices(): array
-    { 
-        return $this->gateway->selectAll(); 
+    {
+        $result = $this->gateway->selectAll();
+        $devices = [];
+        foreach ($result as $value)
+        {
+            $devices[] = new Device(
+                $value['id'],
+                $value['address'],
+                $value['brand'],
+                $value['model']
+            );
+        }
+        return $devices;
     }
 }
