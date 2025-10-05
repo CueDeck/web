@@ -28,9 +28,15 @@ class DeviceModel
                 $value['id'],
                 $value['address'],
                 $value['brand'],
-                $value['model']
+                $value['model'],
+                $value['type']
             );
         }
         return $devices;
+    }
+
+    public function addDevice(Device $device): bool
+    {
+        return $this->gateway->insertDevice($device);
     }
 }

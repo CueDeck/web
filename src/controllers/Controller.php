@@ -1,6 +1,8 @@
 <?php
 namespace controller;
 
+use config\Validation;
+use entities\Device;
 use models\DeviceModel;
 
 class Controller
@@ -15,38 +17,62 @@ class Controller
             $action = $_REQUEST['action'] ?? null;
 
             switch ($action) {
-                case null:
-                    $this->showDevices();
-                    break;
                 case 'showDevices':
-                    $this->showDevices();
+                case null:
+                    $this->showDevices($dVueError);
                     break;
-                case 'addDevice':
-                    $this->addDevice();
+                case 'addDeviceForm':
+                    $this->addDeviceForm($dVueError);
+                    break;
+                case 'validationFormDevice':
+                    $this->addDevice($dVueError);
                     break;
                 default:
                     $dVueError[] = 'Erreur';
-                    echo $twig->render();
+                    echo $twig->render('Error.html', ['dVueError' => $dVueError]);
             }
-        } catch (PDOexection $e){
+        } catch (PDOException $e){
             $dVueError[] = 'Erreur BDD';
         } catch (Exception $e2){
             $dVueError[] = 'Erreur';
-            echo $twig->render('er', ['dVueError' => $dVueError]);
+            echo $twig->render('Error.html', ['dVueError' => $dVueError]);
         }
         exit(0);
     }
-    private function showDevices(): void
+    private function showDevices(array $dVueError = []): void
     {
         global $twig;
         $model = new DeviceModel();
         echo $twig->render('DeviceView.html', ['devices' => $model->getAllDevices()]); // Call the view
     }
 
-    private function addDevice(): void
+    private function addDeviceForm(array $dVueError = []): void
     {
         global $twig;
-        $model = new DeviceModel();
         echo $twig->render('AddDeviceView.html');
     }
+
+    private function addDevice(array $dVueError = []): void
+    {
+        global $twig;
+
+        $model = $_POST['model'];
+        $brand = $_POST['brand'];
+        $type = $_POST['type'] ?? null;
+        $address = isset($_POST['address']) ? (int)$_POST['address'] : null;
+
+        try {
+            Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
+        } catch (\Exception $e) {
+            $dVueError[] = $e->getMessage();
+            echo $twig->render('AddDeviceView.html', ['dVueError' => $dVueError]);
+            return;
+        }
+
+        $device = new Device(1, $address, $brand, $model, $type);
+        $deviceModel = new DeviceModel();
+        $deviceModel->addDevice($device);
+        $this->showDevices();
+    }
+
 }

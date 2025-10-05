@@ -6,9 +6,25 @@
         <title>Device View</title>
     </head>
     <body>
-        <h2 align="center">List of devices</h2>
+        <header class="app-header">
+            <div class="header-left">
+                <div class="circle"></div>
+            </div>
+            <nav class="header-nav">
+                <a href="#">Fixtures</a>
+                <a href="#">Function</a>
+                <a href="#">Virtual Console</a>
+            </nav>
+            <div class="header-right">
+                <div class="circle">
+                    <span class="profile-icon">👤</span>
+                </div>
+            </div>
+        </header>
 
-        <a href="index.php?action=addDevice"><button>Ajouter un appareil</button></a>
+    <h2 align="center">List of devices</h2>
+
+        <a href="index.php?action=addDeviceForm"><button>Ajouter un appareil</button></a>
 
         {% if devices is not empty %}
         <div class="device-list">
@@ -17,6 +33,7 @@
                 <div class="device-model">{{ device.getModel() }}</div>
                 <div class="device-details">
                     ID: {{ device.getId() }} <br>
+                    Type: {{ device.getType() ?? 'N/A' }} <br>
                     Address: {{ device.getAddress() ?? 'N/A' }}
                 </div>
                 <div class="device-brand">{{ device.getBrand() }}</div>

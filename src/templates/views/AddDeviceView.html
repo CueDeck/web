@@ -6,26 +6,49 @@
         <title>Device View</title>
     </head>
     <body>
+        <header class="app-header">
+            <div class="header-left">
+                <div class="circle"></div>
+            </div>
+            <nav class="header-nav">
+                <a href="#">Fixtures</a>
+                <a href="#">Function</a>
+                <a href="#">Virtual Console</a>
+            </nav>
+            <div class="header-right">
+                <div class="circle">
+                    <span class="profile-icon">👤</span>
+                </div>
+            </div>
+        </header>
         <h2 align="center">Adding a new device</h2>
 
-        <form method="post" name="myform" id="myform">
+        <a href="index.php"><button>Retour</button></a>
+
+        <form method="post" name="deviceForm" id="deviceForm">
             <table>
                 <tr>
                     <td>Model</td>
                     <td>
-                        <input name="txtNom" value="{{dVue.nom}}" type="text" size="20" />
+                        <input name="model" type="text" size="20" required/>
                     </td>
                 </tr>
                 <tr>
                     <td>Brand</td>
                     <td>
-                        <input name="txtAge" value="{{dVue.age}}" type="text" size="3" required/>
+                        <input name="brand" type="text" size="20" required/>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Type</td>
+                    <td>
+                        <input name="type" type="text" size="20"/>
                     </td>
                 </tr>
                 <tr>
                     <td>Address</td>
                     <td>
-                        <input name="txtNom" value="{{dVue.nom}}" type="text" size="20" />
+                        <input name="address" type="text" size="3" />
                     </td>
                 </tr>
             </table>
@@ -40,7 +63,7 @@
                 </tr>
             </table>
             <!-- action !!!!!!!!!! -->
-            <input type="hidden" name="action" value="validationFormulaire" />
+            <input type="hidden" name="action" value="validationFormDevice" />
         </form>
 
 

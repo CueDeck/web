@@ -28,6 +28,11 @@ class Device
      */
     public function getAddress() { return $this->address; }
 
+    /**
+     * @return mixed
+     */
+    public function getType() { return $this->type; }
+
     // SETTERS
     /**
      * @param mixed $brand
@@ -49,10 +54,16 @@ class Device
      */
     public function setAddress($address) { $this->address = $address; }
 
+    /**
+     * @param mixed $type
+     */
+    public function setType($type) { $this->type = $type; }
+
     private $id;
     private $model;
     private $brand;
     private $address;
+    private $type;
 
     /**
      * @param $id
@@ -60,11 +71,12 @@ class Device
      * @param $brand
      * @param $model
      */
-    public function __construct($id, $address, $brand, $model)
+    public function __construct($id, $address, $brand, $model, $type)
     {
         $this->id = $id;
         $this->address = $address;
         $this->brand = $brand;
         $this->model = $model;
+        $this->type = $type;
     }
 }
