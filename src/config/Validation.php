@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 namespace config;
 
 class Validation {
@@ -27,8 +27,13 @@ class Validation {
             $errorView[] = "code injection attempt";
         }
 
+        if($type == "")
+        {
+            $type = NULL;
+        }
+
         if (!isset($address) || !filter_var($address, FILTER_VALIDATE_INT)) {
-            $address=0;
+            $address=NULL;
         }
     }
 

@@ -56,10 +56,11 @@ class Controller
     {
         global $twig;
 
+        $id = NULL;
         $model = $_POST['model'];
         $brand = $_POST['brand'];
-        $type = $_POST['type'] ?? null;
-        $address = isset($_POST['address']) ? (int)$_POST['address'] : null;
+        $type = $_POST['type'] ?? NULL;
+        $address = isset($_POST['address']) ? (int)$_POST['address'] : NULL;
 
         try {
             Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
@@ -69,7 +70,7 @@ class Controller
             return;
         }
 
-        $device = new Device(1, $address, $brand, $model, $type);
+        $device = new Device($id, $address, $brand, $model, $type);
         $deviceModel = new DeviceModel();
         $deviceModel->addDevice($device);
         $this->showDevices();
