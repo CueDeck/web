@@ -1,0 +1,35 @@
+<?php
+
+namespace models;
+
+use Entity\Config;
+use Gateway\ConfigGateway;
+use config\Connection;
+
+
+class ConfigModel
+{
+    private $gateway;
+
+    public function __construct()
+    {
+        global $dsn, $user, $passwd;
+        $this->gateway = new ConfigGateway(new Connection($dsn, $user, $passwd));
+    }
+
+    public function getAllConfig(): array
+    {
+        $result = $this->gateway->selectAll();
+        $config = [];
+        foreach ($result as $val)
+        {
+            $config[] = new Config(
+                $val['scene'],
+                $val['canal'],
+                $val['value'],
+            );
+        }
+        return $config;
+    }
+
+}
