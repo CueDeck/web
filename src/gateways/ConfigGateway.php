@@ -1,9 +1,9 @@
 <?php
 
-namespace Gateway;
+namespace gateways;
 
 use config\Connection;
-use Entity\Config;
+use entities\Config;
 use PDO;
 
 /**

@@ -2,6 +2,8 @@
 
 namespace config;
 
+use PDO;
+
 class Connection extends PDO { 
 
 private $stmt;

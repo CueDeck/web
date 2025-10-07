@@ -2,8 +2,8 @@
 
 namespace models;
 
-use Entity\Config;
-use Gateway\ConfigGateway;
+use entities\Config;
+use gateways\ConfigGateway;
 use config\Connection;
 
 
