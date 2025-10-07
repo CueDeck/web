@@ -25,8 +25,9 @@
     <h2 align="center">List of devices</h2>
 
         <div align="center">
-            <a href="index.php?action=addDeviceForm"><button>Ajouter un appareil</button></a>
-            <a href="index.php?action=addDeviceForm"><button>Supprimer un appareil</button></a>
+            <a href="index.php?action=addDeviceForm"><button class="device_button">+</button></a>
+            <a href="index.php?action="><button class="device_button">-</button></a>
+            <a href="index.php?action="><button class="device_button">⚙️</button></a>
         </div>
         {% if devices is not empty %}
         <div class="device-list">

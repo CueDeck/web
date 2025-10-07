@@ -25,12 +25,17 @@ class DeviceGateway
         return $this->con->getResults();
     }
 
+    public function selectDevice() 
+    {
+        $query = "SElECT * FROM `Device` WHERE ";
+    }
+
     /**
      * Implies that a verification was made before calling the function
      * @param Device $device The device we want to add to the DB
      * @return bool If the insert was successfully done or not
      */
-    public function insertDevice(Device $device) {
+    public function insertDevice(Device $device) : bool {
         $query = "INSERT INTO `Device`(`id`, `model`, `brand`, `type`, `address`) VALUES (:id, :model, :brand, :type, :address)";
         $parameters = [
             'id' => [$device->getId(), PDO::PARAM_NULL],
