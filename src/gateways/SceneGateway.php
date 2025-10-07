@@ -5,6 +5,10 @@ use config\Connection;
 use entities\Scene;
 use PDO;
 
+/**
+ * @author Eliot CHIEZE
+ */
+
 class SceneGateway{
     private Connection $co;
 
@@ -31,7 +35,7 @@ class SceneGateway{
 
         $scenes = [];
         foreach ($rows as $row) {
-            $scene = new Scene( $row['nom'],$row['date'],$row['duree'],$row['fadeIn'],$row['fadeOut'],$row['intensite']);
+            $scene = new Scene( $row['id'], $row['nom'],$row['date'],$row['duree'],$row['fadeIn'],$row['fadeOut'],$row['intensite']);
             $scenes[] = $scene;
         }
         return $scenes;
@@ -43,7 +47,7 @@ class SceneGateway{
         $rows = $this->co->getResults();
         $scenes = [];
         foreach ($rows as $row) {
-            $scene = new Scene($row['nom'],$row['date'],$row['durée'],$row['fadeIn'],$row['fadeOut'],$row['intensité']);
+            $scene = new Scene($row['id'], $row['nom'],$row['date'],$row['durée'],$row['fadeIn'],$row['fadeOut'],$row['intensité']);
             $scenes[] = $scene;
         }
         return $scenes;
@@ -64,7 +68,8 @@ class SceneGateway{
             ':fadeIn'    => [$scene->getFadeIn(),    PDO::PARAM_INT],
             ':fadeOut'   => [$scene->getFadeOut(),   PDO::PARAM_INT],
             ':intensite' => [$scene->getIntensité(), PDO::PARAM_INT],
-            ':date'      => [$scene->getDate(),      PDO::PARAM_STR]
+            ':date'      => [$scene->getDate(),      PDO::PARAM_STR],
+            ':id'        => [$scene->getId(), PDO::PARAM_INT]
         ]);
     }
 

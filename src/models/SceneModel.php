@@ -6,6 +6,10 @@ use \gateways\SceneGateway;
 
 require_once __DIR__ . '/../config/config.php';
 
+/**
+ * @author Eliot CHIEZE
+ */
+
 class SceneModel{
     private SceneGateway $gateway;
 
@@ -19,9 +23,19 @@ class SceneModel{
         return $this->gateway->findAll();
     }
 
-    public function ajouterScene(Scene $scene){
+    public function ajouterScene(?int $id, string $nom, string $date, int $duree, int $fadeIn, int $fadeOut, int $intensite){
+        $scene = new Scene($id, $nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
         $this->gateway->insert($scene);
-    } 
+    }
+    
+    public function supprimerScene(int $id){
+        $this->gateway->delete($id);
+    }
+
+    public function modifierScene(?int $id, string $nom, string $date, int $duree, int $fadeIn, int $fadeOut, int $intensite){
+        $scene = new Scene($id, $nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
+        $this->gateway->update($scene);
+    }
 }
 
 

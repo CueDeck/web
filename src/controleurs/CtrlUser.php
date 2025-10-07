@@ -1,7 +1,6 @@
 <?php
 namespace controleurs;
 
-use entities\Scene;
 use models\SceneModel;
 use Exception;
 use PDOException;
@@ -41,6 +40,14 @@ class CtrlUser
                     $this->AjouterScenes($dvueErreur);
                     break;
 
+                case 'supprimerScenes':
+                    $this->SupprimerScenes($dvueErreur);
+                    break;
+
+                case 'modifierScene':
+                    $this->ModifierScene($dvueErreur);
+                    break;
+
                     //mauvaise action
                 default:
                     $dvueErreur[] = "Erreur d'appel php";
@@ -77,10 +84,10 @@ class CtrlUser
     public function AjouterScenesForm(array $dvueErreur = []) {
         global $twig;
 
-        echo $twig->render('formScenes.html', ['dvueErreur' => $dvueErreur]);
+        echo $twig->render('formScenes.html', ['dvueErreur' => $dvueErreur, 'modif' => false]);
     } 
 
-    public function AjouterScenes(array $dvueErreur = []) {
+    public function AjouterScenes(array $dvueErreur = []): void {
         global $twig;
 
         $nom = $_POST['nom'] ?? null;
@@ -96,11 +103,53 @@ class CtrlUser
             return;
         }
 
-        $scene = new Scene($nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
         $model = new SceneModel();
-        $model->ajouterScene($scene);
+        $model->ajouterScene(null,$nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
         $this->AfficheTtScenes();
+    }
 
+    public function SupprimerScenes(array $dvueErreur = []): void {
+        global $twig;
+
+        $ids = $_POST['ids'];
+
+        if (empty($ids)) {
+            $dvueErreur[] = "Aucune scène sélectionnée pour suppression.";
+            $this->AfficheTtScenes($dvueErreur);
+            return;
+        }
+
+        try {
+            $model = new SceneModel();
+            foreach ($ids as $id) {
+                $model->supprimerScene( $id );
+            }
+            $this->AfficheTtScenes();
+        } catch (Exception $e) {
+            $dvueErreur[] = "Erreur lors de la suppression : " . $e->getMessage();
+            echo $twig->render('erreur.html', ['dvueErreur' => $dvueErreur]);
+        }
+    }
+
+    public function ModifierScene(array $dvueErreur = []): void {
+        global $twig;
+
+        $nom = $_POST['nom'] ?? null;
+        $duree = (int) $_POST['duree'] ?? null;
+        $fadeIn = (int) $_POST['fadeIn'] ?? null;
+        $fadeOut = (int) $_POST['fadeOut'] ?? null;
+        $intensite = (int) $_POST['intensite'] ?? null;
+        $date = date('Y-m-d');
+
+        Validation::val_formScene($nom, $duree, $fadeIn, $fadeOut, $intensite, $dvueErreur);
+        if (!empty($dvueErreur)) {
+            echo $twig->render('formScenes.html', ['dvueErreur' => $dvueErreur]);
+            return;
+        }
+
+        $model = new SceneModel();
+        $model->ajouterScene(null, $nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
+        $this->AfficheTtScenes();
     }
 
 }//fin class

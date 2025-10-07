@@ -9,13 +9,21 @@
  <body>
     <h1>Liste des Scènes</h1>
     <a href="index.php?action=ajouterSceneForm">+</a>
+    
     {% if tabScene is not empty %}
-    <p>Il y as des scenes</p>
-      {% for scene in tabScene %}
-        <p>{{scene.nom}} {{scene.durée}}s</p>
-      {% endfor %}
+      <form method="post" action="index.php?action=supprimerScenes">
+          <p>Sélectionne les scènes à supprimer :</p>
+          {% for scene in tabScene %}
+            <div>
+              <input type="checkbox" name="ids[]" value="{{ scene.id }}">
+              {{ scene.nom }} ({{ scene.date }})
+              <a href="index.php?action=ajouterSceneForm">modif</a>
+            </div>
+          {% endfor %}
+          <button type="submit">Supprimer sélection</button>
+      </form>
     {% else %}
-        <p>Aucune scènes enregistrées</p>
+      <p>Aucune scène enregistrée</p>
     {% endif %}
   </body>
 </html>

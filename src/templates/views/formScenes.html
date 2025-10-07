@@ -17,7 +17,7 @@
         </ul>
     {% endif %}
 
-    <form method="post" action="index.php?action=ajouterScene">
+    <form method="post" action="{{ modif ? 'index.php?action=ajouterScene' : 'index.php?action=modifierScene' }}">
         <label>Nom :</label>
         <input type="text" name="nom" required><br>
 

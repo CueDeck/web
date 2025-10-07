@@ -1,6 +1,11 @@
 <?php 
 namespace entities;
+
+/**
+ * @author Eliot CHIEZE
+ */
 class Scene{
+    private ?int $id;
     private string $nom;
     private int $durée;
     private int $fadeOut;
@@ -8,13 +13,34 @@ class Scene{
     private int $intensité;
     private string $date;
     
-    public function __construct(string $nom, string $date, int $durée = 0, int $fadeIn=0, int $fadeOut = 0, int $intensité = 255){
+    public function __construct(?int $id, string $nom, string $date, int $durée = 0, int $fadeIn=0, int $fadeOut = 0, int $intensité = 255){
+        $this->id = $id;
         $this->setNom($nom);
         $this->setDurée($durée);
         $this->setFadeIn($fadeIn);
         $this->setFadeOut($fadeOut);
         $this->setIntensité($intensité);
         $this->setDate($date);
+    }
+
+    /**
+     * Get the value of id
+     */ 
+    public function getId()
+    {
+        return $this->id;
+    }
+
+    /**
+     * Set the value of id
+     *
+     * @return  self
+     */ 
+    public function setId($id)
+    {
+        $this->id = $id;
+
+        return $this;
     }
 
     /**

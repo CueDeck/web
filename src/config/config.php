@@ -1,8 +1,8 @@
 <?php
 
 // DATABASE
-$dsn="mysql:host=londres.uca.local;dbname=dbelchieze";
-$user="elchieze";
+$dsn="mysql:host=londres.uca.local;dbname=dbgacoudelko";
+$user="gacoudelko";
 $passwd="achanger";
 // VIEWS
 
