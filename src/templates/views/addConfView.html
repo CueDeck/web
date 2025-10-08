@@ -1,11 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <link rel="stylesheet" href="templates/css/config.css">
-    <title>Add conf</title>
-</head>
-<body>
+{% extends 'base.html' %}
+
+{% block title %} Ajouter des configuration {% endblock %}
+
+{% block body %}
+
+    <h2 id="title"> Ajouter des configurations </h2>
 
     <a href="index.php"><button> Retour </button></a>
 
@@ -20,9 +19,14 @@
         </div>
         <div class="confForm">
             <label> Valeur :</label>
-            <input name="valeur" type="text" size="20" required/>
+            <input name="value" type="text" size="20" required/>
         </div>
+        <div>
+            <input type="submit" value="Envoyer" />
+            <input type="reset" value="Rétablir" />
+            <input type="button" value="Effacer" onclick="clearForm(this.form);" />
+        </div>
+        <input type="hidden" name="action" value="validationFormConf" />
     </form>
 
-</body>
-</html>
+{% endblock %}

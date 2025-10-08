@@ -1,0 +1,74 @@
+<?php
+namespace config;
+
+class Validation {
+
+    static function val_action($action) {
+
+        if (!isset($action)) {
+            throw new \Exception('pas d\'action');
+            //on pourrait aussi utiliser
+            //$action = $_GET['action'] ?? 'no';
+            // This is equivalent to:
+            //$action =  if (isset($_GET['action'])) $action=$_GET['action']  else $action='no';
+        }
+    }
+
+    static function val_formDevice(string &$model, string &$brand, string &$type, int &$address, array &$errorView) {
+        if ($model != filter_var($model, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
+            $errorView[] = "code injection attempt";
+        }
+
+        if ($brand != filter_var($model, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
+            $errorView[] = "code injection attempt";
+        }
+
+        if ($type != filter_var($type, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
+            $errorView[] = "code injection attempt";
+        }
+
+        if($type == "")
+        {
+            $type = NULL;
+        }
+
+        if (!isset($address) || !filter_var($address, FILTER_VALIDATE_INT)) {
+            $address=NULL;
+        }
+    }
+
+    static function val_formScene(string &$nom, int &$duree, int &$fadeIn, int &$fadeOut, int &$intensite, array &$dVueErreur) {
+
+        if ($nom != filter_var($nom, FILTER_SANITIZE_FULL_SPECIAL_CHARS))
+        {
+            $dVueErreur[] =	"tentative d'injection de code (attaque sécurité)";
+        }
+
+        if (!isset($duree)||!filter_var($duree, FILTER_VALIDATE_INT)) {
+            $duree=0;
+        }
+        if (!isset($fadeIn)||!filter_var($fadeIn, FILTER_VALIDATE_INT)) {
+            $fadeIn=0;
+        }
+        if (!isset($fadeOut)||!filter_var($fadeOut, FILTER_VALIDATE_INT)) {
+            $fadeOut=0;
+        }
+        if (!isset($intensite)||!filter_var($intensite, FILTER_VALIDATE_INT)) {
+            $intensite=255;
+        }
+
+    }
+
+    static function val_formConf(int &$scene, int &$canal, int &$value, array &$cVueError){
+        if (!isset($scene)||!filter_var($scene, FILTER_VALIDATE_INT)){
+            $cVueError[] = "Seulement des nombres sont acceptés dans ce champs !!";
+        }
+        if (!isset($canal)||!filter_var($scene, FILTER_VALIDATE_INT)){
+            $cVueError[] = "Seulement des nombres sont acceptés dans ce champs !!";
+        }
+        if (!isset($value)||!filter_var($scene, FILTER_VALIDATE_INT)){
+            $cVueError[] = "Seulement des nombres sont acceptés dans ce champs !!";
+        }
+    }
+
+}

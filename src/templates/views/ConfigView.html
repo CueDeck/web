@@ -16,9 +16,10 @@
 
 
         {% if configurations is not empty %}
-        <div id="conf">
+        <div>
             {% for config in configurations %}
-            <div>
+            <div id="conf">
+                <a href="index.php?action=supprimerConfig&scene={{config.scene}}"><button class="conf_button">🗑️</button></a>
                 Scène : {{ config.getScene() }} <br>
                 Canal : {{ config.getCanal() }} <br>
                 Value : {{ config.getValue() }}

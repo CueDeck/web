@@ -34,7 +34,7 @@ class ConfigGateway
      * @param Config $conf The config we want to add to the DB
      * @return bool If the insert was successfully done or not
      */
-    public function insertConfig(Config $conf)
+    public function insertConfig(Config $conf) : bool
     {
         $query = "INSERT INTO `Configuration` (scene, canal, value) VALUE (:scene, :canal, :value)";
         $parameters = [
@@ -44,6 +44,19 @@ class ConfigGateway
         ];
 
         return $this->con->executeQuery($query, $parameters);
+    }
+
+    /**
+     * Implies that a verification was made before calling the function
+     * @param int $scene The scene we want to delete to the DB
+     * @return bool If delete was successfully done or not
+     */
+    public function deleteConfig(int $scene) : bool
+    {
+        $query = "DELETE FROM `Configuration` WHERE scene = :scene";
+        $params = [':scene' => [$scene, PDO::PARAM_INT]];
+
+        return $this->con->executeQuery($query, $params);
     }
 
 }

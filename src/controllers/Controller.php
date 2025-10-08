@@ -2,9 +2,11 @@
 
 namespace controller;
 
+use config\Validation;
+use entities\Config;
 use models\ConfigModel;
-use models\DeviceModel;
-use PDO;
+use PDOException;
+use Exception;
 
 class Controller
 {
@@ -12,7 +14,7 @@ class Controller
         global $twig;
         session_start();
 
-        $dVueError = [];
+        $cVueError = [];
 
         try {
             $action = $_REQUEST['action'] ?? null;
@@ -23,20 +25,28 @@ class Controller
                     $this->showConfig();
                     break;
                 case 'addConfForm':
-                    $this->addConfForm($dVueError);
+                    $this->addConfForm($cVueError);
+                    break;
+                case 'validationFormConf':
+                    $this->addConf($cVueError);
+                    break;
+                case 'supprimerConfig':
+                    $this->supprimerConfig($cVueError);
+                    break;
                 default:
-                    $dVueError[] = 'Erreur';
-                    echo $twig->render();
+                    $cVueError[] = 'Erreur';
+                    echo $twig->render('Error.html', ['cVueError' => $cVueError]);
+                    echo $cVueError[0];
             }
-        } catch (PDOexection $e){
-            $dVueError[] = 'Erreur BDD';
+        } catch (PDOException $e){
+            $cVueError[] = 'Erreur BDD';
         } catch (Exception $e2){
-            $dVueError[] = 'Erreur';
-            echo $twig->render('er', ['dVueError' => $dVueError]);
+            $cVueError[] = 'Erreur';
+            echo $twig->render('Error.html', ['cVueError' => $cVueError]);
         }
         exit(0);
     }
-    public function showDevices(): void
+/**    public function showDevices(): void
     {
         global $twig;
         $model = new DeviceModel();
@@ -45,6 +55,7 @@ class Controller
         ]);
         // Call the view
     }
+ * */
 
     private function showConfig()
     {
@@ -58,6 +69,37 @@ class Controller
     private function addConfForm(array $vueError = []){
         global $twig;
         echo $twig->render('addConfView.html');
+    }
+
+    private function addConf(array $vueError = []){
+        global $twig;
+
+        $scene = $_POST['scene'];
+        $canal = $_POST['canal'];
+        $value = $_POST['value'];
+
+        try {
+            $cVueError = [];
+            Validation::val_formConf($scene, $canal, $value, $cVueError);
+        }
+        catch (Exception $e){
+            $cVueError[] = $e->getMessage();
+            echo $twig->render('addConfView.html', ['dVueError' => $cVueError]);
+            return;
+        }
+
+        $conf = new Config($scene, $canal, $value);
+        $confModel = new ConfigModel();
+        $confModel->addConf($conf);
+        $this->showConfig();
+    }
+
+    private function supprimerConfig(array $vueError = [])
+    {
+        $scene = $_REQUEST['scene'];
+        $confModel = new ConfigModel();
+        $confModel->deleteConf($scene);
+        $this->showConfig();
     }
 
 }

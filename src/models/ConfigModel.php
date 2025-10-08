@@ -36,4 +36,8 @@ class ConfigModel
         return $this->gateway->insertConfig($conf);
     }
 
+    public function deleteConf(int $scene): bool{
+        return $this->gateway->deleteConfig($scene);
+    }
+
 }
