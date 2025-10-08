@@ -37,7 +37,7 @@ class DeviceGateway
      * @param Device $device The device we want to add to the DB
      * @return bool If the insert was successfully done or not
      */
-    public function insertDevice(Device $device) : bool {
+    public function insertDevice(Device $device) {
         $query = "INSERT INTO `Device`(`id`, `model`, `brand`, `type`, `address`) VALUES (:id, :model, :brand, :type, :address)";
         $parameters = [
             'id' => [$device->getId(), PDO::PARAM_NULL],
@@ -47,6 +47,11 @@ class DeviceGateway
             ':address' => [$device->getAddress(), $device->getType() == null ? PDO::PARAM_NULL : PDO::PARAM_INT],
         ];
 
-        return $this->con->executeQuery($query, $parameters);
+        $this->con->executeQuery($query, $parameters);
+        return $this->con->lastInsertId();
+    }
+
+    public function deleteDevice(Device $device) {
+
     }
 }

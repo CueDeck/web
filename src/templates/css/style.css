@@ -15,6 +15,25 @@
     flex-direction: column;
     justify-content: space-between;
 }
+.device-card:hover {
+    transform: translateX(4px) translateY(-4px);
+    box-shadow: 0 6px 6px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease-in-out;
+}
+
+.device-actions {
+    position: absolute;
+    top: 0;
+    right: 0.8rem;
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #333;
+    /*visibility: hidden;*/
+}
+
+.device-actions:hover {
+    visibility: visible;
+}
 
 .device-model {
     position: absolute;
@@ -39,24 +58,23 @@
     color: #444;
 }
 
-.device_button {
+.special_button {
     margin-right: 4px;
     font-size: 16px;
-    width: 26px;
+    min-width: 26px;
     padding: 4px;
     border: 1px solid #000;
     box-shadow: -4px 4px 4px rgba(0, 0, 0, 1);
     background: #ffffff;
 }
 
-.device_button:hover {
+.special_button:hover {
     background: #ffdb00;
 }
 
-.device_button:active {
+.special_button:active {
     transform: translateY(2px);
 }
-
 .app-header {
     display: flex;
     align-items: center;

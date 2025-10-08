@@ -5,44 +5,45 @@
 {% block body %}
 <h2 align="center">Adding a new device</h2>
 
-<a href="index.php"><button>Retour</button></a>
-
-<form method="post" name="deviceForm" id="deviceForm">
-    <table>
-        <tr>
-            <td>Model</td>
-            <td>
-                <input name="model" type="text" size="20" required/>
-            </td>
-        </tr>
-        <tr>
-            <td>Brand</td>
-            <td>
-                <input name="brand" type="text" size="20" required/>
-            </td>
-        </tr>
-        <tr>
-            <td>Type</td>
-            <td>
-                <input name="type" type="text" size="20"/>
-            </td>
-        </tr>
-        <tr>
-            <td>Address</td>
-            <td>
-                <input name="address" type="text" size="3" />
-            </td>
-        </tr>
-    </table>
-    <table>
-        <tr>
-            <td><input type="submit" value="Envoyer" /></td>
-            <td><input type="reset" value="Rétablir" /></td>
-            <td>
-                <input type="button" value="Effacer" onclick="clearForm(this.form);" />
-            </td>
-        </tr>
-    </table>
-    <input type="hidden" name="action" value="validationFormDevice" />
-</form>
+<a href="index.php"><button class="special_button"><-</button></a>
+<div align="center">
+    <form method="post" name="deviceForm" id="deviceForm">
+        <table>
+            <tr>
+                <td>Model</td>
+                <td>
+                    <input name="model" type="text" size="20" required/>
+                </td>
+            </tr>
+            <tr>
+                <td>Brand</td>
+                <td>
+                    <input name="brand" type="text" size="20" required/>
+                </td>
+            </tr>
+            <tr>
+                <td>Type</td>
+                <td>
+                    <input name="type" type="text" size="20"/>
+                </td>
+            </tr>
+            <tr>
+                <td>Address</td>
+                <td>
+                    <input name="address" type="text" size="3" />
+                </td>
+            </tr>
+        </table>
+        <table>
+            <tr>
+                <td><input type="submit" value="Envoyer" class="special_button"/></td>
+                <td><input type="reset" value="Rétablir" class="special_button"/></td>
+                <td>
+                    <input type="button" value="Effacer" onclick="clearForm(this.form);" class="special_button"/>
+                </td>
+            </tr>
+        </table>
+        <input type="hidden" name="action" value="addDevice" />
+    </form>
+</div>
 {% endblock %}

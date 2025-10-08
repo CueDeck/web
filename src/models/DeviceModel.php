@@ -35,8 +35,13 @@ class DeviceModel
         return $devices;
     }
 
-    public function addDevice(Device $device): bool
+    public function addDevice(Device $device)
     {
         return $this->gateway->insertDevice($device);
+    }
+
+    public function deleteDevice(Device $device)
+    {
+
     }
 }

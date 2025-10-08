@@ -26,7 +26,7 @@ class Controller
                 case 'addDeviceForm':
                     $this->addDeviceForm($dVueError);
                     break;
-                case 'validationFormDevice':
+                case 'addDevice':
                     $this->addDevice($dVueError);
                     break;
                 default:
@@ -74,7 +74,9 @@ class Controller
 
         $device = new Device($id, $address, $brand, $model, $type);
         $deviceModel = new DeviceModel();
-        $deviceModel->addDevice($device);
+        $idDevice = $deviceModel->addDevice($device);
+        // Ajout du canal
+        // Grégoire oublie pas stp
         $this->showDevices();
     }
 

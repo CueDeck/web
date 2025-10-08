@@ -2,7 +2,7 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
-        <link rel="stylesheet" href="templates/css/index.css">
+        <link rel="stylesheet" href="templates/css/style.css">
         <title>Device View</title>
     </head>
     <body>
@@ -25,15 +25,20 @@
     <h2 align="center">List of devices</h2>
 
         <div align="center">
-            <a href="index.php?action=addDeviceForm"><button class="device_button">+</button></a>
-            <a href="index.php?action="><button class="device_button">-</button></a>
-            <a href="index.php?action="><button class="device_button">⚙️</button></a>
+            <p>🗑️</p>
+            <a href="index.php?action=addDeviceForm"><button class="special_button">+</button></a>
+            <a href="index.php?action="><button class="special_button">-</button></a>
+            <a href="index.php?action="><button class="special_button">⚙️</button></a>
         </div>
         {% if devices is not empty %}
         <div class="device-list">
             {% for device in devices %}
             <div class="device-card">
                 <div class="device-model">{{ device.getModel() }}</div>
+                <div class="device-actions">
+                    <a href="index.php?action=addDeviceForm"><button>🗑️</button></a>
+
+                </div>
                 <div class="device-details">
                     ID: {{ device.getId() }} <br>
                     Type: {{ device.getType() ?? 'N/A' }} <br>
