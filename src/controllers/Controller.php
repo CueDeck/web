@@ -3,7 +3,9 @@ namespace controller;
 
 use config\Validation;
 use entities\Device;
+use Exception;
 use models\DeviceModel;
+use PDOException;
 
 class Controller
 {

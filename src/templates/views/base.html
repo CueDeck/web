@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <title>{% block title %}Mon site{% endblock %}</title>
-    <link rel="stylesheet" href="{{ templates/css/index.css }}">
+    <link rel="stylesheet" href="templates/css/style.css">
 </head>
 <body>
 <header class="app-header">
@@ -11,9 +11,9 @@
         <div class="circle"></div>
     </div>
     <nav class="header-nav">
-        <a href="{{ path('fixtures') }}">Fixtures</a>
-        <a href="{{ path('function') }}">Function</a>
-        <a href="{{ path('virtual_console') }}">Virtual Console</a>
+        <a href="#">Fixtures</a>
+        <a href="#">Function</a>
+        <a href="#">Virtual Console</a>
     </nav>
     <div class="header-right">
         <div class="circle">
@@ -23,7 +23,8 @@
 </header>
 
 <main>
-    {% block body %}{% endblock %}
+    {% block body %}
+    {% endblock %}
 </main>
 </body>
 </html>

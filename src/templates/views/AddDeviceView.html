@@ -3,27 +3,46 @@
 {% block title %}Liste des Devices{% endblock %}
 
 {% block body %}
-<div align="center">
-    <a href="index.php?action=addDeviceForm"><button class="device_button">+</button></a>
-    <a href="index.php?action="><button class="device_button">-</button></a>
-    <a href="index.php?action="><button class="device_button">⚙️</button></a>
-</div>
-{% if devices is not empty %}
-<div class="device-list">
-    {% for device in devices %}
-    <div class="device-card">
-        <div class="device-model">{{ device.getModel() }}</div>
-        <div class="device-details">
-            ID: {{ device.getId() }} <br>
-            Type: {{ device.getType() ?? 'N/A' }} <br>
-            Address: {{ device.getAddress() ?? 'N/A' }}
-        </div>
-        <div class="device-brand">{{ device.getBrand() }}</div>
-    </div>
-    {% endfor %}
-</div>
-{% else %}
-<p>No device found.</p>
-{% endif %}
+<h2 align="center">Adding a new device</h2>
 
+<a href="index.php"><button>Retour</button></a>
+
+<form method="post" name="deviceForm" id="deviceForm">
+    <table>
+        <tr>
+            <td>Model</td>
+            <td>
+                <input name="model" type="text" size="20" required/>
+            </td>
+        </tr>
+        <tr>
+            <td>Brand</td>
+            <td>
+                <input name="brand" type="text" size="20" required/>
+            </td>
+        </tr>
+        <tr>
+            <td>Type</td>
+            <td>
+                <input name="type" type="text" size="20"/>
+            </td>
+        </tr>
+        <tr>
+            <td>Address</td>
+            <td>
+                <input name="address" type="text" size="3" />
+            </td>
+        </tr>
+    </table>
+    <table>
+        <tr>
+            <td><input type="submit" value="Envoyer" /></td>
+            <td><input type="reset" value="Rétablir" /></td>
+            <td>
+                <input type="button" value="Effacer" onclick="clearForm(this.form);" />
+            </td>
+        </tr>
+    </table>
+    <input type="hidden" name="action" value="validationFormDevice" />
+</form>
 {% endblock %}

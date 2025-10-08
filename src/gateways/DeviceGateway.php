@@ -25,9 +25,11 @@ class DeviceGateway
         return $this->con->getResults();
     }
 
-    public function selectDevice() 
+    public function selectDevice(string $request)
     {
         $query = "SElECT * FROM `Device` WHERE ";
+        $this->con->executeQuery($query);
+        return $this->con->getResults();
     }
 
     /**
@@ -41,8 +43,8 @@ class DeviceGateway
             'id' => [$device->getId(), PDO::PARAM_NULL],
             ':model' => [$device->getModel(), PDO::PARAM_STR],
             ':brand' => [$device->getBrand(), PDO::PARAM_STR],
-            ':type' => [$device->getType(), $device->getType() === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
-            ':address' => [$device->getAddress(), $device->getType() === null ? PDO::PARAM_NULL : PDO::PARAM_INT],
+            ':type' => [$device->getType(), $device->getType() == null ? PDO::PARAM_NULL : PDO::PARAM_STR],
+            ':address' => [$device->getAddress(), $device->getType() == null ? PDO::PARAM_NULL : PDO::PARAM_INT],
         ];
 
         return $this->con->executeQuery($query, $parameters);
