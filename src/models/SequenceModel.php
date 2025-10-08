@@ -20,6 +20,11 @@ class SequenceModel
         $this->gateway = new SequenceGateway(new Connection($dsn,$user,$passwd)); 
     }
 
+    /**
+     * @return array An array of sequence
+     * 
+     * convert the array of sequence from the gateway into an array of Sequence entity
+     */
     public function getAllSequence(): array
     {
         $result = $this->gateway->selectAllSequence();
@@ -28,7 +33,7 @@ class SequenceModel
         {
             $sequences[] = new Sequence(
                 $value['id'],
-                $value['name'],
+                $value['nom'],
                 $value['date']
             );
         }

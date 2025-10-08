@@ -18,7 +18,7 @@ class SequenceGateway
     }
 
     /**
-     * @return array An array of devices present in the DB
+     * @return array An array of sequence present in the DB
      */
     public function selectAllSequence() : array
     {
@@ -26,23 +26,6 @@ class SequenceGateway
         $this->con->executeQuery($query);
         return $this->con->getResults();
     }
-
-    /**
-     * Implies that a verification was made before calling the function
-     * @param Device $device The device we want to add to the DB
-     * @return bool If the insert was successfully done or not
-     */
-    // public function insertDevice(Device $device) {
-    //     $query = "INSERT INTO `Sequence` (id, model, brand, address) VALUES (:id, :model, :brand, :address)";
-    //     $parameters = [
-    //         ':id' => [$device->getId(), PDO::PARAM_STR],
-    //         ':model' => [$device->getModel(), PDO::PARAM_STR],
-    //         ':brand' => [$device->getBrand(), PDO::PARAM_STR],
-    //         ':address' => [$device->getAddress(), PDO::PARAM_INT],
-    //     ];
-
-    //     return $this->con->executeQuery($query, $parameters);
-    // }
 }
 
 ?>

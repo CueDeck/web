@@ -42,6 +42,10 @@ class Controller
          // Call the view
     }
 
+
+    /**
+     * 
+     */
     public function showListSequence(): void
     {
         global $twig;
