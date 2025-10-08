@@ -20,11 +20,11 @@ class Controller
                     break;
                 default:
                     $dVueError[] = 'Erreur';
-                    echo $twig->render();
+                    echo $twig->render('er', ['dVueError' => $dVueError]);
             }
-        } catch (PDOexection $e){
+        } catch (\PDOException $e){
             $dVueError[] = 'Erreur BDD';
-        } catch (Exception $e2){
+        } catch (\Exception $e2){
             $dVueError[] = 'Erreur';
             echo $twig->render('er', ['dVueError' => $dVueError]);
         }
