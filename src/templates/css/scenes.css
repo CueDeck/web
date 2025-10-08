@@ -1,0 +1,11 @@
+.scene {
+    border: solid;
+    padding: 10px;
+    margin: 5px;
+}
+
+.btn {
+    border: solid;
+    text-decoration: none;
+    color: black;
+}

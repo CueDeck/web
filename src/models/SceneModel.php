@@ -32,9 +32,13 @@ class SceneModel{
         $this->gateway->delete($id);
     }
 
-    public function modifierScene(?int $id, string $nom, string $date, int $duree, int $fadeIn, int $fadeOut, int $intensite){
+    public function modifierScene(int $id, string $nom, string $date, int $duree, int $fadeIn, int $fadeOut, int $intensite){
         $scene = new Scene($id, $nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
         $this->gateway->update($scene);
+    }
+
+    public function getById(int $id){
+        return $this->gateway->findById($id);
     }
 }
 

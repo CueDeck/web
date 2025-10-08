@@ -1,0 +1,30 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>{% block title %}Mon site{% endblock %}</title>
+    <link rel="stylesheet" href="templates/css/style.css">
+</head>
+<body>
+<header class="app-header">
+    <div class="header-left">
+        <div class="circle"></div>
+    </div>
+    <nav class="header-nav">
+        <a href="#">Fixtures</a>
+        <a href="#">Function</a>
+        <a href="#">Virtual Console</a>
+    </nav>
+    <div class="header-right">
+        <div class="circle">
+            <span class="profile-icon">👤</span>
+        </div>
+    </div>
+</header>
+
+<main>
+    {% block body %}
+    {% endblock %}
+</main>
+</body>
+</html>

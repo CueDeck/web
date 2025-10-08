@@ -36,6 +36,12 @@ class Validation {
 
     }
 
+    static function val_idScene(string &$id, array &$dVueErreur) {
+        if (!filter_var($id, FILTER_VALIDATE_INT)){
+            $dVueErreur[] =	"tentative d'injection de code (attaque sécurité)";
+        }
+    }
+
 }
 ?>
         

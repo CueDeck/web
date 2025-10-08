@@ -27,7 +27,7 @@ class SceneGateway{
             ':date' => array($scene->getDate(),PDO::PARAM_STR)));
     }
 
-    public function findByName(int $nom): ?array {
+    public function findByName(string $nom): ?array {
         $query = "SELECT * FROM Scene WHERE nom = :nom";
         $this->co->executeQuery($query, [':nom' => [$nom, PDO::PARAM_STR]]);
         $rows = $this->co->getResults();
@@ -35,10 +35,19 @@ class SceneGateway{
 
         $scenes = [];
         foreach ($rows as $row) {
-            $scene = new Scene( $row['id'], $row['nom'],$row['date'],$row['duree'],$row['fadeIn'],$row['fadeOut'],$row['intensite']);
+            $scene = new Scene( $row['id'], $row['nom'],$row['date'],$row['dureé'],$row['fadeIn'],$row['fadeOut'],$row['intensité']);
             $scenes[] = $scene;
         }
         return $scenes;
+    }
+
+    public function findById(int $id): ?Scene {
+        $query = "SELECT * FROM Scene WHERE id = :id";
+        $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
+        $rows = $this->co->getResults();
+        if (empty($rows)) return null;
+
+        return new Scene( $rows[0]['id'], $rows[0]['nom'],$rows[0]['date'],$rows[0]['durée'],$rows[0]['fadeIn'],$rows[0]['fadeOut'],$rows[0]['intensité']);
     }
 
     public function findAll(): array {
@@ -56,10 +65,10 @@ class SceneGateway{
     public function update(Scene $scene): bool {
         $query = "UPDATE Scene SET 
                     nom = :nom,
-                    duree = :duree,
+                    durée = :duree,
                     fadeIn = :fadeIn,
                     fadeOut = :fadeOut,
-                    intensite = :intensite,
+                    intensité = :intensite,
                     date = :date
                 WHERE id = :id";
         return $this->co->executeQuery($query, [

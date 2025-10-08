@@ -44,6 +44,10 @@ class CtrlUser
                     $this->SupprimerScenes($dvueErreur);
                     break;
 
+                case 'modifierSceneForm':
+                    $this->ModifierSceneForm( $dvueErreur);
+                    break;
+
                 case 'modifierScene':
                     $this->ModifierScene($dvueErreur);
                     break;
@@ -83,8 +87,8 @@ class CtrlUser
 
     public function AjouterScenesForm(array $dvueErreur = []) {
         global $twig;
-
-        echo $twig->render('formScenes.html', ['dvueErreur' => $dvueErreur, 'modif' => false]);
+        
+        echo $twig->render('formScenesAdd.html', ['dvueErreur' => $dvueErreur]);
     } 
 
     public function AjouterScenes(array $dvueErreur = []): void {
@@ -99,7 +103,7 @@ class CtrlUser
 
         Validation::val_formScene($nom, $duree, $fadeIn, $fadeOut, $intensite, $dvueErreur);
         if (!empty($dvueErreur)) {
-            echo $twig->render('formScenes.html', ['dvueErreur' => $dvueErreur]);
+            echo $twig->render('formScenesAdd.html', ['dvueErreur' => $dvueErreur]);
             return;
         }
 
@@ -131,9 +135,24 @@ class CtrlUser
         }
     }
 
+    public function ModifierSceneForm(array $dvueErreur = []): void {
+        global $twig;
+
+        $id = $_GET['id'];
+        Validation::val_idScene($id, $dvueErreur);
+        if (!empty($dvueErreur)){
+            return;
+        }
+        $model = new SceneModel();
+        $scene = $model->getById($id);
+        
+        echo $twig->render('formScenesModif.html', ['dvueErreur' => $dvueErreur, 'scene' => $scene]);
+    }
+
     public function ModifierScene(array $dvueErreur = []): void {
         global $twig;
 
+        $id = $_POST['id'];
         $nom = $_POST['nom'] ?? null;
         $duree = (int) $_POST['duree'] ?? null;
         $fadeIn = (int) $_POST['fadeIn'] ?? null;
@@ -141,15 +160,18 @@ class CtrlUser
         $intensite = (int) $_POST['intensite'] ?? null;
         $date = date('Y-m-d');
 
+        Validation::val_idScene($id, $dvueErreur);
         Validation::val_formScene($nom, $duree, $fadeIn, $fadeOut, $intensite, $dvueErreur);
         if (!empty($dvueErreur)) {
-            echo $twig->render('formScenes.html', ['dvueErreur' => $dvueErreur]);
+            echo $twig->render('formScenesModif.html', ['dvueErreur' => $dvueErreur]);
             return;
         }
-
+        echo "test";
         $model = new SceneModel();
-        $model->ajouterScene(null, $nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
+        $model->modifierScene($id, $nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
+        echo "test bis";
         $this->AfficheTtScenes();
+        
     }
 
 }//fin class

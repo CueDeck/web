@@ -1,23 +1,20 @@
-<!DOCTYPE html>
-<html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Scenes</title>
-  </head>
+{% extends 'base.html' %}
 
- <body>
+{% block title %}Ajouter une scène{% endblock %}
+
+{% block body %}
+
     <h1>Liste des Scènes</h1>
-    <a href="index.php?action=ajouterSceneForm">+</a>
+    <a href="index.php?action=ajouterSceneForm" class="device_button">+</a>
     
     {% if tabScene is not empty %}
       <form method="post" action="index.php?action=supprimerScenes">
           <p>Sélectionne les scènes à supprimer :</p>
           {% for scene in tabScene %}
-            <div>
+            <div class="scene">
               <input type="checkbox" name="ids[]" value="{{ scene.id }}">
               {{ scene.nom }} ({{ scene.date }})
-              <a href="index.php?action=ajouterSceneForm">modif</a>
+              <a href="index.php?action=modifierSceneForm&id={{ scene.id }}">modif</a>
             </div>
           {% endfor %}
           <button type="submit">Supprimer sélection</button>
@@ -25,5 +22,5 @@
     {% else %}
       <p>Aucune scène enregistrée</p>
     {% endif %}
-  </body>
-</html>
+
+{% endblock %}
