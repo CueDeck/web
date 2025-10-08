@@ -22,6 +22,8 @@ class Controller
                     //$this->showDevices();
                     $this->showConfig();
                     break;
+                case 'addConfForm':
+                    $this->addConfForm($dVueError);
                 default:
                     $dVueError[] = 'Erreur';
                     echo $twig->render();
@@ -44,13 +46,18 @@ class Controller
         // Call the view
     }
 
-    public function showConfig()
+    private function showConfig()
     {
         global $twig;
         $model = new ConfigModel();
         echo $twig->render('ConfigView.html', [
             'configurations' => $model->getAllConfig()
         ]);
+    }
+
+    private function addConfForm(array $vueError = []){
+        global $twig;
+        echo $twig->render('addConfView.html');
     }
 
 }

@@ -2,13 +2,21 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
+        <link rel="stylesheet" href="templates/css/config.css">
         <title>Config View</title>
     </head>
     <body>
-        <h2 align="center">Configuration</h2>
+        <h2 id="title">Configuration</h2>
+
+        <div align="center">
+            <a href="index.php?action=addConfForm"><button class="conf_button">+</button></a>
+            <a href="index.php?action="><button class="conf_button">-</button></a>
+            <a href="index.php?action="><button class="conf_button">⚙️</button></a>
+        </div>
+
 
         {% if configurations is not empty %}
-        <div>
+        <div id="conf">
             {% for config in configurations %}
             <div>
                 Scène : {{ config.getScene() }} <br>

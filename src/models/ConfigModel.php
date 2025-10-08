@@ -32,4 +32,8 @@ class ConfigModel
         return $config;
     }
 
+    public function addConf(Config $conf): bool{
+        return $this->gateway->insertConfig($conf);
+    }
+
 }
