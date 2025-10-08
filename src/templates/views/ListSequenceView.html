@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="stylesheet" href="templates/css/index.css">
+        <title>List Sequence View</title>
+    </head>
+    <body>
+        <h2 align="center">List of Sequence</h2>
+
+        {% if sequences is not empty %}
+        <div class="device-list">
+            {% for sequence in sequences %}
+            <div>
+                ID: {{ sequence.getId() }} <br>
+                Name: {{ sequence.getName() ?? 'N/A' }} <br>
+                Date: {{ sequence.getDate() ?? 'N/A' }}
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No Sequence found.</p>
+    {% endif %}
+        
+    </body>
+</html>
