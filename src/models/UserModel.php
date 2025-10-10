@@ -53,16 +53,59 @@ class UserModel{
      *
      * @return void
      */
-    public function login($email, $password){
+    public function loginByEmail($email, $password) : bool{
         $hash = $this->getPassword($email);
 
-        if (!empty($hash[0]['password'])) {
-            if (password_verify($password, $hash[0]['password'])) {
+        if (!empty($hash)) {
+            if (password_verify($password, $hash)) {
                 $user = $this->getUserByEmail($email)[0];
 
                 $_SESSION['user'] = new User($user['id'], $user['username'], $user['email'], $user['password']);
+                return true;
             }
         }
+        return false;
+    }
+
+    /**
+     * Log in a user using the given username and password
+     *
+     * @param string $username The username of the user
+     * @param string $password The password of the user
+     *
+     * @return void
+     */
+    public function loginByUsername($username, $password): bool{
+        $user = $this->getUserByUsername($username);
+        if(!empty($user[0])){
+            $this->loginByEmail($user[0]->getEmail(), $password);
+            return true;
+        }
+        return false;
+    }
+
+
+    /**
+     * Returns an array containing a user associated with the given username.
+     *
+     * @param string $username The username to search for.
+     *
+     * @return array An array containing a user associated with the given username.
+     */
+    public function getUserByUsername(string $username): array
+    {
+        $result = $this->gateway->selectByUsername($username);
+        $users = [];
+        foreach ($result as $value)
+        {
+            $users[] = new User(
+                $value['id'],
+                $value['username'],
+                $value['email'],
+                $value['password']
+            );
+        }
+        return $users;
     }
 
     /**
@@ -70,12 +113,12 @@ class UserModel{
      *
      * @param string $email The email of the user
      *
-     * @return array The password associated with the given email
+     * @return string The password associated with the given email
      */
     public function getPassword(string $email): string
     {
         $user = $this->gateway->selectByEmail($email);
-        return !empty($user[0]['password']) ? $user[0]['password'] : '';
+        return isset($user[0]['password']) ? (string)$user[0]['password'] : '';
     }
     
     /**

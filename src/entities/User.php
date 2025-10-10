@@ -1,6 +1,13 @@
 <?php
 
 namespace entities;
+
+/**
+ * Class User
+ * @author Inès Delinac
+ *
+ * This class represents a user entity with properties such as id, username, email, password, and isAdmin.
+ */
 Class User{
     private int $id;
     private string $username;
@@ -66,13 +73,33 @@ Class User{
     }
 
     /**
-     * Checks if the current user is an administrator.
+     * Sets the id of the current user.
      *
-     * @return bool True if the current user is an administrator, false otherwise
+     * @param int $id The id to set.
      */
-    public function isAdmin(): bool
+    public function setId(int $id): void{
+        $this->id = $id;
+    }
+
+    /**
+     * Sets the username of the current user.
+     *
+     * @param string $username The username to set.
+     */
+    public function setUsername(string $username): void
     {
-        return $this->isAdmin;
+        $this->username = $username;
+    }
+
+
+    /**
+     * Sets the password associated with the current user.
+     *
+     * @param string $password The password to set.
+     */
+    public function setPassword(string $password): void
+    {
+        $this->password = $password;
     }
 
     /**
@@ -83,6 +110,16 @@ Class User{
     public function setIsAdmin(bool $isAdmin): void
     {
         $this->isAdmin = $isAdmin;
+    }
+
+        /**
+     * Checks if the current user is an administrator.
+     *
+     * @return bool True if the current user is an administrator, false otherwise
+     */
+    public function isAdmin(): bool
+    {
+        return $this->isAdmin;
     }
 
 }

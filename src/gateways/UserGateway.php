@@ -6,10 +6,23 @@ use entities\User;
 use config\Connection;
 use PDO;
 
+/**
+ * Class UserGateway
+ * @author Inès Delinac
+ *
+ * This class provides methods to interact with the 'users' table in the database.
+ */
 class UserGateway
 {
     private $co;
 
+    /**
+     * Constructor of the UserGateway class.
+     *
+     * This method initializes a new UserGateway object with a Connection object.
+     *
+     * @param Connection $co The Connection object to use to interact with the database.
+     */
     function __construct(Connection $co)
     {
         $this->co = $co;
@@ -53,6 +66,37 @@ class UserGateway
         $query = "SELECT * FROM users WHERE id = :id";
         $parameters = [
             ':id' => [$id, PDO::PARAM_INT]
+        ];
+        $this->co->executeQuery($query, $parameters);
+        return $this->co->getResults();
+    }
+
+    /**
+     * Returns an array containing the user associated with the given username.
+     *
+     * @param string $username The username to search for.
+     * @return array An array containing the user associated with the given username.
+     */
+    public function selectByUsername(string $username): array
+    {
+        $query = "SELECT * FROM users WHERE username = :username";
+        $parameters = [
+            ':username' => [$username, PDO::PARAM_STR]
+        ];
+        $this->co->executeQuery($query, $parameters);
+        return $this->co->getResults();
+    }
+
+    /**
+     * Returns an array containing all users with the given admin status or not.
+     *
+     * @param bool $isAdmin Whether to search for admins or not.
+     * @return array An array containing all users with the given admin status.
+     */
+    function selectByType(bool $isAdmin): array{
+        $query = "SELECT * FROM users WHERE isAdmin = :isAdmin";
+        $parameters = [
+            ':isAdmin' => [$isAdmin, PDO::PARAM_BOOL]
         ];
         $this->co->executeQuery($query, $parameters);
         return $this->co->getResults();

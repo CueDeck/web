@@ -12,3 +12,5 @@ $twig = new \Twig\Environment($loader, [
 
 
 $cont = new Controller();
+
+session_start();
