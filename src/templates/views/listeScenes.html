@@ -3,21 +3,23 @@
 {% block title %}Ajouter une scène{% endblock %}
 
 {% block body %}
+    <script src="templates/js/toggleDeleteMode.js" defer></script>
 
     <h1>Liste des Scènes</h1>
     <a href="index.php?action=ajouterSceneForm" class="device_button">+</a>
+    <button id="toggle-delete-mode">-</button>
     
     {% if tabScene is not empty %}
       <form method="post" action="index.php?action=supprimerScenes">
-          <p>Sélectionne les scènes à supprimer :</p>
+          <p class="delete-mode">Sélectionne les scènes à supprimer :</p>
           {% for scene in tabScene %}
             <div class="scene">
-              <input type="checkbox" name="ids[]" value="{{ scene.id }}">
+              <input type="checkbox" name="ids[]" value="{{ scene.id }}" class="delete-mode">
               {{ scene.nom }} ({{ scene.date }})
               <a href="index.php?action=modifierSceneForm&id={{ scene.id }}">modif</a>
             </div>
           {% endfor %}
-          <button type="submit">Supprimer sélection</button>
+          <button type="submit" class="delete-mode">Supprimer sélection</button>
       </form>
     {% else %}
       <p>Aucune scène enregistrée</p>
