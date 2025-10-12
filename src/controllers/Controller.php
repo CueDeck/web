@@ -29,6 +29,15 @@ class Controller
                 case 'addDevice':
                     $this->addDevice($dVueError);
                     break;
+                case 'deleteDevice':
+                    $this->deleteDevice($dVueError);
+                    break;
+                case 'updateDeviceForm':
+                    $this->updateDeviceForm($_REQUEST['deviceId'], $dVueError);
+                    break;
+                case 'updateDevice':
+                    $this->updateDevice($dVueError);
+                    break;
                 default:
                     $dVueError[] = 'Erreur';
                     echo $twig->render('Error.html', ['dVueError' => $dVueError]);
@@ -56,8 +65,6 @@ class Controller
 
     private function addDevice(array $dVueError = []): void
     {
-        global $twig;
-
         $id = NULL;
         $model = $_POST['model'];
         $brand = $_POST['brand'];
@@ -67,6 +74,7 @@ class Controller
         try {
             Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
         } catch (\Exception $e) {
+            global $twig;
             $dVueError[] = $e->getMessage();
             echo $twig->render('AddDeviceView.html', ['dVueError' => $dVueError]);
             return;
@@ -80,4 +88,48 @@ class Controller
         $this->showDevices();
     }
 
+    private function deleteDevice(array $dVueError = []): void
+    {
+        $deviceId = isset($_REQUEST['deviceId']) ? (int)$_REQUEST['deviceId'] : null;
+        if ($deviceId === null) {
+            $dVueError[] = "Invalid device ID.";
+            global $twig;
+            echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+            return;
+        }
+
+        $deviceModel = new DeviceModel();
+        $deviceModel->deleteDevice($deviceId);
+
+        $this->showDevices();
+    }
+
+    private function updateDeviceForm(int $deviceId, array $dVueError = []): void
+    {
+        global $twig;
+        $model = new DeviceModel();
+        echo $twig->render('UpdateDeviceView.html', ['device' => $model->getDeviceById($deviceId)]);
+    }
+
+    private function updateDevice(array $dVueError = []): void
+    {
+        $id = $_REQUEST['deviceId'];
+        $model = $_POST['model'];
+        $brand = $_POST['brand'];
+        $type = $_POST['type'] ?? NULL;
+        $address = isset($_POST['address']) ? (int)$_POST['address'] : NULL;
+
+        try {
+            Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
+        } catch (\Exception $e) {
+            global $twig;
+            $dVueError[] = $e->getMessage();
+            echo $twig->render('UpdateDeviceView.html', ['dVueError' => $dVueError]);
+            return;
+        }
+        $device = new Device($id, $address, $brand, $model, $type);
+        $model = new DeviceModel();
+        $model->updateDevice($device);
+        $this->showDevices();
+    }
 }

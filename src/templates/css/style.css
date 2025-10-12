@@ -23,7 +23,7 @@
 
 .device-actions {
     position: absolute;
-    top: 0;
+    top: 0.3rem;
     right: 0.8rem;
     font-weight: bold;
     font-size: 1.1rem;
@@ -31,8 +31,21 @@
     /*visibility: hidden;*/
 }
 
-.device-actions:hover {
-    visibility: visible;
+.device-actions button {
+    border-radius: 15%;
+    padding: 0.1rem;
+    border-color: transparent;
+}
+
+.device-actions button:hover {
+    background-color: grey;
+}
+
+.device-list {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
 }
 
 .device-model {
@@ -61,7 +74,8 @@
 .special_button {
     margin-right: 4px;
     font-size: 16px;
-    min-width: 26px;
+    min-width: 32px;
+    min-height: 32px;
     padding: 4px;
     border: 1px solid #000;
     box-shadow: -4px 4px 4px rgba(0, 0, 0, 1);
@@ -69,7 +83,7 @@
 }
 
 .special_button:hover {
-    background: #ffdb00;
+    transform: translateX(2px) translateY(-2px);
 }
 
 .special_button:active {
@@ -113,4 +127,16 @@
 
 .profile-icon {
     font-size: 18px;
+}
+
+.update-container {
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    margin-top: 30px;
+}
+
+.old-values {
+    border-right: 2px solid #ccc;
+    padding-right: 30px;
 }
