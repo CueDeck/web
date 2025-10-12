@@ -18,8 +18,13 @@ class Controller
             switch ($action) {
                 case null:
                     // $this->showDevices();
-                    $this->showListSequence();
+                    // $this->showListSequence();
+                    $this->goToAddSequence();
                     break;
+                
+                    case 'addSequence':
+                        $this->addSequence();
+
                 default:
                     $dVueError[] = 'Erreur';
                     echo $twig->render();
@@ -53,6 +58,25 @@ class Controller
         echo $twig->render('ListSequenceView.html', [
             'sequences' => $model->getAllSequence()
         ]);
+         // Call the view
+    }
+
+    public function addSequence(): void
+    {
+        $name = $_POST['name'] ?? null;
+        var_dump($name);
+        echo "</br>";
+        $model = new SequenceModel();
+        $model->addSequence($name);
+        // validation
+        $this->showListSequence();
+        
+    }
+
+    public function goToAddSequence(): void
+    {
+        global $twig;
+        echo $twig->render('AddSequenceView.html');
          // Call the view
     }
 }
