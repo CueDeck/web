@@ -60,9 +60,9 @@ class CtrlUser
             }
         } catch (PDOException $e) {
             //si erreur BD, pas le cas ici
-            $dvueErreur[] = 'Erreur inattendue!!! ';
+            $dvueErreur[] = 'Erreur inattendue!!! \n' . $e->getMessage();
         } catch (Exception $e2) {
-            $dvueErreur[] = 'Erreur inattendue!!! ';
+            $dvueErreur[] = 'Erreur inattendue!!! \n' . $e2->getMessage();
             echo $twig->render('erreur.html', ['dvueErreur' => $dvueErreur]);
         }
 

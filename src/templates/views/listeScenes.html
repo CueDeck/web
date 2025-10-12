@@ -3,11 +3,13 @@
 {% block title %}Ajouter une scène{% endblock %}
 
 {% block body %}
-    <script src="templates/js/toggleDeleteMode.js" defer></script>
+    <script src="templates/js/scenes.js" defer></script>
+    <link rel="stylesheet" href="templates/css/scenes.css">
+
 
     <h1>Liste des Scènes</h1>
     <a href="index.php?action=ajouterSceneForm" class="device_button">+</a>
-    <button id="toggle-delete-mode">-</button>
+    <button id="toggle-delete-mode" class="device_button">-</button>
     
     {% if tabScene is not empty %}
       <form method="post" action="index.php?action=supprimerScenes">

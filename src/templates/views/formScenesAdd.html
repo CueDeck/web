@@ -3,8 +3,11 @@
 {% block title %}Formulaire une scène{% endblock %}
 
 {% block body %}
+    
+    <link rel="stylesheet" href="templates/css/formScenes.css">
 
-    <a href="index.php?action=afficheScene" class="btn"> <-- retour</a>
+
+    <a href="index.php?action=afficheScene" class="back_button"> <-- retour</a>
     <h1>Ajouter une scène</h1>
 
     {% if dvueErreur is defined and dvueErreur|length > 0 %}
