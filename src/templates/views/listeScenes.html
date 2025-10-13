@@ -27,4 +27,24 @@
       <p>Aucune scène enregistrée</p>
     {% endif %}
 
+    {% if totalPages > 1 %}
+      <div class="pagination">
+            {% if page > 1 %}
+                <a href="index.php?action=afficheScene&page={{ page - 1 }}">Précédent</a>
+            {% endif %}
+
+            {% for p in 1..totalPages %}
+                {% if p == page %}
+                    <strong>{{ p }}</strong>
+                {% else %}
+                    <a href="index.php?action=afficheScene&page={{ p }}">{{ p }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page < totalPages %}
+                <a href="index.php?action=afficheScene&page={{ page + 1 }}">Suivant</a>
+            {% endif %}
+      </div>
+    {% endif %}
+
 {% endblock %}

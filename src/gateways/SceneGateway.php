@@ -90,10 +90,10 @@ class SceneGateway{
     }
 
     public function getScenesByPage(int $offset, int $limit): array {
-        $query = "SELECT * FROM scenes ORDER BY date DESC LIMIT :limit OFFSET :offset";
+        $query = "SELECT * FROM Scene ORDER BY date DESC LIMIT :limit OFFSET :offset";
         $this->co->executeQuery($query, [
-            ':limit' => [$limit, \PDO::PARAM_INT],
-            ':offset' => [$offset, \PDO::PARAM_INT]]);
+            ':limit' => [$limit, PDO::PARAM_INT],
+            ':offset' => [$offset, PDO::PARAM_INT]]);
         $rows = $this->co->getResults();
         $scenes = [];
         foreach ($rows as $row) {
@@ -106,10 +106,9 @@ class SceneGateway{
     }
 
     public function getScenesCount(): int {
-        $$query = "SELECT COUNT(*) as total FROM scenes";
+        $query = "SELECT COUNT(*) as total FROM Scene";
         $this->co->executeQuery($query);
         $row = $this->co->getResults()[0];
         return (int) $row['total'];
     }
 }
-?>

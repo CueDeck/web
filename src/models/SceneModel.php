@@ -40,6 +40,14 @@ class SceneModel{
     public function getById(int $id){
         return $this->gateway->findById($id);
     }
+
+    public function getScenesByPage($offset, $limit){
+        return $this->gateway->getScenesByPage($offset, $limit);
+    }
+
+    public function getNbScenes(){
+        return $this->gateway->getScenesCount();
+    }
 }
 
 

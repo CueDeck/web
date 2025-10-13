@@ -2,16 +2,16 @@
 $limit = 10;
 
 // DATABASE
-/*
+
 $dsn="mysql:host=londres.uca.local;dbname=dbgacoudelko";
 $user="gacoudelko";
-$passwd="achanger";*/
+$passwd="achanger";
 
 // MAMP Database
-
+/*
 $dsn = "mysql:host=127.0.0.1;port=8889;dbname=regiemaster;charset=utf8";
 $user="root";
-$passwd="root";
+$passwd="root";*/
 
 // VIEWS
 

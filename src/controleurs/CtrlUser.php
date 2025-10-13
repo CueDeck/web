@@ -79,9 +79,13 @@ class CtrlUser
         try {
             $model = new SceneModel();
             $tabScene = $model->getScenesByPage($offset, $limit);
+            $totalScenes = $model->getNbScenes();
+            $totalPages = ceil($totalScenes / $limit);
             echo $twig->render('listeScenes.html', [
                 'tabScene' => $tabScene,
-                'dvueErreur' => $dvueErreur
+                'dvueErreur' => $dvueErreur,
+                'page' => $page,
+                'totalPages' => $totalPages
             ]);
         } catch (Exception $e) {
             $dvueErreur[] = "Erreur lors de la récupération des scènes : " . $e->getMessage();
