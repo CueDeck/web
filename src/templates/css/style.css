@@ -1,5 +1,15 @@
 ﻿body {
-    background-color: #E2E2E2;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f4f9;
+    color: #333;
+    margin: 0;
+    padding: 2rem;
+}
+
+h1 {
+    text-align: center;
+    color: #2c3e50;
+    margin-bottom: 2rem;
 }
 
 .device-card {
@@ -14,7 +24,6 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    line-break: auto;
 }
 .device-card:hover {
     transform: translateX(4px) translateY(-4px);
@@ -29,7 +38,6 @@
     font-weight: bold;
     font-size: 1.1rem;
     color: #333;
-    /*visibility: hidden;*/
 }
 
 .device-actions button {
@@ -72,24 +80,6 @@
     color: #444;
 }
 
-.special_button {
-    margin-right: 4px;
-    font-size: 16px;
-    min-width: 32px;
-    min-height: 32px;
-    padding: 4px;
-    border: 1px solid #000;
-    box-shadow: -4px 4px 4px rgba(0, 0, 0, 1);
-    background: #ffffff;
-}
-
-.special_button:hover {
-    transform: translateX(2px) translateY(-2px);
-}
-
-.special_button:active {
-    transform: translateY(2px);
-}
 .app-header {
     display: flex;
     align-items: center;
@@ -128,6 +118,31 @@
 
 .profile-icon {
     font-size: 18px;
+}
+
+.btn {
+    border: solid;
+    text-decoration: none;
+    color: black;
+}
+
+.special_button {
+    margin-right: 4px;
+    font-size: 16px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 4px;
+    border: 1px solid #000;
+    box-shadow: -4px 4px 4px rgba(0, 0, 0, 1);
+    background: #ffffff;
+}
+
+.special_button:hover {
+    transform: translateX(2px) translateY(-2px);
+}
+
+.special_button:active {
+    transform: translateY(2px);
 }
 
 .update-container {
