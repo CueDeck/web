@@ -1,5 +1,7 @@
 <?php
 use controller\Controller;
+use controller\UserController;
+
 require_once __DIR__ . '/config/config.php';
 
 require __DIR__ . '/vendor/autoload.php';
@@ -11,6 +13,6 @@ $twig = new \Twig\Environment($loader, [
 ]);
 
 
-$cont = new Controller();
+$cont = new UserController();
 
 session_start();

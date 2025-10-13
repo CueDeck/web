@@ -1,11 +1,9 @@
 <?php
 
-$path = "/php/src";
-
 // DATABASE
-$dsn="mysql:host=londres.uca.local;dbname=dbgacoudelko";
-$user="gacoudelko";
-$passwd="achanger";
+$dsn="mysql:host=localhost;dbname=regiemaster";
+$user="meow";
+$passwd="meow";
 // VIEWS
 
 ?>

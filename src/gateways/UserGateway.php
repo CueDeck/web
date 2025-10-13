@@ -111,11 +111,10 @@ class UserGateway
      * @param string $password The password to insert.
      * @param bool $isAdmin Whether the user is an admin or not.
      */
-    function insertUser(int $id, string $username, string $email, string $password, bool $isAdmin)
+    function insertUser(string $username, string $email, string $password, bool $isAdmin)
     {
-        $query = "INSERT INTO users (id,username, email, password, isAdmin) VALUES (:id,:username, :email, :password, :isAdmin)";
+        $query = "INSERT INTO users (username, email, password, isAdmin) VALUES (:username, :email, :password, :isAdmin)";
         $parameters = [
-            ':id' => [$id, PDO::PARAM_INT],
             ':username' => [$username, PDO::PARAM_STR],
             ':email' => [$email, PDO::PARAM_STR],
             ':password' => [$password, PDO::PARAM_STR],

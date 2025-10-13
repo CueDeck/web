@@ -35,13 +35,7 @@ class UserModel{
      * @return bool True if the user was successfully registered, false otherwise
      */
     public function register($username, $email, $password){
-
-        if (!empty($this->getUserByEmail($email)[0])) {
-            return false;
-        }
-        $id = count($this->gateway->selectAll()) + 1;
-
-        $this->gateway->insertUser($id, $username, $email, password_hash($password, PASSWORD_DEFAULT), false);
+        $this->gateway->insertUser($username, $email, password_hash($password, PASSWORD_DEFAULT), false);
         return true;
     }
 
@@ -55,12 +49,10 @@ class UserModel{
      */
     public function loginByEmail($email, $password) : bool{
         $hash = $this->getPassword($email);
-
+        var_dump($hash);
         if (!empty($hash)) {
             if (password_verify($password, $hash)) {
-                $user = $this->getUserByEmail($email)[0];
-
-                $_SESSION['user'] = new User($user['id'], $user['username'], $user['email'], $user['password']);
+                echo 'okayyy';
                 return true;
             }
         }
@@ -78,8 +70,7 @@ class UserModel{
     public function loginByUsername($username, $password): bool{
         $user = $this->getUserByUsername($username);
         if(!empty($user[0])){
-            $this->loginByEmail($user[0]->getEmail(), $password);
-            return true;
+            return (bool)$this->loginByEmail($user[0]->getEmail(), $password);
         }
         return false;
     }

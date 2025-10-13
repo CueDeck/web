@@ -2,6 +2,7 @@
 namespace controller;
 
 use models\UserModel;
+use config\Validate;
 
 /**
  * Class UserController
@@ -24,19 +25,28 @@ class UserController
                 case null:
                     $this->goToHome();
                     break;
-                case 'signin':
+                case 'goToSignin':
                     $this->goToSignIn();
+                    break;
+                case 'goToLogin':
+                    $this->goToLogin();
+                    break;
+                case 'signin':
+                    $this->signIn();
+                    break;
                 case 'login':
-                    $this->goTologin();
+                    $this->login();
+                    break;
                 default:
                     $dVueError[] = 'Erreur';
-                    echo $twig->render('er', ['dVueError' => $dVueError]);
+                    echo $twig->render('Error.html', ['dVueError' => $dVueError]);
             }
         } catch (\PDOException $e){
-            $dVueError[] = 'Erreur BDD';
+            $dVueError[] = $e->getMessage();
+            echo $twig->render('Error.html', ['dVueError' => $dVueError]);
         } catch (\Exception $e2){
             $dVueError[] = 'Erreur';
-            echo $twig->render('er', ['dVueError' => $dVueError]);
+            echo $twig->render('Error.html', ['dVueError' => $dVueError]);
         }
         exit(0);
     }
@@ -54,7 +64,7 @@ class UserController
      * This function renders the Log_In.html view.
      * It is used to show the login form to the user.
      */
-    public function goTologin(){
+    public function goToLogin(){
         global $twig;
         echo $twig->render('Log_In.html', []);
     }
@@ -68,23 +78,30 @@ class UserController
         echo $twig->render('Home.html', []);
     }
 
+    public function goToDevice(){
+        global $twig;
+        echo $twig->render('Device.html', []);
+    }
+
     public function signIn(): void {
-        global $twig, $path;
+        global $twig;
         $dVueError = [];
         if (isset($_POST['username']) && isset($_POST['email']) && isset($_POST['password'])) {
             $username = $_POST['username'];
             $email = $_POST['email'];
             $password = $_POST['password'];
 
+            Validate::sanitize($username, 'string');
+            Validate::sanitize($email, 'email');
+            Validate::sanitize($password, 'string');
+
             $userModel = new UserModel();
             $success = $userModel->register($username, $email, $password);
 
             if ($success) {
-                // Registration successful
-                header('Location:' . $path . '?action=login');
+                $this->goToLogin();
                 exit();
             } else {
-                // Registration failed
                 $dVueError[] = 'Registration failed. Email may already be in use.';
                 echo $twig->render('Sign_In.html', ['dVueError' => $dVueError]);
             }
@@ -101,29 +118,42 @@ class UserController
      * If they are not, it displays an error message.
      */
     public function login(): void {
-        global $twig, $path;
+        global $twig;
         $dVueError = [];
         if (isset($_POST['username']) && isset($_POST['password'])) {
             $username = $_POST['username'];
             $password = $_POST['password'];
 
-            $userModel = new UserModel();
-            $user = $userModel->loginByUsername($username, $password);
+            if (filter_var($username, FILTER_VALIDATE_EMAIL)) {
+                $userModel = new UserModel();
+                $success = $userModel->loginByEmail($username, $password);
 
-            if (is_object($user)) {
-                // Login successful
-                $_SESSION['user_id'] = $user->getId();
-                $_SESSION['username'] = $user->getUsername();
-                header('Location:' . $path . '?action=goToHome');//à changer
-                exit();
+                if ($success) {
+                    $user = $userModel->getUserByEmail($username)[0];
+                    $_SESSION['user'] = $user;
+                    $this->goToLogin();
+                    exit();
+                } else {
+                    $dVueError[] = 'Invalid email or password';
+                    echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+                }
             } else {
-                // Login failed
-                $dVueError[] = 'Invalid username or password';
-                echo $twig->render('Log_In.html', ['dVueError' => $dVueError]);
+                $userModel = new UserModel();
+                $success = $userModel->loginByUsername($username, $password);
+
+                if ($success) {
+                    $user = $userModel->getUserByUsername($username)[0];
+                    $_SESSION['user'] = $user;
+                    $this->goToLogin();
+                    exit();
+                } else {
+                    $dVueError[] = 'Invalid username or password';
+                    echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+                }
             }
         } else {
-            $dVueError[] = 'Please enter both username and password';
-            echo $twig->render('Log_In.html', ['dVueError' => $dVueError]);
+            $dVueError[] = 'Please enter both username or email and password';
+            echo $twig->render('Error.html', ['dVueError' => $dVueError]);
         }
     }
 

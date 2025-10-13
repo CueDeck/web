@@ -1,22 +1,21 @@
 <?php
 
-namespace validate;
+namespace config;
 
 class Validate {
-    public static function validate($value, $rule, $data) {
+
+    public static function sanitize($value, $rule) {
         switch ($rule) {
-            case 'required':
-                return !empty($value);
+            case 'string':
+                return filter_var($value, FILTER_SANITIZE_STRING);
             case 'email':
-                return filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
-            case 'minLength':
-                return strlen($value) >= $data;
-            case 'maxLength':
-                return strlen($value) <= $data;
-            case 'matches':
-                return $value == $data;
+                return filter_var($value, FILTER_SANITIZE_EMAIL);
+            case 'int':
+                return filter_var($value, FILTER_SANITIZE_NUMBER_INT);
+            case 'float':
+                return filter_var($value, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
             default:
-                return false;
+                return $value;
         }
     }
 }
