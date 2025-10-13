@@ -71,11 +71,9 @@ class Controller
         $type = $_POST['type'] ?? NULL;
         $address = isset($_POST['address']) ? (int)$_POST['address'] : NULL;
 
-        try {
-            Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
-        } catch (\Exception $e) {
+        Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
+        if(!empty($dVueError)) {
             global $twig;
-            $dVueError[] = $e->getMessage();
             echo $twig->render('AddDeviceView.html', ['dVueError' => $dVueError]);
             return;
         }
@@ -119,14 +117,13 @@ class Controller
         $type = $_POST['type'] ?? NULL;
         $address = isset($_POST['address']) ? (int)$_POST['address'] : NULL;
 
-        try {
-            Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
-        } catch (\Exception $e) {
+        Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
+        if(!empty($dVueError)) {
             global $twig;
-            $dVueError[] = $e->getMessage();
             echo $twig->render('UpdateDeviceView.html', ['dVueError' => $dVueError]);
             return;
         }
+
         $device = new Device($id, $address, $brand, $model, $type);
         $model = new DeviceModel();
         $model->updateDevice($device);

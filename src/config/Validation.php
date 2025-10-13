@@ -14,17 +14,17 @@ class Validation {
         }
     }
 
-    static function val_formDevice(string &$model, string &$brand, string &$type, int &$address, array &$errorView) {
+    static function val_formDevice(string &$model, string &$brand, string &$type, int &$address, array &$dVueError) {
         if ($model != filter_var($model, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
-            $errorView[] = "code injection attempt";
+            $dVueError[] = "code injection attempt : Enter a valid model name";
         }
 
         if ($brand != filter_var($model, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
-            $errorView[] = "code injection attempt";
+            $dVueError[] = "code injection attempt : Enter a valid brand name";
         }
 
         if ($type != filter_var($type, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
-            $errorView[] = "code injection attempt";
+            $dVueError[] = "code injection attempt : Enter a valid type";
         }
 
         if($type == "")

@@ -9,6 +9,11 @@
 <div class="update-container">
     <div class="old-values">
         <h3>Current values</h3>
+        {% if dVueError is not empty %}
+            {% for error in dVueError %}
+                <li style="color:red"> {{ error }}</li>
+            {% endfor %}
+        {% endif %}
         <table>
             <tr>
                 <td><strong>Model</strong></td>

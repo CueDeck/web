@@ -14,6 +14,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    line-break: auto;
 }
 .device-card:hover {
     transform: translateX(4px) translateY(-4px);

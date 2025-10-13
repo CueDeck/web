@@ -7,6 +7,11 @@
 
 <a href="index.php"><button class="special_button"><-</button></a>
 <div align="center">
+    {% if dVueError is not empty %}
+        {% for error in dVueError %}
+            <li style="color:red"> {{ error }}</li>
+        {% endfor %}
+    {% endif %}
     <form method="post" name="deviceForm" id="deviceForm">
         <table>
             <tr>
