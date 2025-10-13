@@ -71,10 +71,14 @@ class CtrlUser
     }//fin constructeur
 
     public function AfficheTtScenes(array $dvueErreur = []) {
-        global $twig;
+        global $twig, $limit;
+
+        $page = (int)($_GET['page'] ?? 1);  
+        $offset = ($page - 1) * $limit;
+
         try {
             $model = new SceneModel();
-            $tabScene = $model->getAllScene();
+            $tabScene = $model->getScenesByPage($offset, $limit);
             echo $twig->render('listeScenes.html', [
                 'tabScene' => $tabScene,
                 'dvueErreur' => $dvueErreur

@@ -88,5 +88,28 @@ class SceneGateway{
             ':id' => [$id, PDO::PARAM_INT]
         ]);
     }
+
+    public function getScenesByPage(int $offset, int $limit): array {
+        $query = "SELECT * FROM scenes ORDER BY date DESC LIMIT :limit OFFSET :offset";
+        $this->co->executeQuery($query, [
+            ':limit' => [$limit, \PDO::PARAM_INT],
+            ':offset' => [$offset, \PDO::PARAM_INT]]);
+        $rows = $this->co->getResults();
+        $scenes = [];
+        foreach ($rows as $row) {
+            $scene = new Scene($row['id'], $row['nom'],$row['date'],$row['durée'],$row['fadeIn'],$row['fadeOut'],$row['intensité']);
+            $scenes[] = $scene;
+        }
+        return $scenes;
+
+        
+    }
+
+    public function getScenesCount(): int {
+        $$query = "SELECT COUNT(*) as total FROM scenes";
+        $this->co->executeQuery($query);
+        $row = $this->co->getResults()[0];
+        return (int) $row['total'];
+    }
 }
 ?>

@@ -1,4 +1,5 @@
 <?php
+$limit = 10;
 
 // DATABASE
 /*
