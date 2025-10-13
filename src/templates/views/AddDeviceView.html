@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}List of Devices{% endblock %}
+
+{% block body %}
+<h2 align="center">Adding a new device</h2>
+
+<a href="index.php"><button class="special_button"><-</button></a>
+<div align="center">
+    {% if dVueError is not empty %}
+        {% for error in dVueError %}
+            <li style="color:red"> {{ error }}</li>
+        {% endfor %}
+    {% endif %}
+    <form method="post" name="deviceForm" id="deviceForm">
+        <table>
+            <tr>
+                <td>Model</td>
+                <td>
+                    <input name="model" type="text" size="20" required/>
+                </td>
+            </tr>
+            <tr>
+                <td>Brand</td>
+                <td>
+                    <input name="brand" type="text" size="20" required/>
+                </td>
+            </tr>
+            <tr>
+                <td>Type</td>
+                <td>
+                    <input name="type" type="text" size="20"/>
+                </td>
+            </tr>
+            <tr>
+                <td>Address</td>
+                <td>
+                    <input name="address" type="text" size="3" />
+                </td>
+            </tr>
+        </table>
+        <table>
+            <tr>
+                <td><input type="submit" value="Send" class="special_button"/></td>
+                <td><input type="reset" value="Reset" class="special_button"/></td>
+                <td>
+                    <input type="button" value="Delete" onclick="clearForm(this.form);" class="special_button"/>
+                </td>
+            </tr>
+        </table>
+        <input type="hidden" name="action" value="addDevice" />
+    </form>
+</div>
+{% endblock %}

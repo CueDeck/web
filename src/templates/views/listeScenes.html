@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Ajouter une scène{% endblock %}
+
+{% block body %}
+    <script src="templates/js/scenes.js" defer></script>
+    <link rel="stylesheet" href="templates/css/scenes.css">
+
+
+    <h1>Liste des Scènes</h1>
+    <a href="index.php?action=ajouterSceneForm" class="device_button">+</a>
+    <button id="toggle-delete-mode" class="device_button">-</button>
+    
+    {% if tabScene is not empty %}
+      <form method="post" action="index.php?action=supprimerScenes">
+          <p class="delete-mode">Sélectionne les scènes à supprimer :</p>
+          {% for scene in tabScene %}
+            <div class="scene">
+              <input type="checkbox" name="ids[]" value="{{ scene.id }}" class="delete-mode">
+              {{ scene.nom }} ({{ scene.date }})
+              <a href="index.php?action=modifierSceneForm&id={{ scene.id }}">modif</a>
+            </div>
+          {% endfor %}
+          <button type="submit" class="delete-mode">Supprimer sélection</button>
+      </form>
+    {% else %}
+      <p>Aucune scène enregistrée</p>
+    {% endif %}
+
+    {% if totalPages > 1 %}
+      <div class="pagination">
+            {% if page > 1 %}
+                <a href="index.php?action=afficheScene&page={{ page - 1 }}">Précédent</a>
+            {% endif %}
+
+            {% for p in 1..totalPages %}
+                {% if p == page %}
+                    <strong>{{ p }}</strong>
+                {% else %}
+                    <a href="index.php?action=afficheScene&page={{ p }}">{{ p }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page < totalPages %}
+                <a href="index.php?action=afficheScene&page={{ page + 1 }}">Suivant</a>
+            {% endif %}
+      </div>
+    {% endif %}
+
+{% endblock %}
