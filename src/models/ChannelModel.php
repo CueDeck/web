@@ -1,0 +1,63 @@
+<?php
+
+namespace models;
+
+use entities\Channel;
+use gateways\ChannelGateway;
+use config\Connection;
+
+/**
+ * @author Grégoire FORTUNÉ
+ */
+class ChannelModel
+{
+    private $gateway;
+
+    public function __construct() { 
+        global $dsn, $user, $passwd; 
+        $this->gateway = new ChannelGateway(new Connection($dsn,$user,$passwd)); 
+    }
+
+    public function getAllChannels(): array
+    {
+        $result = $this->gateway->selectAll();
+        $channels = [];
+        foreach ($result as $value)
+        {
+            $channels[] = new Channel(
+                $value['id'],
+                $value['numChannel'],
+                $value['type'],
+                $value['isTechnical']
+            );
+        }
+        return $channels;
+    }
+
+    public function getChannelById(int $id): Channel
+    {
+        $result = $this->gateway->selectById($id);
+        $value = $result[0];
+        return new Channel(
+            $value['id'],
+            $value['numChannel'],
+            $value['type'],
+            $value['isTechnical']
+        );
+    }
+
+    public function updateChannel(Channel $channel)
+    {
+        return $this->gateway->updateChannel($channel);
+    }
+
+    public function addChannel(Channel $channel)
+    {
+        return $this->gateway->insertChannel($channel);
+    }
+
+    public function deleteChannel(int $channelId)
+    {
+        return $this->gateway->deleteChannel($channelId);
+    }
+}
