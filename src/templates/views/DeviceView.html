@@ -39,7 +39,7 @@
                 <div class="device-details">
                     Type: {{ device.getType() ?? 'N/A' }} <br>
                     Address: {{ device.getAddress() ?? 'N/A' }} <br>
-                    Nb channels: <br>
+                    Nb channels: {{ deviceChannels[device.getId()] ?? 0 }} <br>
                 </div>
                 <div class="device-brand">{{ device.getBrand() }}</div>
             </div>

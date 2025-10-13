@@ -3,8 +3,10 @@ namespace controller;
 
 use config\Validation;
 use entities\Device;
+use entities\Channel;
 use Exception;
 use models\DeviceModel;
+use models\ChannelModel;
 use PDOException;
 
 class Controller
@@ -53,8 +55,22 @@ class Controller
     private function showDevices(array $dVueError = []): void
     {
         global $twig;
-        $model = new DeviceModel();
-        echo $twig->render('DeviceView.html', ['devices' => $model->getAllDevices()]); // Call the view
+        $deviceModel = new DeviceModel();
+        $channelModel = new ChannelModel();
+        
+        $devices = $deviceModel->getAllDevices();
+        $deviceChannels = [];
+        
+        ### Récupérer le nombre de channels pour chaque device
+        foreach ($devices as $device) {
+            $channels = $channelModel->getChannelsByDeviceId($device->getId());
+            $deviceChannels[$device->getId()] = count($channels);
+        }
+        
+        echo $twig->render('DeviceView.html', [
+            'devices' => $devices,
+            'deviceChannels' => $deviceChannels
+        ]);
     }
 
     private function addDeviceForm(array $dVueError = []): void
@@ -70,6 +86,11 @@ class Controller
         $brand = $_POST['brand'];
         $type = $_POST['type'] ?? NULL;
         $address = isset($_POST['address']) ? (int)$_POST['address'] : NULL;
+        
+        ### Récupérer le nombre de channels et leurs types
+        $numChannels = isset($_POST['numChannels']) ? (int)$_POST['numChannels'] : 0;
+        $channelTypes = $_POST['channelTypes'] ?? [];
+        $channelTechnical = $_POST['channelTechnical'] ?? [];
 
         Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
         if(!empty($dVueError)) {
@@ -81,8 +102,19 @@ class Controller
         $device = new Device($id, $address, $brand, $model, $type);
         $deviceModel = new DeviceModel();
         $idDevice = $deviceModel->addDevice($device);
-        // Ajout du canal
-        // Grégoire oublie pas stp
+        
+        ### Création automatique des channels liés au device
+        if ($numChannels > 0) {
+            $channelModel = new ChannelModel();
+            for ($i = 1; $i <= $numChannels; $i++) {
+                $channelType = $channelTypes[$i-1] ?? 'default';
+                $isTechnical = isset($channelTechnical[$i-1]) ? (bool)$channelTechnical[$i-1] : false;
+                
+                $channel = new Channel($idDevice, $i, $channelType, $isTechnical);
+                $channelModel->addChannel($channel);
+            }
+        }
+        
         $this->showDevices();
     }
 
@@ -96,6 +128,11 @@ class Controller
             return;
         }
 
+        ### Supprimer d'abord tous les channels liés au device
+        $channelModel = new ChannelModel();
+        $channelModel->deleteChannelsByDeviceId($deviceId);
+        
+        // Puis supprimer le device
         $deviceModel = new DeviceModel();
         $deviceModel->deleteDevice($deviceId);
 
@@ -105,8 +142,16 @@ class Controller
     private function updateDeviceForm(int $deviceId, array $dVueError = []): void
     {
         global $twig;
-        $model = new DeviceModel();
-        echo $twig->render('UpdateDeviceView.html', ['device' => $model->getDeviceById($deviceId)]);
+        $deviceModel = new DeviceModel();
+        $channelModel = new ChannelModel();
+        
+        $device = $deviceModel->getDeviceById($deviceId);
+        $channels = $channelModel->getChannelsByDeviceId($deviceId);
+        
+        echo $twig->render('UpdateDeviceView.html', [
+            'device' => $device,
+            'channels' => $channels
+        ]);
     }
 
     private function updateDevice(array $dVueError = []): void
@@ -116,6 +161,11 @@ class Controller
         $brand = $_POST['brand'];
         $type = $_POST['type'] ?? NULL;
         $address = isset($_POST['address']) ? (int)$_POST['address'] : NULL;
+        
+        ### Récupérer les données des channels existants
+        $numChannels = isset($_POST['numChannels']) ? (int)$_POST['numChannels'] : 0;
+        $channelTypes = $_POST['channelTypes'] ?? [];
+        $channelTechnical = $_POST['channelTechnical'] ?? [];
 
         Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
         if(!empty($dVueError)) {
@@ -125,8 +175,24 @@ class Controller
         }
 
         $device = new Device($id, $address, $brand, $model, $type);
-        $model = new DeviceModel();
-        $model->updateDevice($device);
+        $deviceModel = new DeviceModel();
+        $deviceModel->updateDevice($device);
+        
+        ### Mise à jour des channels liés
+        $channelModel = new ChannelModel();
+        
+        ### Supprimer tous les anciens channels du device
+        $channelModel->deleteChannelsByDeviceId($id);
+        
+        ### Recréer les channels avec les nouvelles données
+        for ($i = 1; $i <= $numChannels; $i++) {
+            $channelType = $channelTypes[$i-1] ?? 'default';
+            $isTechnical = isset($channelTechnical[$i-1]) ? (bool)$channelTechnical[$i-1] : false;
+            
+            $channel = new Channel($id, $i, $channelType, $isTechnical);
+            $channelModel->addChannel($channel);
+        }
+        
         $this->showDevices();
     }
 }

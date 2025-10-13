@@ -32,6 +32,19 @@
                 <td>{{ device.getAddress() ?? 'N/A' }}</td>
             </tr>
         </table>
+        
+        <!-- ### Affichage des channels existants -->
+        {% if channels is not empty %}
+        <h4>Current Channels ({{ channels|length }})</h4>
+        <table>
+            {% for channel in channels %}
+            <tr>
+                <td><strong>Channel {{ channel.getNumChannel() }}</strong></td>
+                <td>{{ channel.getType() }} - {{ channel.getIsTechnical() ? 'Technical' : 'Standard' }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% endif %}
     </div>
 
     <div class="new-values">
@@ -64,7 +77,23 @@
                         <input name="address" type="text" size="3" value="{{ device.getAddress() }}"/>
                     </td>
                 </tr>
+                <tr>
+                    <td colspan="2"><hr><strong>### Update Channels</strong></td>
+                </tr>
+                <tr>
+                    <td>Number of Channels</td>
+                    <td>
+                        <input name="numChannels" type="number" min="0" max="10" value="{{ channels|length }}" onchange="generateChannelFields()" />
+                    </td>
+                </tr>
             </table>
+            
+            <!-- ### Section dynamique pour les channels -->
+            <div id="channelsContainer">
+                <table id="channelsTable">
+                    <!-- Les champs seront générés par JavaScript -->
+                </table>
+            </div>
 
             <table>
                 <tr>
@@ -77,4 +106,62 @@
     </div>
 
 </div>
+
+<!-- ### Injecter les données des channels existants -->
+<script type="text/javascript">
+window.existingChannelsData = [
+{% for channel in channels %}
+    {
+        type: "{{ channel.getType() }}",
+        isTechnical: {{ channel.getIsTechnical() ? 'true' : 'false' }}
+    }{% if not loop.last %},{% endif %}
+{% endfor %}
+];
+</script>
+
+<script>
+// ### JavaScript pour gérer les champs de channels dynamiquement
+function generateChannelFields() {
+    const numChannels = parseInt(document.querySelector('input[name="numChannels"]').value);
+    const container = document.getElementById('channelsTable');
+    const existingChannels = window.existingChannelsData || [];
+    
+    // Vider le container
+    container.innerHTML = '';
+    
+    if (numChannels > 0) {
+        let html = '<tr><td colspan="2"><strong>Channel Details:</strong></td></tr>';
+        
+        for (let i = 1; i <= numChannels; i++) {
+            const existingChannel = existingChannels[i-1] || { type: 'input', isTechnical: false };
+            
+            html += `
+                <tr>
+                    <td>Channel ${i} Type</td>
+                    <td>
+                        <select name="channelTypes[]" required>
+                            <option value="input" ${existingChannel.type === 'input' ? 'selected' : ''}>Input</option>
+                            <option value="output" ${existingChannel.type === 'output' ? 'selected' : ''}>Output</option>
+                            <option value="relay" ${existingChannel.type === 'relay' ? 'selected' : ''}>Relay</option>
+                            <option value="sensor" ${existingChannel.type === 'sensor' ? 'selected' : ''}>Sensor</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Channel ${i} Technical</td>
+                    <td>
+                        <input name="channelTechnical[]" type="checkbox" value="1" ${existingChannel.isTechnical ? 'checked' : ''} />
+                    </td>
+                </tr>
+            `;
+        }
+        container.innerHTML = html;
+    }
+}
+
+// Générer les champs par défaut au chargement
+document.addEventListener('DOMContentLoaded', function() {
+    generateChannelFields();
+});
+</script>
 {% endblock %}

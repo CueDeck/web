@@ -60,4 +60,25 @@ class ChannelModel
     {
         return $this->gateway->deleteChannel($channelId);
     }
+
+    public function deleteChannelsByDeviceId(int $deviceId)
+    {
+        return $this->gateway->deleteChannelsByDeviceId($deviceId);
+    }
+
+    public function getChannelsByDeviceId(int $deviceId): array
+    {
+        $result = $this->gateway->selectByDeviceId($deviceId);
+        $channels = [];
+        foreach ($result as $value)
+        {
+            $channels[] = new Channel(
+                $value['id'],
+                $value['numChannel'],
+                $value['type'],
+                $value['isTechnical']
+            );
+        }
+        return $channels;
+    }
 }

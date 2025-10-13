@@ -38,7 +38,23 @@
                     <input name="address" type="text" size="3" />
                 </td>
             </tr>
+            <tr>
+                <td colspan="2"><hr><strong>### Channels Configuration</strong></td>
+            </tr>
+            <tr>
+                <td>Number of Channels</td>
+                <td>
+                    <input name="numChannels" type="number" min="0" max="10" value="1" onchange="generateChannelFields()" />
+                </td>
+            </tr>
         </table>
+        
+        <!-- ### Section dynamique pour les channels -->
+        <div id="channelsContainer">
+            <table id="channelsTable">
+                <!-- Les champs de channels seront générés ici par JavaScript -->
+            </table>
+        </div>
         <table>
             <tr>
                 <td><input type="submit" value="Send" class="special_button"/></td>
@@ -51,4 +67,47 @@
         <input type="hidden" name="action" value="addDevice" />
     </form>
 </div>
+
+<script>
+// ### JavaScript pour gérer les champs de channels dynamiquement
+function generateChannelFields() {
+    const numChannels = parseInt(document.querySelector('input[name="numChannels"]').value);
+    const container = document.getElementById('channelsTable');
+    
+    // Vider le container
+    container.innerHTML = '';
+    
+    if (numChannels > 0) {
+        let html = '<tr><td colspan="2"><strong>Channel Details:</strong></td></tr>';
+        
+        for (let i = 1; i <= numChannels; i++) {
+            html += `
+                <tr>
+                    <td>Channel ${i} Type</td>
+                    <td>
+                        <select name="channelTypes[]" required>
+                            <option value="input">Input</option>
+                            <option value="output">Output</option>
+                            <option value="relay">Relay</option>
+                            <option value="sensor">Sensor</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Channel ${i} Technical</td>
+                    <td>
+                        <input name="channelTechnical[]" type="checkbox" value="1" />
+                    </td>
+                </tr>
+            `;
+        }
+        container.innerHTML = html;
+    }
+}
+
+// Générer les champs par défaut au chargement
+document.addEventListener('DOMContentLoaded', function() {
+    generateChannelFields();
+});
+</script>
 {% endblock %}
