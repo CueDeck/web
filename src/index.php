@@ -7,10 +7,12 @@ require __DIR__ . '/vendor/autoload.php';
 
 use controller\CtrlUser;
 
+
 //twig
 $loader = new \Twig\Loader\FilesystemLoader('templates/views');
 $twig   = new \Twig\Environment($loader, [
     'cache' => false,
 ]);
+
 
 $cont = new CtrlUser();

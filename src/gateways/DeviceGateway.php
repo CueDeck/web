@@ -16,7 +16,7 @@ class DeviceGateway
     public function __construct(Connection $con) { $this->con = $con; }
 
     /**
-     * @return array An array of devices present in the DB
+     * @return array An array of all the devices present in the DB
      */
     public function selectAll() : array
     {
@@ -26,17 +26,59 @@ class DeviceGateway
     }
 
     /**
+     * Check if the device id's present in the DB prior to calling this function
+     * @param int $id the device id
+     * @return array returns all the infos of a specific device
+     */
+    public function selectById(int $id): array
+    {
+        $query = "SELECT * FROM `Device` WHERE id = :id";
+        $parameters = [':id' => [$id, PDO::PARAM_INT]];
+
+        $this->con->executeQuery($query, $parameters);
+        return $this->con->getResults();
+    }
+
+    /**
+     * @param Device $device the device we want to update
+     * @return bool if the query was executed
+     */
+    public function updateDevice(Device $device): bool
+    {
+        $query = "UPDATE `Device` SET model = :model, brand = :brand, type = :type, address = :address WHERE id = :id";
+        $parameters = [
+            ':id' => [$device->getId(), PDO::PARAM_INT],
+            ':model'   => [$device->getModel(), PDO::PARAM_STR],
+            ':brand'   => [$device->getBrand(), PDO::PARAM_STR],
+            ':type'    => [$device->getType(), $device->getType() ? PDO::PARAM_STR : PDO::PARAM_NULL],
+            ':address' => [$device->getAddress(), $device->getAddress() ? PDO::PARAM_INT : PDO::PARAM_NULL],
+        ];
+
+        return $this->con->executeQuery($query, $parameters);
+    }
+
+    /**
      * Implies that a verification was made before calling the function
      * @param Device $device The device we want to add to the DB
      * @return bool If the insert was successfully done or not
      */
     public function insertDevice(Device $device) {
-        $query = "INSERT INTO `Device` (id, model, brand, address) VALUES (:id, :model, :brand, :address)";
+        $query = "INSERT INTO `Device`(`model`, `brand`, `type`, `address`) VALUES (:model, :brand, :type, :address)";
         $parameters = [
-            ':id' => [$device->getId(), PDO::PARAM_STR],
             ':model' => [$device->getModel(), PDO::PARAM_STR],
             ':brand' => [$device->getBrand(), PDO::PARAM_STR],
-            ':address' => [$device->getAddress(), PDO::PARAM_INT],
+            ':type' => [$device->getType(), $device->getType() == null ? PDO::PARAM_NULL : PDO::PARAM_STR],
+            ':address' => [$device->getAddress(), $device->getType() == null ? PDO::PARAM_NULL : PDO::PARAM_INT],
+        ];
+
+        $this->con->executeQuery($query, $parameters);
+        return $this->con->lastInsertId();
+    }
+
+    public function deleteDevice(int $deviceId) {
+        $query = "DELETE FROM `Device` WHERE id = :id";
+        $parameters = [
+            ':id' => [$deviceId, PDO::PARAM_INT]
         ];
 
         return $this->con->executeQuery($query, $parameters);

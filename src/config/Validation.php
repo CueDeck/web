@@ -1,16 +1,39 @@
 <?php
-namespace config; 
+namespace config;
 
 class Validation {
 
     static function val_action($action) {
 
         if (!isset($action)) {
-        throw new \Exception('pas d\'action');
+            throw new \Exception('pas d\'action');
             //on pourrait aussi utiliser
             //$action = $_GET['action'] ?? 'no';
             // This is equivalent to:
             //$action =  if (isset($_GET['action'])) $action=$_GET['action']  else $action='no';
+        }
+    }
+
+    static function val_formDevice(string &$model, string &$brand, string &$type, int &$address, array &$dVueError) {
+        if ($model != filter_var($model, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
+            $dVueError[] = "code injection attempt : Enter a valid model name";
+        }
+
+        if ($brand != filter_var($model, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
+            $dVueError[] = "code injection attempt : Enter a valid brand name";
+        }
+
+        if ($type != filter_var($type, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
+            $dVueError[] = "code injection attempt : Enter a valid type";
+        }
+
+        if($type == "")
+        {
+            $type = NULL;
+        }
+
+        if (!isset($address) || !filter_var($address, FILTER_VALIDATE_INT)) {
+            $address=NULL;
         }
     }
 
@@ -36,12 +59,4 @@ class Validation {
 
     }
 
-    static function val_idScene(string &$id, array &$dVueErreur) {
-        if (!filter_var($id, FILTER_VALIDATE_INT)){
-            $dVueErreur[] =	"tentative d'injection de code (attaque sécurité)";
-        }
-    }
-
 }
-?>
-        
