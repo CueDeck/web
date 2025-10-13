@@ -6,14 +6,14 @@
 <h2 align="center">Update a device</h2>
 
 <a href="index.php"><button class="special_button"><-</button></a>
+{% if dVueError is not empty %}
+    {% for error in dVueError %}
+        <li style="color:red"> {{ error }}</li>
+    {% endfor %}
+{% endif %}
 <div class="update-container">
     <div class="old-values">
-        <h3>Current values</h3>
-        {% if dVueError is not empty %}
-            {% for error in dVueError %}
-                <li style="color:red"> {{ error }}</li>
-            {% endfor %}
-        {% endif %}
+        <h3>Current values</h3>        
         <table>
             <tr>
                 <td><strong>Model</strong></td>

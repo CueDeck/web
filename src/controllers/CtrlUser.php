@@ -1,12 +1,17 @@
 <?php
 namespace controller;
 
+use Exception;
+use PDOException;
+
+use config\Validation;
+
 use models\SceneModel;
 use models\DeviceModel;
 use models\SequenceModel;
-use Exception;
-use PDOException;
-use config\Validation;
+
+use entities\Device;
+
 
 class CtrlUser
 {
@@ -23,26 +28,37 @@ class CtrlUser
 
         try {
             $action = $_REQUEST['action'] ?? null;
-            echo "test";
 
             switch($action) {
                 //pas d'action, on réinitialise 1er appel
+                case 'showDevices':
                 case null:
-                    $this->AfficheTtScenes($dvueErreur);
+                    $this->showDevices($dvueErreur);
                     break;
-
+                case 'addDeviceForm':
+                    $this->addDeviceForm($dvueErreur);
+                    break;
+                case 'addDevice':
+                    $this->addDevice($dvueErreur);
+                    break;
+                case 'deleteDevice':
+                    $this->deleteDevice($dvueErreur);
+                    break;
+                case 'updateDeviceForm':
+                    $this->updateDeviceForm($_REQUEST['deviceId'], $dvueErreur);
+                    break;
+                case 'updateDevice':
+                    $this->updateDevice($dvueErreur);
+                    break;
                 case 'afficheScene':
                     $this->AfficheTtScenes($dvueErreur);
                     break;
-
                 case 'ajouterSceneForm':
                     $this->AjouterScenesForm($dvueErreur);
                     break;
-
                 case 'ajouterScene':
                     $this->AjouterScenes($dvueErreur);
                     break;
-
                 case 'supprimerScenes':
                     $this->SupprimerScenes($dvueErreur);
                     break;
@@ -50,11 +66,9 @@ class CtrlUser
                 case 'modifierSceneForm':
                     $this->ModifierSceneForm( $dvueErreur);
                     break;
-
                 case 'modifierScene':
                     $this->ModifierScene($dvueErreur);
                     break;
-
                 case 'showListSequence':
                     $this->showListSequence();
                     break;
@@ -75,6 +89,86 @@ class CtrlUser
         }
         exit(0);
     }//fin constructeur
+
+    private function showDevices(array $dvueErreur = []): void
+    {
+        global $twig;
+        $model = new DeviceModel();
+        echo $twig->render('DeviceView.html', ['devices' => $model->getAllDevices()]); // Call the view
+    }
+
+    private function addDeviceForm(array $dvueErreur = []): void
+    {
+        global $twig;
+        echo $twig->render('AddDeviceView.html');
+    }
+
+    private function addDevice(array $dvueErreur = []): void
+    {
+        $id = NULL;
+        $model = $_POST['model'];
+        $brand = $_POST['brand'];
+        $type = $_POST['type'] ?? NULL;
+        $address = isset($_POST['address']) ? (int)$_POST['address'] : NULL;
+
+        Validation::val_formDevice($model, $brand, $type, $address, $dvueErreur);
+        if(!empty($dvueErreur)) {
+            global $twig;
+            echo $twig->render('AddDeviceView.html', ['dVueError' => $dvueErreur]);
+            return;
+        }
+
+        $device = new Device($id, $address, $brand, $model, $type);
+        $deviceModel = new DeviceModel();
+        $idDevice = $deviceModel->addDevice($device);
+        // Ajout du canal
+        // Grégoire oublie pas stp
+        $this->showDevices();
+    }
+
+    private function deleteDevice(array $dvueErreur = []): void
+    {
+        $deviceId = isset($_REQUEST['deviceId']) ? (int)$_REQUEST['deviceId'] : null;
+        if ($deviceId === null) {
+            $dvueErreur[] = "Invalid device ID.";
+            global $twig;
+            echo $twig->render('Error.html', ['dVueError' => $dvueErreur]);
+            return;
+        }
+
+        $deviceModel = new DeviceModel();
+        $deviceModel->deleteDevice($deviceId);
+
+        $this->showDevices();
+    }
+
+    private function updateDeviceForm(int $deviceId, array $dvueErreur = []): void
+    {
+        global $twig;
+        $model = new DeviceModel();
+        echo $twig->render('UpdateDeviceView.html', ['device' => $model->getDeviceById($deviceId)]);
+    }
+
+    private function updateDevice(array $dvueErreur = []): void
+    {
+        $id = $_REQUEST['deviceId'];
+        $model = $_POST['model'];
+        $brand = $_POST['brand'];
+        $type = $_POST['type'] ?? NULL;
+        $address = isset($_POST['address']) ? (int)$_POST['address'] : NULL;
+
+        Validation::val_formDevice($model, $brand, $type, $address, $dvueErreur);
+        if(!empty($dvueErreur)) {
+            global $twig;
+            echo $twig->render('UpdateDeviceView.html', ['dVueError' => $dvueErreur]);
+            return;
+        }
+
+        $device = new Device($id, $address, $brand, $model, $type);
+        $model = new DeviceModel();
+        $model->updateDevice($device);
+        $this->showDevices();
+    }
 
     public function AfficheTtScenes(array $dvueErreur = []) {
         global $twig, $limit;
@@ -186,17 +280,6 @@ class CtrlUser
         echo "test bis";
         $this->AfficheTtScenes();
     }
-
-    public function showDevices(): void
-    {
-        global $twig;
-        $model = new DeviceModel();
-        echo $twig->render('DeviceView.html', [
-            'devices' => $model->getAllDevices()
-        ]);
-         // Call the view
-    }
-
 
     /**
      * 
