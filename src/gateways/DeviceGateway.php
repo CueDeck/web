@@ -83,4 +83,8 @@ class DeviceGateway
 
         return $this->con->executeQuery($query, $parameters);
     }
+
+    public function getLastInserterId() {
+        return $this->con->lastInsertId();
+    }
 }

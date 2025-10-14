@@ -9,8 +9,10 @@ use config\Validation;
 use models\SceneModel;
 use models\DeviceModel;
 use models\SequenceModel;
+use models\ChannelModel;
 
 use entities\Device;
+use entities\Channel;
 
 
 class CtrlUser
@@ -90,11 +92,25 @@ class CtrlUser
         exit(0);
     }//fin constructeur
 
-    private function showDevices(array $dvueErreur = []): void
+    private function showDevices(array $dVueError = []): void
     {
         global $twig;
-        $model = new DeviceModel();
-        echo $twig->render('DeviceView.html', ['devices' => $model->getAllDevices()]); // Call the view
+        $deviceModel = new DeviceModel();
+        $channelModel = new ChannelModel();
+        
+        $devices = $deviceModel->getAllDevices();
+        $deviceChannels = [];
+        
+        ### Récupérer le nombre de channels pour chaque device
+        foreach ($devices as $device) {
+            $channels = $channelModel->getChannelsByDeviceId($device->getId());
+            $deviceChannels[$device->getId()] = count($channels);
+        }
+        
+        echo $twig->render('DeviceView.html', [
+            'devices' => $devices,
+            'deviceChannels' => $deviceChannels
+        ]);
     }
 
     private function addDeviceForm(array $dvueErreur = []): void
@@ -103,70 +119,127 @@ class CtrlUser
         echo $twig->render('AddDeviceView.html');
     }
 
-    private function addDevice(array $dvueErreur = []): void
+    private function addDevice(array $dVueError = []): void
     {
         $id = NULL;
         $model = $_POST['model'];
         $brand = $_POST['brand'];
         $type = $_POST['type'] ?? NULL;
         $address = isset($_POST['address']) ? (int)$_POST['address'] : NULL;
+        
+        ### Récupérer le nombre de channels et leurs types
+        $numChannels = isset($_POST['numChannels']) ? (int)$_POST['numChannels'] : 0;
+        $channelTypes = $_POST['channelTypes'] ?? [];
+        $channelTechnical = $_POST['channelTechnical'] ?? [];
 
-        Validation::val_formDevice($model, $brand, $type, $address, $dvueErreur);
-        if(!empty($dvueErreur)) {
+        ### Valider seulement le device d'abord
+        Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
+        if(!empty($dVueError)) {
             global $twig;
-            echo $twig->render('AddDeviceView.html', ['dVueError' => $dvueErreur]);
+            echo $twig->render('AddDeviceView.html', ['dVueError' => $dVueError]);
             return;
         }
 
+        ### Créer le device et récupérer son ID
         $device = new Device($id, $address, $brand, $model, $type);
         $deviceModel = new DeviceModel();
-        $idDevice = $deviceModel->addDevice($device);
-        // Ajout du canal
-        // Grégoire oublie pas stp
+        $deviceModel->addDevice($device);
+        $idDevice = $deviceModel->getLastInserterId();
+        
+        ### Maintenant valider les channels avec l'ID disponible
+        Validation::val_formChannels($numChannels, $channelTypes, $channelTechnical, $dVueError);
+        
+        ### Créer les channels avec l'ID récupéré
+        if ($numChannels > 0 && empty($dVueError)) {
+            $channelModel = new ChannelModel();
+            for ($i = 1; $i <= $numChannels; $i++) {
+                $channelType = $channelTypes[$i-1] ?? 'R'; // Par défaut : Rouge
+                $isTechnical = isset($channelTechnical[$i-1]) ? (bool)$channelTechnical[$i-1] : false;
+                
+                $channel = new Channel($idDevice, $i, $channelType, $isTechnical);
+                $channelModel->addChannel($channel);
+            }
+        }
+        
         $this->showDevices();
     }
 
-    private function deleteDevice(array $dvueErreur = []): void
+    private function deleteDevice(array $dVueError = []): void
     {
         $deviceId = isset($_REQUEST['deviceId']) ? (int)$_REQUEST['deviceId'] : null;
         if ($deviceId === null) {
-            $dvueErreur[] = "Invalid device ID.";
+            $dVueError[] = "Invalid device ID.";
             global $twig;
-            echo $twig->render('Error.html', ['dVueError' => $dvueErreur]);
+            echo $twig->render('Error.html', ['dVueError' => $dVueError]);
             return;
         }
 
+        ### Supprimer d'abord tous les channels liés au device
+        $channelModel = new ChannelModel();
+        $channelModel->deleteChannelsByDeviceId($deviceId);
+        
+        // Puis supprimer le device
         $deviceModel = new DeviceModel();
         $deviceModel->deleteDevice($deviceId);
 
         $this->showDevices();
     }
 
-    private function updateDeviceForm(int $deviceId, array $dvueErreur = []): void
+    private function updateDeviceForm(int $deviceId, array $dVueError = []): void
     {
         global $twig;
-        $model = new DeviceModel();
-        echo $twig->render('UpdateDeviceView.html', ['device' => $model->getDeviceById($deviceId)]);
+        $deviceModel = new DeviceModel();
+        $channelModel = new ChannelModel();
+        
+        $device = $deviceModel->getDeviceById($deviceId);
+        $channels = $channelModel->getChannelsByDeviceId($deviceId);
+        
+        echo $twig->render('UpdateDeviceView.html', [
+            'device' => $device,
+            'channels' => $channels
+        ]);
     }
 
-    private function updateDevice(array $dvueErreur = []): void
+    private function updateDevice(array $dVueError = []): void
     {
         $id = $_REQUEST['deviceId'];
         $model = $_POST['model'];
         $brand = $_POST['brand'];
         $type = $_POST['type'] ?? NULL;
         $address = isset($_POST['address']) ? (int)$_POST['address'] : NULL;
+        
+        ### Récupérer les données des channels existants
+        $numChannels = isset($_POST['numChannels']) ? (int)$_POST['numChannels'] : 0;
+        $channelTypes = $_POST['channelTypes'] ?? [];
+        $channelTechnical = $_POST['channelTechnical'] ?? [];
 
-        Validation::val_formDevice($model, $brand, $type, $address, $dvueErreur);
-        if(!empty($dvueErreur)) {
+        Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
+        Validation::val_formChannels($numChannels, $channelTypes, $channelTechnical, $dVueError);
+        if(!empty($dVueError)) {
             global $twig;
-            echo $twig->render('UpdateDeviceView.html', ['dVueError' => $dvueErreur]);
+            echo $twig->render('UpdateDeviceView.html', ['dVueError' => $dVueError]);
             return;
         }
 
         $device = new Device($id, $address, $brand, $model, $type);
-        $model = new DeviceModel();
-        $model->updateDevice($device);
+        $deviceModel = new DeviceModel();
+        $deviceModel->updateDevice($device);
+        
+        ### Mise à jour des channels liés
+        $channelModel = new ChannelModel();
+        
+        ### Recréer les channels avec les nouvelles données
+        for ($i = 1; $i <= $numChannels; $i++) {
+            $channelType = $channelTypes[$i-1] ?? 'R'; // Par défaut : Rouge
+            $isTechnical = isset($channelTechnical[$i-1]) ? (bool)$channelTechnical[$i-1] : false;
+            
+            $channel = new Channel($id, $i, $channelType, $isTechnical);
+            if ($channelModel->getChannelById($id) != $channel) {
+                $channelModel->updateChannel($channel);
+            }
+            
+        }
+        
         $this->showDevices();
     }
 
@@ -247,7 +320,7 @@ class CtrlUser
         global $twig;
 
         $id = $_GET['id'];
-        Validation::val_idScene($id, $dvueErreur);
+        #Validation::val_idScene($id, $dvueErreur);
         if (!empty($dvueErreur)){
             return;
         }
@@ -268,7 +341,7 @@ class CtrlUser
         $intensite = (int) $_POST['intensite'] ?? null;
         $date = date('Y-m-d');
 
-        Validation::val_idScene($id, $dvueErreur);
+        #Validation::val_idScene($id, $dvueErreur);
         Validation::val_formScene($nom, $duree, $fadeIn, $fadeOut, $intensite, $dvueErreur);
         if (!empty($dvueErreur)) {
             echo $twig->render('formScenesModif.html', ['dvueErreur' => $dvueErreur]);

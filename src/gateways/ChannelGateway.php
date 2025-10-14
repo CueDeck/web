@@ -39,7 +39,7 @@ class ChannelGateway {
      * @return bool if the query was executed
      */
     public function updateChannel(Channel $channel): bool {
-        $query = "UPDATE `Channel` SET numChannel = :numChannel, type = :type, isTechnical = :isTechnical WHERE id = :id";
+        $query = "UPDATE `Channel` SET type = :type, isTechnical = :isTechnical WHERE id = :id AND numChannel = :numChannel";
         $parameters = [
             ':id' => [$channel->getId(), PDO::PARAM_INT],
             ':numChannel' => [$channel->getNumChannel(), PDO::PARAM_INT],
@@ -56,8 +56,9 @@ class ChannelGateway {
      * @return int The ID of the inserted channel
      */
     public function insertChannel(Channel $channel): int {
-        $query = "INSERT INTO `Channel`(`numChannel`, `type`, `isTechnical`) VALUES (:numChannel, :type, :isTechnical)";
+        $query = "INSERT INTO `Channel`(`id`, `numChannel`, `type`, `isTechnical`) VALUES (:id, :numChannel, :type, :isTechnical)";
         $parameters = [
+            ':id' => [$channel->getId(), PDO::PARAM_INT],
             ':numChannel' => [$channel->getNumChannel(), PDO::PARAM_INT],
             ':type' => [$channel->getType(), PDO::PARAM_STR],
             ':isTechnical' => [$channel->getIsTechnical(), PDO::PARAM_BOOL],

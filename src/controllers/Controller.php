@@ -103,7 +103,8 @@ class Controller
         ### Créer le device et récupérer son ID
         $device = new Device($id, $address, $brand, $model, $type);
         $deviceModel = new DeviceModel();
-        $idDevice = $deviceModel->addDevice($device);
+        $deviceModel->addDevice($device);
+        $idDevice = $deviceModel->getLastInserterId();
         
         ### Maintenant valider les channels avec l'ID disponible
         Validation::val_formChannels($numChannels, $channelTypes, $channelTechnical, $dVueError);

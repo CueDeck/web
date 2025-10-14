@@ -46,6 +46,11 @@ class DeviceModel
             $value['type']);
     }
 
+    public function getLastInserterId(): int
+    {
+        return $this->gateway->getLastInserterId();
+    }
+
     public function updateDevice(Device $device)
     {
         return $this->gateway->updateDevice($device);

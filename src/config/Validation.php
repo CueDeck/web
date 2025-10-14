@@ -61,8 +61,8 @@ class Validation {
 
     static function val_formChannels(int &$numChannels, array &$channelTypes, array &$channelTechnical, array &$dVueError) {
         ### Validation du nombre de channels
-        if ($numChannels < 0 || $numChannels > 10) {
-            $dVueError[] = "Number of channels must be between 0 and 10";
+        if ($numChannels < 0 || $numChannels > 33) {
+            $dVueError[] = "Number of channels must be between 0 and 32";
             $numChannels = 0;
             return;
         }
