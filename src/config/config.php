@@ -2,6 +2,11 @@
 $limit = 10;
 
 // DATABASE
+/*
+$dsn="mysql:host=localhost;dbname=regiemaster";
+$user="meow";
+$passwd="meow";
+*/
 
 $dsn="mysql:host=londres.uca.local;dbname=dbgacoudelko";
 $user="gacoudelko";

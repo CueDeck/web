@@ -44,7 +44,7 @@ class Controller
             }
         } catch (PDOException $e){
             $dVueError[] = 'Erreur BDD';
-        } catch (Exception $e2){
+        } catch (\Exception $e2){
             $dVueError[] = 'Erreur';
             echo $twig->render('Erreur.html', ['dVueError' => $dVueError]);
         }
