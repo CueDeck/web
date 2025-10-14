@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <title>{% block title %}Mon site{% endblock %}</title>
     <link rel="stylesheet" href="templates/css/style.css">
+    <link rel="stylesheet" href="templates/css/config.css">
 </head>
 <body>
 <header class="app-header">
@@ -11,9 +12,9 @@
         <div class="circle"></div>
     </div>
     <nav class="header-nav">
-        <a href="#">Fixtures</a>
-        <a href="#">Function</a>
-        <a href="#">Virtual Console</a>
+        <a href="index.php">Devices</a>
+        <a href="index.php?action=afficheScene">Scene</a>
+        <a href="index.php?action=showConfig">Configuration</a>
     </nav>
     <div class="header-right">
         <div class="circle">

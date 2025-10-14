@@ -9,8 +9,10 @@ use config\Validation;
 use models\SceneModel;
 use models\DeviceModel;
 use models\SequenceModel;
+use models\ConfigModel;
 
 use entities\Device;
+use entities\Config;
 
 
 class CtrlUser
@@ -71,6 +73,18 @@ class CtrlUser
                     break;
                 case 'showListSequence':
                     $this->showListSequence();
+                    break;
+                case 'showConfig':
+                    $this->showConfig();
+                    break;
+                case 'addConfForm':
+                    $this->addConfForm($dvueErreur);
+                    break;
+                case 'validationFormConf':
+                    $this->addConf($dvueErreur);
+                    break;
+                case 'supprimerConfig':
+                    $this->supprimerConfig($dvueErreur);
                     break;
 
                 //mauvaise action
@@ -292,6 +306,51 @@ class CtrlUser
             'sequences' => $model->getAllSequence()
         ]);
          // Call the view
+    }
+
+    private function showConfig()
+    {
+        global $twig;
+        $model = new ConfigModel();
+        echo $twig->render('ConfigView.html', [
+            'configurations' => $model->getAllConfig()
+        ]);
+    }
+
+    private function addConfForm(array $vueError = []){
+        global $twig;
+        echo $twig->render('addConfView.html');
+    }
+
+    private function addConf(array $vueError = []){
+        global $twig;
+
+        $scene = $_POST['scene'];
+        $canal = $_POST['canal'];
+        $value = $_POST['value'];
+
+        try {
+            $cVueError = [];
+            Validation::val_formConf($scene, $canal, $value, $cVueError);
+        }
+        catch (Exception $e){
+            $cVueError[] = $e->getMessage();
+            echo $twig->render('addConfView.html', ['dVueError' => $cVueError]);
+            return;
+        }
+
+        $conf = new Config($scene, $canal, $value);
+        $confModel = new ConfigModel();
+        $confModel->addConf($conf);
+        $this->showConfig();
+    }
+
+    private function supprimerConfig(array $vueError = [])
+    {
+        $scene = $_REQUEST['scene'];
+        $confModel = new ConfigModel();
+        $confModel->deleteConf($scene);
+        $this->showConfig();
     }
 
 }//fin class

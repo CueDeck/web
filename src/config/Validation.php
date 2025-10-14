@@ -59,4 +59,22 @@ class Validation {
 
     }
 
+    static function val_formConf(int &$scene, int &$canal, int &$value, array &$cVueError){
+        if (!isset($scene)||!filter_var($scene, FILTER_VALIDATE_INT)){
+            $cVueError[] = "Seulement des nombres sont acceptés dans ce champs !!";
+        }
+        if (!isset($canal)||!filter_var($scene, FILTER_VALIDATE_INT)){
+            $cVueError[] = "Seulement des nombres sont acceptés dans ce champs !!";
+        }
+        if (!isset($value)||!filter_var($scene, FILTER_VALIDATE_INT)){
+            $cVueError[] = "Seulement des nombres sont acceptés dans ce champs !!";
+        }
+    }
+
+    static function val_idScene(string &$id, array &$dVueErreur){
+        if (!filter_var($id, FILTER_VALIDATE_INT)){
+            $dVueErreur[] = "tentative d'injection de code (attaque sécurité)";
+        }
+    }
+
 }
