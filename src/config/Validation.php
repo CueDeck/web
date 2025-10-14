@@ -59,4 +59,26 @@ class Validation {
 
     }
 
+    static function val_formChannels(int &$numChannels, array &$channelTypes, array &$channelTechnical, array &$dVueError) {
+        ### Validation du nombre de channels
+        if ($numChannels < 0 || $numChannels > 10) {
+            $dVueError[] = "Number of channels must be between 0 and 10";
+            $numChannels = 0;
+            return;
+        }
+
+        ### Validation des types de channels avec les constantes
+        for ($i = 0; $i < $numChannels; $i++) {
+            if (!isset($channelTypes[$i]) || !in_array($channelTypes[$i], \entities\Channel::VALID_TYPES)) {
+                $dVueError[] = "Invalid channel type for channel " . ($i + 1);
+                $channelTypes[$i] = \entities\Channel::TYPE_R; // valeur par défaut : Rouge
+            }
+        }
+
+        ### Validation des valeurs technical (boolean)
+        for ($i = 0; $i < $numChannels; $i++) {
+            $channelTechnical[$i] = isset($channelTechnical[$i]) && $channelTechnical[$i] == '1';
+        }
+    }
+
 }

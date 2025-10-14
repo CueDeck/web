@@ -92,6 +92,7 @@ class Controller
         $channelTypes = $_POST['channelTypes'] ?? [];
         $channelTechnical = $_POST['channelTechnical'] ?? [];
 
+        ### Valider seulement le device d'abord
         Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
         if(!empty($dVueError)) {
             global $twig;
@@ -99,15 +100,19 @@ class Controller
             return;
         }
 
+        ### Créer le device et récupérer son ID
         $device = new Device($id, $address, $brand, $model, $type);
         $deviceModel = new DeviceModel();
         $idDevice = $deviceModel->addDevice($device);
         
-        ### Création automatique des channels liés au device
-        if ($numChannels > 0) {
+        ### Maintenant valider les channels avec l'ID disponible
+        Validation::val_formChannels($numChannels, $channelTypes, $channelTechnical, $dVueError);
+        
+        ### Créer les channels avec l'ID récupéré
+        if ($numChannels > 0 && empty($dVueError)) {
             $channelModel = new ChannelModel();
             for ($i = 1; $i <= $numChannels; $i++) {
-                $channelType = $channelTypes[$i-1] ?? 'default';
+                $channelType = $channelTypes[$i-1] ?? 'R'; // Par défaut : Rouge
                 $isTechnical = isset($channelTechnical[$i-1]) ? (bool)$channelTechnical[$i-1] : false;
                 
                 $channel = new Channel($idDevice, $i, $channelType, $isTechnical);
@@ -168,6 +173,7 @@ class Controller
         $channelTechnical = $_POST['channelTechnical'] ?? [];
 
         Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
+        Validation::val_formChannels($numChannels, $channelTypes, $channelTechnical, $dVueError);
         if(!empty($dVueError)) {
             global $twig;
             echo $twig->render('UpdateDeviceView.html', ['dVueError' => $dVueError]);
@@ -186,7 +192,7 @@ class Controller
         
         ### Recréer les channels avec les nouvelles données
         for ($i = 1; $i <= $numChannels; $i++) {
-            $channelType = $channelTypes[$i-1] ?? 'default';
+            $channelType = $channelTypes[$i-1] ?? 'R'; // Par défaut : Rouge
             $isTechnical = isset($channelTechnical[$i-1]) ? (bool)$channelTechnical[$i-1] : false;
             
             $channel = new Channel($id, $i, $channelType, $isTechnical);

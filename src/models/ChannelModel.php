@@ -28,7 +28,7 @@ class ChannelModel
                 $value['id'],
                 $value['numChannel'],
                 $value['type'],
-                $value['isTechnical']
+                (bool)$value['isTechnical'] // Conversion explicite en boolean
             );
         }
         return $channels;
@@ -42,7 +42,7 @@ class ChannelModel
             $value['id'],
             $value['numChannel'],
             $value['type'],
-            $value['isTechnical']
+            (bool)$value['isTechnical'] // Conversion explicite en boolean
         );
     }
 
@@ -76,7 +76,7 @@ class ChannelModel
                 $value['id'],
                 $value['numChannel'],
                 $value['type'],
-                $value['isTechnical']
+                (bool)$value['isTechnical'] // Conversion explicite en boolean
             );
         }
         return $channels;

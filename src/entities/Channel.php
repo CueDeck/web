@@ -7,6 +7,27 @@ namespace entities;
  */
 class Channel {
 
+    ### Constantes pour les types de channels (éclairage et contrôles)
+    const TYPE_R = 'R';
+    const TYPE_G = 'G';
+    const TYPE_B = 'B';
+    const TYPE_CLIGNOTEMENT = 'clignotement';
+    const TYPE_PUISSANCE_LUMINEUSE = 'puissance_lumineuse';
+    const TYPE_MOTEUR_TOURNANT = 'moteur_tournant';
+    const TYPE_MONTANT = 'montant';
+    const TYPE_DESCENDANT = 'descendant';
+    
+    const VALID_TYPES = [
+        self::TYPE_R,
+        self::TYPE_G,
+        self::TYPE_B,
+        self::TYPE_CLIGNOTEMENT,
+        self::TYPE_PUISSANCE_LUMINEUSE,
+        self::TYPE_MOTEUR_TOURNANT,
+        self::TYPE_MONTANT,
+        self::TYPE_DESCENDANT
+    ];
+
     private int $id;
     private int $numChannel;
     private string $type;
