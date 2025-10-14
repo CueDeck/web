@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Formulaire une scène{% endblock %}
+
+{% block body %}
+    <link rel="stylesheet" href="templates/css/formScenes.css">
+
+    <a href="index.php?action=afficheScene" class="back_button"> <-- retour</a>
+    <h1>Modifier une scène</h1>
+
+    {% if dvueErreur is defined and dvueErreur|length > 0 %}
+        <ul>
+            {% for err in dvueErreur %}
+                <li style="color:red">{{ err }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="post" action="index.php?action=modifierScene">
+        <input type="number" name="id" value="{{ scene.id }}" hidden>
+        <label>Nom :</label>
+        <input type="text" name="nom" value="{{ scene.nom }}" required><br>
+
+        <label>Durée :</label>
+        <input type="number" name="duree" value="{{ scene.durée }}"><br>
+
+        <label>Fade In :</label>
+        <input type="number" name="fadeIn" min="0" max="255" value="{{ scene.fadeIn }}"><br>
+
+        <label>Fade Out :</label>
+        <input type="number" name="fadeOut" min="0" max="255" value="{{ scene.fadeOut }}"><br>
+
+        <label>Intensité :</label>
+        <input type="number" name="intensite" min="0" max="255" value="{{ scene.intensité }}"><br>
+
+        <button type="submit">Modifier</button>
+    </form>
+  {% endblock %}

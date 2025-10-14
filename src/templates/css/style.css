@@ -83,4 +83,161 @@ button:hover {
     background: #005fa3;
 }
 
-/* Home */
+/* Home */body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f4f9;
+    color: #333;
+    margin: 0;
+    padding: 2rem;
+}
+
+h1 {
+    text-align: center;
+    color: #2c3e50;
+    margin-bottom: 2rem;
+}
+
+.device-card {
+    position: relative;
+    width: 300px;
+    min-height: 150px;
+    margin: 1rem 2rem;
+    padding: 1rem;
+    border-radius: 15px;
+    background: #ffffff;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.device-card:hover {
+    transform: translateX(4px) translateY(-4px);
+    box-shadow: 0 6px 6px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease-in-out;
+}
+
+.device-actions {
+    position: absolute;
+    top: 0.3rem;
+    right: 0.8rem;
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.device-actions button {
+    border-radius: 15%;
+    padding: 0.1rem;
+    border-color: transparent;
+}
+
+.device-actions button:hover {
+    background-color: grey;
+}
+
+.device-list {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.device-model {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.8rem;
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.device-brand {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.8rem;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.device-details {
+    margin-top: 2.2rem;
+    margin-left: 0.8rem;
+    color: #444;
+}
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px;
+    background: #ffffff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.header-left .circle,
+.header-right .circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #ddd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.header-nav {
+    display: flex;
+    gap: 2rem;
+}
+
+.header-nav a {
+    text-decoration: none;
+    font-weight: 500;
+    color: #333;
+    transition: color 0.2s ease;
+}
+
+.header-nav a:hover {
+    color: #007BFF;
+}
+
+.profile-icon {
+    font-size: 18px;
+}
+
+.btn {
+    border: solid;
+    text-decoration: none;
+    color: black;
+}
+
+.special_button {
+    margin-right: 4px;
+    font-size: 16px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 4px;
+    border: 1px solid #000;
+    box-shadow: -4px 4px 4px rgba(0, 0, 0, 1);
+    background: #ffffff;
+}
+
+.special_button:hover {
+    transform: translateX(2px) translateY(-2px);
+}
+
+.special_button:active {
+    transform: translateY(2px);
+}
+
+.update-container {
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    margin-top: 30px;
+}
+
+.old-values {
+    border-right: 2px solid #ccc;
+    padding-right: 30px;
+}

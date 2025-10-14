@@ -1,0 +1,31 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>{% block title %}Mon site{% endblock %}</title>
+    <link rel="stylesheet" href="templates/css/style.css">
+    <link rel="stylesheet" href="templates/css/config.css">
+</head>
+<body>
+<header class="app-header">
+    <div class="header-left">
+        <div class="circle"></div>
+    </div>
+    <nav class="header-nav">
+        <a href="index.php">Devices</a>
+        <a href="index.php?action=afficheScene">Scene</a>
+        <a href="index.php?action=showConfig">Configuration</a>
+    </nav>
+    <div class="header-right">
+        <div class="circle">
+            <span class="profile-icon">👤</span>
+        </div>
+    </div>
+</header>
+
+<main>
+    {% block body %}
+    {% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %} Ajouter des configuration {% endblock %}
+
+{% block body %}
+
+    <h2 id="title"> Ajouter des configurations </h2>
+
+    <a href="index.php?action=showConfig"><button> Retour </button></a>
+
+    <form method="post" name="confForm" id="confFrom">
+        <div class="confForm">
+            <label> Scène :</label>
+            <input name="scene" type="text" size="20" required/>
+        </div>
+        <div class="confForm">
+            <label> Canal :</label>
+            <input name="canal" type="text" size="20" required/>
+        </div>
+        <div class="confForm">
+            <label> Valeur :</label>
+            <input name="value" type="text" size="20" required/>
+        </div>
+        <div>
+            <input type="submit" value="Envoyer" />
+            <input type="reset" value="Rétablir" />
+            <input type="button" value="Effacer" onclick="clearForm(this.form);" />
+        </div>
+        <input type="hidden" name="action" value="validationFormConf" />
+    </form>
+
+{% endblock %}
