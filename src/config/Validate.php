@@ -7,7 +7,7 @@ class Validate {
     public static function sanitize($value, $rule) {
         switch ($rule) {
             case 'string':
-                return filter_var($value, FILTER_SANITIZE_STRING);
+                return filter_var($value, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
             case 'email':
                 return filter_var($value, FILTER_SANITIZE_EMAIL);
             case 'int':

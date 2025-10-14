@@ -95,7 +95,16 @@ class UserController
             Validate::sanitize($email, 'email');
             Validate::sanitize($password, 'string');
 
+            
+
             $userModel = new UserModel();
+            //verification if the username or the email already exist
+            if ($userModel->getUserByUsername($username) || $userModel->getUserByEmail($email)) {
+                    $dVueError[] = 'Username or email already exists';
+                    echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+                    exit();
+            }
+
             $success = $userModel->register($username, $email, $password);
 
             if ($success) {
@@ -103,11 +112,11 @@ class UserController
                 exit();
             } else {
                 $dVueError[] = 'Registration failed. Email may already be in use.';
-                echo $twig->render('Sign_In.html', ['dVueError' => $dVueError]);
+                echo $twig->render('Error.html', ['dVueError' => $dVueError]);
             }
         } else {
             $dVueError[] = 'Please fill in all fields';
-            echo $twig->render('Sign_In.html', ['dVueError' => $dVueError]);
+            echo $twig->render('Error.html', ['dVueError' => $dVueError]);
         }
     }
 
@@ -128,6 +137,9 @@ class UserController
                 $userModel = new UserModel();
                 $success = $userModel->loginByEmail($username, $password);
 
+                Validate::sanitize($username, 'email');
+                Validate::sanitize($password, 'string');
+
                 if ($success) {
                     $user = $userModel->getUserByEmail($username)[0];
                     $_SESSION['user'] = $user;
@@ -140,6 +152,9 @@ class UserController
             } else {
                 $userModel = new UserModel();
                 $success = $userModel->loginByUsername($username, $password);
+
+                Validate::sanitize($username, 'string');
+                Validate::sanitize($password, 'string');
 
                 if ($success) {
                     $user = $userModel->getUserByUsername($username)[0];

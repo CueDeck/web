@@ -49,10 +49,8 @@ class UserModel{
      */
     public function loginByEmail($email, $password) : bool{
         $hash = $this->getPassword($email);
-        var_dump($hash);
         if (!empty($hash)) {
             if (password_verify($password, $hash)) {
-                echo 'okayyy';
                 return true;
             }
         }
