@@ -14,17 +14,17 @@ class Validation {
         }
     }
 
-    static function val_formDevice(string &$model, string &$brand, string &$type, int &$address, array &$errorView) {
+    static function val_formDevice(string &$model, string &$brand, string &$type, int &$address, array &$dVueError) {
         if ($model != filter_var($model, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
-            $errorView[] = "code injection attempt";
+            $dVueError[] = "code injection attempt : Enter a valid model name";
         }
 
         if ($brand != filter_var($model, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
-            $errorView[] = "code injection attempt";
+            $dVueError[] = "code injection attempt : Enter a valid brand name";
         }
 
         if ($type != filter_var($type, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
-            $errorView[] = "code injection attempt";
+            $dVueError[] = "code injection attempt : Enter a valid type";
         }
 
         if($type == "")
@@ -68,6 +68,12 @@ class Validation {
         }
         if (!isset($value)||!filter_var($scene, FILTER_VALIDATE_INT)){
             $cVueError[] = "Seulement des nombres sont acceptés dans ce champs !!";
+        }
+    }
+
+    static function val_idScene(string &$id, array &$dVueErreur){
+        if (!filter_var($id, FILTER_VALIDATE_INT)){
+            $dVueErreur[] = "tentative d'injection de code (attaque sécurité)";
         }
     }
 

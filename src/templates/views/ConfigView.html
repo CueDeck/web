@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <link rel="stylesheet" href="templates/css/config.css">
-        <title>Config View</title>
-    </head>
-    <body>
+{% extends 'base.html' %}
+
+{% block title %} Ajouter des configuration {% endblock %}
+
+{% block body %}
         <h2 id="title">Configuration</h2>
 
         <div align="center">
@@ -29,6 +26,5 @@
         {% else %}
             <p> No configuration found. </p>
         {% endif %}
-
-    </body>
-</html>
+    
+{% endblock %}

@@ -1,0 +1,35 @@
+﻿{% extends 'base.html' %}
+
+{% block title %} List of devices {% endblock %}
+
+{% block body %}
+<h2 align="center">List of devices</h2>
+
+    <div align="center">
+        <a href="index.php?action=addDeviceForm"><button class="special_button">+</button></a>
+    </div>
+    {% if devices is not empty %}
+    <div class="device-list">
+        {% for device in devices %}
+        <div class="device-card">
+            <div class="device-model">{{ device.getModel() }}</div>
+            <div class="device-actions">
+                <a href="index.php?action=updateDeviceForm&deviceId={{ device.getId() }}"><button>📝</button></a>
+                <a href="index.php?action=deleteDevice&deviceId={{ device.getId() }}"><button>🗑️</button></a>
+            </div>
+            <div class="device-details">
+                Type: {{ device.getType() ?? 'N/A' }} <br>
+                Address: {{ device.getAddress() ?? 'N/A' }} <br>
+                Nb channels: <br>
+            </div>
+            <div class="device-brand">{{ device.getBrand() }}</div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p>No device found.</p>
+{% endif %}
+    
+</body>
+</html>
+{% endblock %}

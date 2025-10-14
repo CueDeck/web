@@ -1,12 +1,11 @@
 <?php
-
 namespace controller;
 
 use config\Validation;
-use entities\Config;
-use models\ConfigModel;
-use PDOException;
+use entities\Device;
 use Exception;
+use models\DeviceModel;
+use PDOException;
 
 class Controller
 {
@@ -14,92 +13,120 @@ class Controller
         global $twig;
         session_start();
 
-        $cVueError = [];
+        $dVueError = [];
 
         try {
             $action = $_REQUEST['action'] ?? null;
 
             switch ($action) {
+                case 'showDevices':
                 case null:
-                    //$this->showDevices();
-                    $this->showConfig();
+                    $this->showDevices($dVueError);
                     break;
-                case 'addConfForm':
-                    $this->addConfForm($cVueError);
+                case 'addDeviceForm':
+                    $this->addDeviceForm($dVueError);
                     break;
-                case 'validationFormConf':
-                    $this->addConf($cVueError);
+                case 'addDevice':
+                    $this->addDevice($dVueError);
                     break;
-                case 'supprimerConfig':
-                    $this->supprimerConfig($cVueError);
+                case 'deleteDevice':
+                    $this->deleteDevice($dVueError);
+                    break;
+                case 'updateDeviceForm':
+                    $this->updateDeviceForm($_REQUEST['deviceId'], $dVueError);
+                    break;
+                case 'updateDevice':
+                    $this->updateDevice($dVueError);
                     break;
                 default:
-                    $cVueError[] = 'Erreur';
-                    echo $twig->render('Error.html', ['cVueError' => $cVueError]);
-                    echo $cVueError[0];
+                    $dVueError[] = 'Erreur';
+                    echo $twig->render('Erreur.html', ['dVueError' => $dVueError]);
             }
         } catch (PDOException $e){
-            $cVueError[] = 'Erreur BDD';
+            $dVueError[] = 'Erreur BDD';
         } catch (Exception $e2){
-            $cVueError[] = 'Erreur';
-            echo $twig->render('Error.html', ['cVueError' => $cVueError]);
+            $dVueError[] = 'Erreur';
+            echo $twig->render('Erreur.html', ['dVueError' => $dVueError]);
         }
         exit(0);
     }
-/**    public function showDevices(): void
+    private function showDevices(array $dVueError = []): void
     {
         global $twig;
         $model = new DeviceModel();
-        echo $twig->render('DeviceView.html', [
-            'devices' => $model->getAllDevices()
-        ]);
-        // Call the view
+        echo $twig->render('DeviceView.html', ['devices' => $model->getAllDevices()]); // Call the view
     }
- * */
 
-    private function showConfig()
+    private function addDeviceForm(array $dVueError = []): void
     {
         global $twig;
-        $model = new ConfigModel();
-        echo $twig->render('ConfigView.html', [
-            'configurations' => $model->getAllConfig()
-        ]);
+        echo $twig->render('AddDeviceView.html');
     }
 
-    private function addConfForm(array $vueError = []){
-        global $twig;
-        echo $twig->render('addConfView.html');
-    }
+    private function addDevice(array $dVueError = []): void
+    {
+        $id = NULL;
+        $model = $_POST['model'];
+        $brand = $_POST['brand'];
+        $type = $_POST['type'] ?? NULL;
+        $address = isset($_POST['address']) ? (int)$_POST['address'] : NULL;
 
-    private function addConf(array $vueError = []){
-        global $twig;
-
-        $scene = $_POST['scene'];
-        $canal = $_POST['canal'];
-        $value = $_POST['value'];
-
-        try {
-            $cVueError = [];
-            Validation::val_formConf($scene, $canal, $value, $cVueError);
-        }
-        catch (Exception $e){
-            $cVueError[] = $e->getMessage();
-            echo $twig->render('addConfView.html', ['dVueError' => $cVueError]);
+        Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
+        if(!empty($dVueError)) {
+            global $twig;
+            echo $twig->render('AddDeviceView.html', ['dVueError' => $dVueError]);
             return;
         }
 
-        $conf = new Config($scene, $canal, $value);
-        $confModel = new ConfigModel();
-        $confModel->addConf($conf);
-        $this->showConfig();
+        $device = new Device($id, $address, $brand, $model, $type);
+        $deviceModel = new DeviceModel();
+        $idDevice = $deviceModel->addDevice($device);
+        // Ajout du canal
+        // Grégoire oublie pas stp
+        $this->showDevices();
     }
 
-    private function supprimerConfig(array $vueError = [])
+    private function deleteDevice(array $dVueError = []): void
     {
-        $scene = $_REQUEST['scene'];
-        $confModel = new ConfigModel();
-        $confModel->deleteConf($scene);
-        $this->showConfig();
+        $deviceId = isset($_REQUEST['deviceId']) ? (int)$_REQUEST['deviceId'] : null;
+        if ($deviceId === null) {
+            $dVueError[] = "Invalid device ID.";
+            global $twig;
+            echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+            return;
+        }
+
+        $deviceModel = new DeviceModel();
+        $deviceModel->deleteDevice($deviceId);
+
+        $this->showDevices();
     }
 
+    private function updateDeviceForm(int $deviceId, array $dVueError = []): void
+    {
+        global $twig;
+        $model = new DeviceModel();
+        echo $twig->render('UpdateDeviceView.html', ['device' => $model->getDeviceById($deviceId)]);
+    }
+
+    private function updateDevice(array $dVueError = []): void
+    {
+        $id = $_REQUEST['deviceId'];
+        $model = $_POST['model'];
+        $brand = $_POST['brand'];
+        $type = $_POST['type'] ?? NULL;
+        $address = isset($_POST['address']) ? (int)$_POST['address'] : NULL;
+
+        Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
+        if(!empty($dVueError)) {
+            global $twig;
+            echo $twig->render('UpdateDeviceView.html', ['dVueError' => $dVueError]);
+            return;
+        }
+
+        $device = new Device($id, $address, $brand, $model, $type);
+        $model = new DeviceModel();
+        $model->updateDevice($device);
+        $this->showDevices();
+    }
 }
