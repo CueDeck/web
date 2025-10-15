@@ -6,7 +6,7 @@
     <link rel="stylesheet" href="templates/css/formScenes.css">
 
 
-    <a href="index.php?action=afficheScene" class="back_button"> <-- retour</a>
+    <a href="{{ path }}/afficheScene" class="back_button"> <-- retour</a>
     <h1>Ajouter une scène</h1>
 
     {% if dvueErreur is defined and dvueErreur|length > 0 %}
@@ -17,7 +17,7 @@
         </ul>
     {% endif %}
 
-    <form method="post" action="index.php?action=ajouterScene">
+    <form method="post" action="{{ path }}/ajouterScene">
         <label>Nom :</label>
         <input type="text" name="nom" required><br>
 

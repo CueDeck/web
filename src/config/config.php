@@ -1,6 +1,8 @@
 <?php
 $limit = 10;
 
+$path = "/php/src";
+
 // DATABASE
 /*
 $dsn="mysql:host=localhost;dbname=regiemaster";

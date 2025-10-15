@@ -5,7 +5,7 @@
 {% block body %}
     <link rel="stylesheet" href="templates/css/formScenes.css">
 
-    <a href="index.php?action=afficheScene" class="back_button"> <-- retour</a>
+    <a href="{{ path }}/afficheScene" class="back_button"> <-- retour</a>
     <h1>Modifier une scène</h1>
 
     {% if dvueErreur is defined and dvueErreur|length > 0 %}
@@ -16,7 +16,7 @@
         </ul>
     {% endif %}
 
-    <form method="post" action="index.php?action=modifierScene">
+    <form method="post" action="{{ path }}/modifierScene">
         <input type="number" name="id" value="{{ scene.id }}" hidden>
         <label>Nom :</label>
         <input type="text" name="nom" value="{{ scene.nom }}" required><br>
