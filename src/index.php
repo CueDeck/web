@@ -5,7 +5,7 @@ require_once __DIR__ . '/config/config.php';
 
 require __DIR__ . '/vendor/autoload.php';
 
-use controller\CtrlUser;
+use controller\FrontController;
 
 
 //twig
@@ -14,5 +14,5 @@ $twig   = new \Twig\Environment($loader, [
     'cache' => false,
 ]);
 
+$cont = new FrontController();
 
-$cont = new CtrlUser();
