@@ -27,7 +27,7 @@ class DeviceGateway
 
     public function selectDevicesByPage(int $offset, int $limit): array
     {
-        $query = "SELECT * FROM `Device` ORDER BY id DESC LIMIT :limit OFFSET :offset";
+        $query = "SELECT * FROM `Device` ORDER BY id LIMIT :limit OFFSET :offset";
         $this->con->executeQuery($query, [
             ':limit' => [$limit, PDO::PARAM_INT],
             ':offset' => [$offset, PDO::PARAM_INT]]);

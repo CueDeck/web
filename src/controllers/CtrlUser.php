@@ -107,7 +107,7 @@ class CtrlUser
     private function showDevices(array $dvueErreur = []): void
     {
         global $twig;
-        $limit = 12;
+        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
         $page = (int)($_GET['page'] ?? 1);
         $offset = ($page - 1) * $limit;
 

@@ -7,6 +7,16 @@
 
     <div align="center">
         <a href="index.php?action=addDeviceForm"><button class="special_button">+</button></a>
+        <form action="index.php">
+            <label for="limit">Choose a number of device to display:</label>
+            <select name="limit" id="limit">
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="20">20</option>
+            </select>
+            <br><br>
+            <input type="submit" value="Submit">
+        </form>
     </div>
     {% if devices is not empty %}
     <div class="device-list">
