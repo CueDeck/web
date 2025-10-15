@@ -12,9 +12,10 @@
         <div class="device-list">
             {% for sequence in sequences %}
             <div>
-                ID: {{ sequence.getId() }} <br>
-                Name: {{ sequence.getName() ?? 'N/A' }} <br>
-                Date: {{ sequence.getDate() ?? 'N/A' }}
+                Id: {{ sequence.getId() }} <br>
+                Name: {{ sequence.getName() }} <br>
+                <!-- Date: {{ sequence.getDateCreation() }} <br>
+                Last Modified: {{ sequence.getDateLastModification() }} <br> -->
             </div>
             {% endfor %}
         </div>

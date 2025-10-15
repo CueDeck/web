@@ -19,7 +19,6 @@ class Controller
             $action = $_REQUEST['action'] ?? null;
 
             switch ($action) {
-                case 'showDevices':
                 case null:
                     $this->showDevices($dVueError);
                     break;
@@ -38,6 +37,14 @@ class Controller
                 case 'updateDevice':
                     $this->updateDevice($dVueError);
                     break;
+                case 'showListSequence':
+                    $this->showListSequence($dVueError);
+                    break;
+                
+                case 'addSequence':
+                    $this->addSequence();
+                    break;
+
                 default:
                     $dVueError[] = 'Erreur';
                     echo $twig->render('Erreur.html', ['dVueError' => $dVueError]);
@@ -128,5 +135,30 @@ class Controller
         $model = new DeviceModel();
         $model->updateDevice($device);
         $this->showDevices();
+    }
+
+    public function addSequence(): void
+    {
+        $name = $_POST['name'] ?? null;
+        var_dump($name);
+        echo "</br>";
+        $model = new SequenceModel();
+        $model->addSequence($name);
+        // validation
+        $this->showListSequence();
+        
+    }
+    public function showListSequence(array $dVueError = []): void
+    {
+        global $twig;
+        $model = new SequenceModel();
+        echo $twig->render('ListSequenceView.html', ['sequences' => $model->getAllSequence()]); // Call the view
+    }
+
+    public function goToAddSequence(): void
+    {
+        global $twig;
+        echo $twig->render('AddSequenceView.html');
+         // Call the view
     }
 }
