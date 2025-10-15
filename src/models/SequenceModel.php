@@ -46,7 +46,6 @@ class SequenceModel
 
     public function addSequence($name){
         $sequence = new Sequence(0, $name, date('Y-m-d'), date('Y-m-d'));
-        var_dump($sequence);
         $this->gateway->addSequence($sequence);
     }
 }

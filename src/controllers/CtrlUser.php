@@ -74,6 +74,13 @@ class CtrlUser
                 case 'showListSequence':
                     $this->showListSequence();
                     break;
+                case 'addSequence':
+                    $this->addSequence($dvueErreur);
+                    break;
+                case 'goToAddSequence':
+                    $this->goToAddSequence($dvueErreur);
+                    break;
+
                 case 'showConfig':
                     $this->showConfig();
                     break;
@@ -298,12 +305,13 @@ class CtrlUser
     /**
      * 
      */
-    public function showListSequence(): void
+    public function showListSequence(array $dvueError = []): void
     {
         global $twig;
         $model = new SequenceModel();
         echo $twig->render('ListSequenceView.html', [
-            'sequences' => $model->getAllSequence()
+            'sequences' => $model->getAllSequence(),
+            'dVueError' => $dvueError
         ]);
          // Call the view
     }
@@ -351,6 +359,22 @@ class CtrlUser
         $confModel = new ConfigModel();
         $confModel->deleteConf($scene);
         $this->showConfig();
+    }
+
+    public function goToAddSequence($dVueError): void
+    {
+        global $twig;
+        echo $twig->render('AddSequenceView.html', ['dVueError' => $dVueError] );
+         // Call the view
+    }
+
+    public function addSequence(array $dvueErreur = []): void
+    {
+        $name = $_POST['name'];
+        $model = new SequenceModel();
+        $model->addSequence($name);
+        // validation
+        $this->showListSequence($dvueErreur);  
     }
 
 }//fin class

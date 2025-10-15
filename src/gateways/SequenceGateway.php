@@ -28,27 +28,17 @@ class SequenceGateway
     }
 
     public function addSequence($sequence){
-        echo"t";
         try {
             $query = "INSERT INTO Sequence (id, nom, dateCreation, dateLastModif) VALUES (NULL, :nom, :dateCreation, :dateLastModif)";
-            $res = $this->con->executeQuery($query, array(
+            $this->con->executeQuery($query, array(
                 ':nom' => array($sequence->getName(), PDO::PARAM_STR),
                 ':dateCreation' => array($sequence->getDateCreation(), PDO::PARAM_STR),
                 ':dateLastModif' => array($sequence->getDateLastModif(), PDO::PARAM_STR)
             ));
-
-            if (!$res) {
-                echo "Erreur SQL : ";
-                var_dump($this->con->errorInfo());
-            }
-
-            echo"t3";
         }
-        catch (\Throwable  $e) {
+        catch (\Exception  $e) {
             echo 'Error: ' . $e->getMessage();
         }
-        
-        echo'fini';
     }
 }
 

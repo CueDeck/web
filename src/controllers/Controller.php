@@ -42,7 +42,7 @@ class Controller
                     break;
                 
                 case 'addSequence':
-                    $this->addSequence();
+                    $this->goToaddSequence($dVueError);
                     break;
 
                 default:
@@ -137,7 +137,7 @@ class Controller
         $this->showDevices();
     }
 
-    public function addSequence(): void
+    public function addSequence(array $dVueError = []): void
     {
         $name = $_POST['name'] ?? null;
         var_dump($name);
@@ -145,9 +145,9 @@ class Controller
         $model = new SequenceModel();
         $model->addSequence($name);
         // validation
-        $this->showListSequence();
-        
+        $this->showListSequence($dVueError);  
     }
+
     public function showListSequence(array $dVueError = []): void
     {
         global $twig;
