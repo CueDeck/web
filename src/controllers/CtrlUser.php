@@ -144,7 +144,7 @@ class CtrlUser
         $device = new Device($id, $address, $brand, $model, $type);
         $deviceModel = new DeviceModel();
         $deviceModel->addDevice($device);
-        $idDevice = $deviceModel->getLastInserterId();
+        $idDevice = $deviceModel->getLastInsertedId();
         
         ### Maintenant valider les channels avec l'ID disponible
         Validation::val_formChannels($numChannels, $channelTypes, $channelTechnical, $dVueError);
@@ -229,17 +229,47 @@ class CtrlUser
         $channelModel = new ChannelModel();
         
         ### Recréer les channels avec les nouvelles données
+        // Récupérer les anciens channels
+        $existingChannels = $channelModel->getChannelsByDeviceId($id);
+        
+        // Boucler sur le nouveau nombre de channels
         for ($i = 1; $i <= $numChannels; $i++) {
-            $channelType = $channelTypes[$i-1] ?? 'R'; // Par défaut : Rouge
+            $channelType = $channelTypes[$i-1] ?? 'R';
             $isTechnical = isset($channelTechnical[$i-1]) ? (bool)$channelTechnical[$i-1] : false;
             
-            $channel = new Channel($id, $i, $channelType, $isTechnical);
-            if ($channelModel->getChannelById($id) != $channel) {
-                $channelModel->updateChannel($channel);
+            // Chercher si un channel existant correspond à ce numéro
+            $existingChannel = null;
+            /** @var Channel $channel */
+            foreach ($existingChannels as $channel) {
+                if ($channel->getNumChannel() == $i) {
+                    $existingChannel = $channel;
+                    break;
+                }
             }
             
+            if ($existingChannel) {
+                // Vérifier si une mise à jour est nécessaire
+                if ($existingChannel->getType() !== $channelType || 
+                    $existingChannel->getIsTechnical() !== $isTechnical) {
+                    // Mettre à jour le channel existant
+                    $updatedChannel = new Channel($id, $i, $channelType, $isTechnical);
+                    $channelModel->updateChannel($updatedChannel, $id, $i);
+                }
+                // Sinon, aucune modification nécessaire
+            } else {
+                // Nouveau channel à ajouter
+                $newChannel = new Channel($id, $i, $channelType, $isTechnical);
+                $channelModel->addChannel($newChannel);
+            }
         }
         
+        // Supprimer les channels en trop si le nombre a diminué
+        foreach ($existingChannels as $channel) {
+            if ($channel->getNumChannel() > $numChannels) {
+                $channelModel->deleteChannelByNum($channel->getId(), $channel->getNumChannel());
+            }
+        }
+
         $this->showDevices();
     }
 

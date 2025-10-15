@@ -154,7 +154,8 @@ function generateChannelFields() {
                 <tr>
                     <td>Channel ${i} Technical</td>
                     <td>
-                        <input name="channelTechnical[]" type="checkbox" value="1" ${existingChannel.isTechnical ? 'checked' : ''} />
+                        <input type="hidden" name="channelTechnical[${i-1}]" value="0" />
+                        <input name="channelTechnical[${i-1}]" type="checkbox" value="1" ${existingChannel.isTechnical ? 'checked' : ''} />
                     </td>
                 </tr>
             `;

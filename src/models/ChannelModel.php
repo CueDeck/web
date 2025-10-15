@@ -46,9 +46,9 @@ class ChannelModel
         );
     }
 
-    public function updateChannel(Channel $channel)
+    public function updateChannel(Channel $channel, int $id, int $num)
     {
-        return $this->gateway->updateChannel($channel);
+        return $this->gateway->updateChannel($channel, $id, $num);
     }
 
     public function addChannel(Channel $channel)
@@ -59,6 +59,11 @@ class ChannelModel
     public function deleteChannel(int $channelId)
     {
         return $this->gateway->deleteChannel($channelId);
+    }
+
+    public function deleteChannelByNum(int $channelId, int $num)
+    {
+        return $this->gateway->deleteChannelByNum($channelId, $num);
     }
 
     public function deleteChannelsByDeviceId(int $deviceId)

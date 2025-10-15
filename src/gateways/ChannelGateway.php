@@ -38,11 +38,11 @@ class ChannelGateway {
      * @param Channel $channel the channel we want to update
      * @return bool if the query was executed
      */
-    public function updateChannel(Channel $channel): bool {
+    public function updateChannel(Channel $channel, int $id, int $num): bool {
         $query = "UPDATE `Channel` SET type = :type, isTechnical = :isTechnical WHERE id = :id AND numChannel = :numChannel";
         $parameters = [
-            ':id' => [$channel->getId(), PDO::PARAM_INT],
-            ':numChannel' => [$channel->getNumChannel(), PDO::PARAM_INT],
+            ':id' => [$id, PDO::PARAM_INT],
+            ':numChannel' => [$num, PDO::PARAM_INT],
             ':type' => [$channel->getType(), PDO::PARAM_STR],
             ':isTechnical' => [$channel->getIsTechnical(), PDO::PARAM_BOOL],
         ];
@@ -76,6 +76,16 @@ class ChannelGateway {
         $query = "DELETE FROM `Channel` WHERE id = :id";
         $parameters = [
             ':id' => [$channelId, PDO::PARAM_INT]
+        ];
+
+        return $this->con->executeQuery($query, $parameters);
+    }
+
+    public function deleteChannelByNum(int $channelId, int $num): bool {
+        $query = "DELETE FROM `Channel` WHERE id = :channelId AND numChannel = :num";
+        $parameters = [
+            ':channelId' => [$channelId, PDO::PARAM_INT],
+            ':num' => [$num, PDO::PARAM_INT]
         ];
 
         return $this->con->executeQuery($query, $parameters);
