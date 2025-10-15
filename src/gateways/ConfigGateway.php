@@ -59,4 +59,26 @@ class ConfigGateway
         return $this->con->executeQuery($query, $params);
     }
 
+    public function selectConfById(int $id) : array
+    {
+        $query = "SELECT * FROM `Configuration` WHERE scene = :id";
+        $params = [':id' => [$id, PDO::PARAM_INT]];
+
+        $this->con->executeQuery($query, $params);
+        return $this->con->getResults();
+    }
+
+    public function upDateConf(Config $conf) : bool
+    {
+        $query = "UPDATE `Configuration` SET canal = :canal, value = :value WHERE scene = :scene";
+        $params = [
+            ':scene' => [$conf->getScene(), PDO::PARAM_INT],
+            ':canal' => [$conf->getCanal(), PDO::PARAM_INT],
+            ':value' => [$conf->getValue(), PDO::PARAM_INT]
+        ];
+
+        return $this->con->executeQuery($query, $params);
+
+    }
+
 }

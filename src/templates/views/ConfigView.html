@@ -14,7 +14,8 @@
         <div>
             {% for config in configurations %}
             <div id="conf">
-                <a href="index.php?action=supprimerConfig&scene={{config.scene}}"><button class="conf_button">🗑️</button></a>
+                <a href="index.php?action=supprimerConfig&scene={{config.getScene()}}"><button class="conf_button">🗑️</button></a>
+                <a href="index.php?action=updateConfForm&scene={{ config.getScene() }}"><button>📝</button></a>
                 Scène : {{ config.getScene() }} <br>
                 Canal : {{ config.getCanal() }} <br>
                 Value : {{ config.getValue() }}

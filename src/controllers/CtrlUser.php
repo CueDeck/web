@@ -86,7 +86,12 @@ class CtrlUser
                 case 'supprimerConfig':
                     $this->supprimerConfig($dvueErreur);
                     break;
-
+                case 'updateConfForm':
+                    $this->showUpdateConf();
+                    break;
+                case 'UpdateConf' :
+                    $this->updateConf($dvueErreur);
+                    break;
                 //mauvaise action
                 default:
                     $dvueErreur[] = "Erreur d'appel php";
@@ -281,7 +286,6 @@ class CtrlUser
         $fadeOut = (int) $_POST['fadeOut'] ?? null;
         $intensite = (int) $_POST['intensite'] ?? null;
         $date = date('Y-m-d');
-
         Validation::val_idScene($id, $dvueErreur);
         Validation::val_formScene($nom, $duree, $fadeIn, $fadeOut, $intensite, $dvueErreur);
         if (!empty($dvueErreur)) {
@@ -317,6 +321,13 @@ class CtrlUser
         ]);
     }
 
+    private function showUpdateConf()
+    {
+        global $twig;
+        $model = new ConfigModel();
+        echo $twig->render('updateConfView.html', ['config' => $model->getConfById($_REQUEST['scene'])]);
+    }
+
     private function addConfForm(array $vueError = []){
         global $twig;
         echo $twig->render('addConfView.html');
@@ -330,12 +341,11 @@ class CtrlUser
         $value = $_POST['value'];
 
         try {
-            $cVueError = [];
-            Validation::val_formConf($scene, $canal, $value, $cVueError);
+            Validation::val_formConf($scene, $canal, $value, $vueError);
         }
         catch (Exception $e){
-            $cVueError[] = $e->getMessage();
-            echo $twig->render('addConfView.html', ['dVueError' => $cVueError]);
+            $vueError[] = $e->getMessage();
+            echo $twig->render('addConfView.html', ['dVueError' => $vueError]);
             return;
         }
 
@@ -345,11 +355,44 @@ class CtrlUser
         $this->showConfig();
     }
 
+    private function updateConf(array $vueError = [])
+    {
+        global $twig;
+
+        $scene = $_REQUEST['scene'];
+        $canal = $_POST['canal'];
+        $value = $_POST['value'];
+
+        try{
+            Validation::val_formConfUpdate($canal, $value, $vueError);
+        }
+        catch (Exception $e){
+            $vueError[] = $e->getMessage();
+            echo $twig->render('addConfView.html', ['dVueError' => $vueError]);
+            return;
+        }
+
+        $conf = new Config($scene, $canal, $value);
+        $confModel = new ConfigModel();
+        $confModel->upDateConf($conf);
+        $this->showConfig();
+    }
+
     private function supprimerConfig(array $vueError = [])
     {
+        global $twig;
+
         $scene = $_REQUEST['scene'];
         $confModel = new ConfigModel();
-        $confModel->deleteConf($scene);
+        try {
+            $confModel->deleteConf($scene);
+        }
+        catch (Exception $e){
+            $vueError[] = $e->getMessage();
+            echo $twig->render('ConfigView.html', ['dVueError' => $vueError]);
+            return;
+        }
+
         $this->showConfig();
     }
 
