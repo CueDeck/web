@@ -1,14 +1,14 @@
 body {
     font-family: Arial, sans-serif;
     background: #f4f4f4;
-    display: flex;
+    /*display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: center;*/
     height: 100vh;
 }
 
 /* Home */
-
+/*
 .home-body {
     background-image: url('../media/blueback.png');
     background-size:contain;
@@ -40,10 +40,10 @@ body {
     border-radius: 4px;
     font-size: 1.1rem;
 }
-
+*/
 
 /* Login and Sign Up  */
-
+/*
 .login-container {
     background: #fff;
     padding: 2rem 2.5rem;
@@ -82,8 +82,10 @@ button {
 button:hover {
     background: #005fa3;
 }
-
-/* Home */body {
+*/
+/* Home */
+/*
+body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: #f4f4f9;
     color: #333;
@@ -96,6 +98,7 @@ h1 {
     color: #2c3e50;
     margin-bottom: 2rem;
 }
+*/
 
 .device-card {
     position: relative;
@@ -140,6 +143,8 @@ h1 {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
 }
 
 .device-model {

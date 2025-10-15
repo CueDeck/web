@@ -107,8 +107,25 @@ class CtrlUser
     private function showDevices(array $dvueErreur = []): void
     {
         global $twig;
-        $model = new DeviceModel();
-        echo $twig->render('DeviceView.html', ['devices' => $model->getAllDevices()]); // Call the view
+        $limit = 12;
+        $page = (int)($_GET['page'] ?? 1);
+        $offset = ($page - 1) * $limit;
+
+        try {
+            $model = new DeviceModel();
+            $devices = $model->getDevicesByPage($offset, $limit);
+            $totalDevices = $model->getNbDevices();
+            $totalPages = ceil($totalDevices / $limit);
+            echo $twig->render('DeviceView.html', ['devices' => $devices
+                , 'dvueErreur' => $dvueErreur,
+                'page' => $page,
+                'totalPages' => $totalPages]); // Call the view
+        } catch (Exception $e) {
+            $dvueErreur[] = "Error while retrieving Devices : " . $e->getMessage();
+            echo $twig->render('erreur.html', ['dvueErreur' => $dvueErreur]);
+        }
+
+
     }
 
     private function addDeviceForm(array $dvueErreur = []): void
@@ -134,7 +151,7 @@ class CtrlUser
 
         $device = new Device($id, $address, $brand, $model, $type);
         $deviceModel = new DeviceModel();
-        $idDevice = $deviceModel->addDevice($device);
+        $deviceModel->addDevice($device);
         // Ajout du canal
         // Grégoire oublie pas stp
         $this->showDevices();

@@ -25,6 +25,23 @@ class DeviceGateway
         return $this->con->getResults();
     }
 
+    public function selectDevicesByPage(int $offset, int $limit): array
+    {
+        $query = "SELECT * FROM `Device` ORDER BY id DESC LIMIT :limit OFFSET :offset";
+        $this->con->executeQuery($query, [
+            ':limit' => [$limit, PDO::PARAM_INT],
+            ':offset' => [$offset, PDO::PARAM_INT]]);
+        return $this->con->getResults();
+    }
+
+    public function getNbDevices() : int{
+        $query = "SELECT COUNT(*) as total FROM `Device`";
+        $this->con->executeQuery($query);
+        $result = $this->con->getResults()[0];
+        return (int) $result['total'];
+
+    }
+
     /**
      * Check if the device id's present in the DB prior to calling this function
      * @param int $id the device id
@@ -71,8 +88,7 @@ class DeviceGateway
             ':address' => [$device->getAddress(), $device->getType() == null ? PDO::PARAM_NULL : PDO::PARAM_INT],
         ];
 
-        $this->con->executeQuery($query, $parameters);
-        return $this->con->lastInsertId();
+        return $this->con->executeQuery($query, $parameters);
     }
 
     public function deleteDevice(int $deviceId) {

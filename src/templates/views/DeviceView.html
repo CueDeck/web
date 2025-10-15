@@ -29,6 +29,25 @@
 {% else %}
     <p>No device found.</p>
 {% endif %}
+{% if totalPages > 1 %}
+<div align="center">
+    {% if page > 1 %}
+    <a href="index.php?action=showDevices&page={{ page - 1 }}">Previous</a>
+    {% endif %}
+
+    {% for p in 1..totalPages %}
+    {% if p == page %}
+    <strong>{{ p }}</strong>
+    {% else %}
+    <a href="index.php?action=showDevices&page={{ p }}">{{ p }}</a>
+    {% endif %}
+    {% endfor %}
+
+    {% if page < totalPages %}
+    <a href="index.php?action=showDevices&page={{ page + 1 }}">Next</a>
+    {% endif %}
+</div>
+{% endif %}
     
 </body>
 </html>

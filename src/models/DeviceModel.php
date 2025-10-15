@@ -38,12 +38,31 @@ class DeviceModel
     public function getDeviceById(int $id): Device
     {
         $result = $this->gateway->selectById($id);
-        $value = $result[0];
-        return new Device($value['id'],
-            $value['address'],
-            $value['brand'],
-            $value['model'],
-            $value['type']);
+        return new Device($result['id'],
+            $result['address'],
+            $result['brand'],
+            $result['model'],
+            $result['type']);
+    }
+
+    public function getDevicesByPage($offset, $limit){
+        $result = $this->gateway->selectDevicesByPage($offset, $limit);
+        $devices = [];
+        foreach ($result as $value)
+        {
+            $devices[] = new Device(
+                $value['id'],
+                $value['address'],
+                $value['brand'],
+                $value['model'],
+                $value['type']
+            );
+        }
+        return $devices;
+    }
+
+    public function getNbDevices():int {
+        return $this->gateway->getNbDevices();
     }
 
     public function updateDevice(Device $device)
