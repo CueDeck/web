@@ -22,8 +22,7 @@
         <div>
             {% for config in configurations %}
             <div id="conf">
-                <!-- a voir avec les autre pour modifier les param -->
-                <!-- <a href="index.php?action=supprimerConfig&scene={{config.scene}}"><button class="conf_button">🗑️</button></a> -->
+                <a href="{{ path }}/supprimerConfig/{{config.scene}}"><button class="conf_button">🗑️</button></a> -->
                 Scène : {{ config.getScene() }} <br>
                 Canal : {{ config.getCanal() }} <br>
                 Value : {{ config.getValue() }}
