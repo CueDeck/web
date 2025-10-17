@@ -19,99 +19,10 @@ class CtrlUser
 {
     public function __construct()
     {
-        global $twig; // nécessaire pour utiliser variables globales
-        // on démarre ou reprend la session pas utilisée ici
         session_start();
+    }
 
-        //debut
-
-        //on initialise un tableau d'erreur
-        $dvueErreur = [];
-
-        try {
-            $action = $_REQUEST['action'] ?? null;
-
-            switch($action) {
-                //pas d'action, on réinitialise 1er appel
-                case 'showDevices':
-                case null:
-                    $this->showDevices($dvueErreur);
-                    break;
-                case 'addDeviceForm':
-                    $this->addDeviceForm($dvueErreur);
-                    break;
-                case 'addDevice':
-                    $this->addDevice($dvueErreur);
-                    break;
-                case 'deleteDevice':
-                    $this->deleteDevice($dvueErreur);
-                    break;
-                case 'updateDeviceForm':
-                    $this->updateDeviceForm($_REQUEST['deviceId'], $dvueErreur);
-                    break;
-                case 'updateDevice':
-                    $this->updateDevice($dvueErreur);
-                    break;
-                case 'afficheScene':
-                    $this->AfficheTtScenes($dvueErreur);
-                    break;
-                case 'ajouterSceneForm':
-                    $this->AjouterScenesForm($dvueErreur);
-                    break;
-                case 'ajouterScene':
-                    $this->AjouterScenes($dvueErreur);
-                    break;
-                case 'supprimerScenes':
-                    $this->SupprimerScenes($dvueErreur);
-                    break;
-
-                case 'modifierSceneForm':
-                    $this->ModifierSceneForm( $dvueErreur);
-                    break;
-                case 'modifierScene':
-                    $this->ModifierScene($dvueErreur);
-                    break;
-                case 'showListSequence':
-                    $this->showListSequence();
-                    break;
-                case 'addSequence':
-                    $this->addSequence($dvueErreur);
-                    break;
-                case 'goToAddSequence':
-                    $this->goToAddSequence($dvueErreur);
-                    break;
-
-                case 'showConfig':
-                    $this->showConfig();
-                    break;
-                case 'addConfForm':
-                    $this->addConfForm($dvueErreur);
-                    break;
-                case 'validationFormConf':
-                    $this->addConf($dvueErreur);
-                    break;
-                case 'supprimerConfig':
-                    $this->supprimerConfig($dvueErreur);
-                    break;
-
-                //mauvaise action
-                default:
-                    $dvueErreur[] = "Erreur d'appel php";
-                    echo $twig->render('erreur.html', ['dvueErreur' => $dvueErreur]);
-                    break;
-            }
-        } catch (PDOException $e) {
-            //si erreur BD, pas le cas ici
-            $dvueErreur[] = 'Erreur inattendue!!! \n' . $e->getMessage();
-            echo $twig->render('erreur.html', ['dvueErreur' => $dvueErreur]);
-        } catch (Exception $e2) {
-            $dvueErreur[] = 'Erreur inattendue!!! \n' . $e2->getMessage();
-            echo $twig->render('erreur.html', ['dvueErreur' => $dvueErreur]);
-        }
-        exit(0);
-    }//fin constructeur
-
-    private function showDevices(array $dvueErreur = []): void
+    public function showDevices(): void
     {
         global $twig;
         $model = new DeviceModel();

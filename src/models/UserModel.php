@@ -120,6 +120,15 @@ class UserModel{
     }
 
     /**
+     * Check if the current user is an loged user
+     *
+     * @return bool True if the current user is an loged user, false otherwise
+     */
+    public function isUser(): bool {
+        return $_SESSION['role'] == 'user';
+    }
+
+    /**
      * Gets a user by their email.
      *
      * @param string $email The email to search for.

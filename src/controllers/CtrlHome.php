@@ -4,51 +4,10 @@ namespace controller;
 use models\UserModel;
 use config\Validate;
 
-/**
- * Class UserController
- * @author Inès Delinac
- *
- * This class handles user-related actions such as sign-in, login, ...
- */
-class UserController
-{
-    public function __construct() {
-        global $twig;
+class CtrlHome{
+
+    public function __construct(){
         session_start();
-
-        $dVueError = [];
-
-        try {
-            $action = $_REQUEST['action'] ?? null;
-
-            switch ($action) {
-                case null:
-                    $this->goToHome();
-                    break;
-                case 'goToSignin':
-                    $this->goToSignIn();
-                    break;
-                case 'goToLogin':
-                    $this->goToLogin();
-                    break;
-                case 'signin':
-                    $this->signIn();
-                    break;
-                case 'login':
-                    $this->login();
-                    break;
-                default:
-                    $dVueError[] = 'Erreur';
-                    echo $twig->render('Error.html', ['dVueError' => $dVueError]);
-            }
-        } catch (\PDOException $e){
-            $dVueError[] = $e->getMessage();
-            echo $twig->render('Error.html', ['dVueError' => $dVueError]);
-        } catch (\Exception $e2){
-            $dVueError[] = 'Erreur';
-            echo $twig->render('Error.html', ['dVueError' => $dVueError]);
-        }
-        exit(0);
     }
 
     /**
@@ -79,8 +38,8 @@ class UserController
     }
 
     public function goToDevice(){
-        global $twig;
-        echo $twig->render('Device.html', []);
+        header('Location:' . $GLOBALS['path']. '/user/showDevices');
+        exit();
     }
 
     public function signIn(): void {
@@ -142,8 +101,8 @@ class UserController
 
                 if ($success) {
                     $user = $userModel->getUserByEmail($username)[0];
-                    $_SESSION['user'] = $user;
-                    $this->goToLogin();
+                    $_SESSION['role'] = 'user';
+                    $this->goToDevice();
                     exit();
                 } else {
                     $dVueError[] = 'Invalid email or password';
@@ -158,8 +117,8 @@ class UserController
 
                 if ($success) {
                     $user = $userModel->getUserByUsername($username)[0];
-                    $_SESSION['user'] = $user;
-                    $this->goToLogin();
+                    $_SESSION['role'] = 'user';
+                    $this->goToDevice();
                     exit();
                 } else {
                     $dVueError[] = 'Invalid username or password';
@@ -171,6 +130,5 @@ class UserController
             echo $twig->render('Error.html', ['dVueError' => $dVueError]);
         }
     }
-
-
+    
 }
