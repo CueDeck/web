@@ -56,9 +56,9 @@ class ChannelModel
         return $this->gateway->insertChannel($channel);
     }
 
-    public function deleteChannel(int $channelId)
+    public function deleteChannels(int $channelId)
     {
-        return $this->gateway->deleteChannel($channelId);
+        return $this->gateway->deleteChannels($channelId);
     }
 
     public function deleteChannelByNum(int $channelId, int $num)
@@ -66,14 +66,9 @@ class ChannelModel
         return $this->gateway->deleteChannelByNum($channelId, $num);
     }
 
-    public function deleteChannelsByDeviceId(int $deviceId)
-    {
-        return $this->gateway->deleteChannelsByDeviceId($deviceId);
-    }
-
     public function getChannelsByDeviceId(int $deviceId): array
     {
-        $result = $this->gateway->selectByDeviceId($deviceId);
+        $result = $this->gateway->selectById($deviceId);
         $channels = [];
         foreach ($result as $value)
         {

@@ -104,7 +104,7 @@ class Controller
         $device = new Device($id, $address, $brand, $model, $type);
         $deviceModel = new DeviceModel();
         $deviceModel->addDevice($device);
-        $idDevice = $deviceModel->getLastInserterId();
+        $idDevice = $deviceModel->getLastInsertedId();
         
         ### Maintenant valider les channels avec l'ID disponible
         Validation::val_formChannels($numChannels, $channelTypes, $channelTechnical, $dVueError);

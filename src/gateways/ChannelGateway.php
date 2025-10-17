@@ -72,7 +72,7 @@ class ChannelGateway {
      * @param int $channelId The ID of the channel to delete
      * @return bool if the delete was successfully done or not
      */
-    public function deleteChannel(int $channelId): bool {
+    public function deleteChannels(int $channelId): bool {
         $query = "DELETE FROM `Channel` WHERE id = :id";
         $parameters = [
             ':id' => [$channelId, PDO::PARAM_INT]
@@ -89,33 +89,6 @@ class ChannelGateway {
         ];
 
         return $this->con->executeQuery($query, $parameters);
-    }
-
-    /**
-     * Delete all channels belonging to a specific device
-     * @param int $deviceId The ID of the device whose channels should be deleted
-     * @return bool if the delete was successfully done or not
-     */
-    public function deleteChannelsByDeviceId(int $deviceId): bool {
-        $query = "DELETE FROM `Channel` WHERE id = :deviceId";
-        $parameters = [
-            ':deviceId' => [$deviceId, PDO::PARAM_INT]
-        ];
-
-        return $this->con->executeQuery($query, $parameters);
-    }
-
-    /**
-     * Get all channels belonging to a specific device
-     * @param int $deviceId The ID of the device
-     * @return array returns all channels of a specific device
-     */
-    public function selectByDeviceId(int $deviceId): array {
-        $query = "SELECT * FROM `Channel` WHERE id = :deviceId ORDER BY numChannel";
-        $parameters = [':deviceId' => [$deviceId, PDO::PARAM_INT]];
-
-        $this->con->executeQuery($query, $parameters);
-        return $this->con->getResults();
     }
 
 }

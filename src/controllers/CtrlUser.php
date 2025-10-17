@@ -132,7 +132,6 @@ class CtrlUser
         $channelTypes = $_POST['channelTypes'] ?? [];
         $channelTechnical = $_POST['channelTechnical'] ?? [];
 
-        ### Valider seulement le device d'abord
         Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
         if(!empty($dVueError)) {
             global $twig;
@@ -176,7 +175,7 @@ class CtrlUser
 
         ### Supprimer d'abord tous les channels liés au device
         $channelModel = new ChannelModel();
-        $channelModel->deleteChannelsByDeviceId($deviceId);
+        $channelModel->deleteChannels($deviceId);
         
         // Puis supprimer le device
         $deviceModel = new DeviceModel();
