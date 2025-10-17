@@ -75,7 +75,7 @@ class CtrlUser
                     $this->showListSequence();
                     break;
                 case 'showConfig':
-                    $this->showConfig();
+                    $this->showConfigById($dvueErreur);
                     break;
                 case 'addConfForm':
                     $this->addConfForm($dvueErreur);
@@ -312,12 +312,25 @@ class CtrlUser
          // Call the view
     }
 
-    private function showConfig()
+    private function showConfigById(array $vueError = [])
     {
         global $twig;
+
+        $idScene = $_GET['idScene'];
+
+        try {
+            Validation::val_idScene($idScene, $vueError);
+        }
+        catch (Exception $e){
+            $vueError[] = $e->getMessage();
+            echo $twig->render('listeScenes.html', ['dVueError' => $vueError]);
+            return;
+        }
+
         $model = new ConfigModel();
         echo $twig->render('ConfigView.html', [
-            'configurations' => $model->getAllConfig()
+            'configurations' => $model->getConfById($idScene),
+            'idScene' => $idScene
         ]);
     }
 
@@ -330,7 +343,19 @@ class CtrlUser
 
     private function addConfForm(array $vueError = []){
         global $twig;
-        echo $twig->render('addConfView.html');
+
+        $idScene = $_GET['idScene'];
+
+        try {
+            Validation::val_idScene($idScene, $vueError);
+        }
+        catch (Exception $e){
+            $vueError[] = $e->getMessage();
+            echo $twig->render('listeScenes.html', ['dVueError' => $vueError]);
+            return;
+        }
+
+        echo $twig->render('addConfView.html', ['idScene' => $idScene]);
     }
 
     private function addConf(array $vueError = []){
@@ -352,7 +377,7 @@ class CtrlUser
         $conf = new Config($scene, $canal, $value);
         $confModel = new ConfigModel();
         $confModel->addConf($conf);
-        $this->showConfig();
+        $this->showConfigById();
     }
 
     private function updateConf(array $vueError = [])
@@ -375,7 +400,7 @@ class CtrlUser
         $conf = new Config($scene, $canal, $value);
         $confModel = new ConfigModel();
         $confModel->upDateConf($conf);
-        $this->showConfig();
+        $this->showConfigById();
     }
 
     private function supprimerConfig(array $vueError = [])
@@ -393,7 +418,7 @@ class CtrlUser
             return;
         }
 
-        $this->showConfig();
+        $this->showConfigById();
     }
 
 }//fin class

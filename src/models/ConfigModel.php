@@ -40,11 +40,19 @@ class ConfigModel
         return $this->gateway->deleteConfig($scene);
     }
 
-    public function getConfById(int $id) : Config
+    public function getConfById(int $id) : array
     {
-        $res = $this->gateway->selectConfById($id);
-        $val = $res[0];
-        return new Config($val['scene'], $val['canal'], $val['value']);
+        $result = $this->gateway->selectConfById($id);
+        $config = [];
+        foreach ($result as $val)
+        {
+            $config[] = new Config(
+                $val['scene'],
+                $val['canal'],
+                $val['value'],
+            );
+        }
+        return $config;
     }
 
     public function upDateConf(Config $conf){

@@ -6,9 +6,9 @@
 
     <h2 id="title"> Modifier la configuration </h2>
 
-    <a href="index.php?action=showConfig"><button> Retour </button></a>
+    <a href="index.php?action=showConfig&idScene={{ idScene }}"><button> Retour </button></a>
 
-    <p>Scene : {{ config.getScene() }}</p>
+    <p>Scene : {{ idScene }}</p>
 
     <form method="post" name="upConfForm" id="upConfForm">
         <div class="confForm">

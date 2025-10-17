@@ -6,13 +6,11 @@
 
     <h2 id="title"> Ajouter des configurations </h2>
 
-    <a href="index.php?action=showConfig"><button> Retour </button></a>
+    <a href="index.php?action=showConfig&idScene={{ idScene }}"><button> Retour </button></a>
+
+    <p>Scene : {{ idScene }}</p>
 
     <form method="post" name="confForm" id="confFrom">
-        <div class="confForm">
-            <label> Scène :</label>
-            <input name="scene" type="text" size="20" required/>
-        </div>
         <div class="confForm">
             <label> Canal :</label>
             <input name="canal" type="text" size="20" required/>

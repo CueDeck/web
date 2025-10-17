@@ -15,11 +15,13 @@
       <form method="post" action="index.php?action=supprimerScenes">
           <p class="delete-mode">Sélectionne les scènes à supprimer :</p>
           {% for scene in tabScene %}
-            <div class="scene">
-              <input type="checkbox" name="ids[]" value="{{ scene.id }}" class="delete-mode">
-              {{ scene.nom }} ({{ scene.date }})
-              <a href="index.php?action=modifierSceneForm&id={{ scene.id }}">modif</a>
-            </div>
+            <a href="index.php?action=showConfig&idScene={{scene.id}}">
+                <div class="scene">
+                  <input type="checkbox" name="ids[]" value="{{ scene.id }}" class="delete-mode">
+                  {{ scene.nom }} ({{ scene.date }})
+                  <a href="index.php?action=modifierSceneForm&id={{ scene.id }}">modif</a>
+                </div>
+            </a>
           {% endfor %}
           <button type="submit" class="delete-mode">Supprimer sélection</button>
       </form>
