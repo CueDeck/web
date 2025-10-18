@@ -3,22 +3,22 @@
 {% block title %}Ajouter une scène{% endblock %}
 
 {% block body %}
-    <script src="templates/js/scenes.js" defer></script>
-    <link rel="stylesheet" href="templates/css/scenes.css">
+    <script src="{{ path }}/templates/js/scenes.js" defer></script>
+    <link rel="stylesheet" href="{{ path }}/templates/css/scenes.css">
 
 
     <h1>Liste des Scènes</h1>
-    <a href="{{ path }}/ajouterSceneForm" class="device_button">+</a>
+    <a href="{{ path }}/user/{{ userId }}/ajouterSceneForm" class="device_button">+</a>
     <button id="toggle-delete-mode" class="device_button">-</button>
     
     {% if tabScene is not empty %}
-      <form method="post" action="{{ path }}/supprimerScenes">
+      <form method="post" action="{{ path }}/user/{{ userId }}/supprimerScenes">
           <p class="delete-mode">Sélectionne les scènes à supprimer :</p>
           {% for scene in tabScene %}
             <div class="scene">
               <input type="checkbox" name="ids[]" value="{{ scene.id }}" class="delete-mode">
               {{ scene.nom }} ({{ scene.date }})
-              <a href="{{ path }}/modifierSceneForm/{{ scene.id }}">modif</a>
+              <a href="{{ path }}/user/{{ userId }}/modifierSceneForm/{{ scene.id }}">modif</a>
             </div>
           {% endfor %}
           <button type="submit" class="delete-mode">Supprimer sélection</button>
@@ -30,14 +30,14 @@
     {% if totalPages > 1 %}
       <div class="pagination">
             {% if page > 1 %}
-                <a href="{{ path }}/afficheScene/{{ page - 1 }}">Précédent</a>
+                <a href="{{ path }}/user/{{ userId }}/afficheScene/{{ page - 1 }}">Précédent</a>
             {% endif %}
 
             {% for p in 1..totalPages %}
                 {% if p == page %}
                     <strong>{{ p }}</strong>
                 {% else %}
-                    <a href="{{ path }}/afficheScene/{{ p }}">{{ p }}</a>
+                    <a href="{{ path }}/user/{{ userId }}/afficheScene/{{ p }}">{{ p }}</a>
                 {% endif %}
             {% endfor %}
 

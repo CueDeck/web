@@ -22,20 +22,20 @@ class CtrlUser
         session_start();
     }
 
-    public function showDevices(): void
+    public function showDevices(array $dvueErreur = []): void
     {
         global $twig;
         $model = new DeviceModel();
         echo $twig->render('DeviceView.html', ['devices' => $model->getAllDevices()]); // Call the view
     }
 
-    private function addDeviceForm(array $dvueErreur = []): void
+    public function addDeviceForm(array $dvueErreur = []): void
     {
         global $twig;
         echo $twig->render('AddDeviceView.html');
     }
 
-    private function addDevice(array $dvueErreur = []): void
+    public function addDevice(array $dvueErreur = []): void
     {
         $id = NULL;
         $model = $_POST['model'];
@@ -58,7 +58,7 @@ class CtrlUser
         $this->showDevices();
     }
 
-    private function deleteDevice(array $dvueErreur = []): void
+    public function deleteDevice(array $dvueErreur = []): void
     {
         $deviceId = isset($_REQUEST['deviceId']) ? (int)$_REQUEST['deviceId'] : null;
         if ($deviceId === null) {
@@ -74,14 +74,15 @@ class CtrlUser
         $this->showDevices();
     }
 
-    private function updateDeviceForm(int $deviceId, array $dvueErreur = []): void
+    public function updateDeviceForm(array $params): void
     {
         global $twig;
+        $deviceId = $params['id'];
         $model = new DeviceModel();
         echo $twig->render('UpdateDeviceView.html', ['device' => $model->getDeviceById($deviceId)]);
     }
 
-    private function updateDevice(array $dvueErreur = []): void
+    public function updateDevice(array $dvueErreur = []): void
     {
         $id = $_REQUEST['deviceId'];
         $model = $_POST['model'];
@@ -102,7 +103,7 @@ class CtrlUser
         $this->showDevices();
     }
 
-    public function AfficheTtScenes(array $dvueErreur = []) {
+    public function afficheTtScenes() {
         global $twig, $limit;
 
         $page = (int)($_GET['page'] ?? 1);  
@@ -115,7 +116,6 @@ class CtrlUser
             $totalPages = ceil($totalScenes / $limit);
             echo $twig->render('listeScenes.html', [
                 'tabScene' => $tabScene,
-                'dvueErreur' => $dvueErreur,
                 'page' => $page,
                 'totalPages' => $totalPages
             ]);
@@ -125,14 +125,15 @@ class CtrlUser
         }
     }
 
-    public function AjouterScenesForm(array $dvueErreur = []) {
+    public function ajouterSceneForm() {
         global $twig;
         
-        echo $twig->render('formScenesAdd.html', ['dvueErreur' => $dvueErreur]);
+        echo $twig->render('formScenesAdd.html', ['dvueErreur' => []]);
     } 
 
-    public function AjouterScenes(array $dvueErreur = []): void {
+    public function ajouterScene(): void {
         global $twig;
+        $dvueErreur = [];
 
         $nom = $_POST['nom'] ?? null;
         $duree = (int) $_POST['duree'] ?? null;
@@ -149,36 +150,32 @@ class CtrlUser
 
         $model = new SceneModel();
         $model->ajouterScene(null,$nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
-        $this->AfficheTtScenes();
+        $this->afficheTtScenes();
     }
 
-    public function SupprimerScenes(array $dvueErreur = []): void {
+    public function supprimerScenes(array $dvueErreur = []): void {
         global $twig;
 
         $ids = $_POST['ids'];
-
-        if (empty($ids)) {
-            $dvueErreur[] = "Aucune scène sélectionnée pour suppression.";
-            $this->AfficheTtScenes($dvueErreur);
-            return;
-        }
 
         try {
             $model = new SceneModel();
             foreach ($ids as $id) {
                 $model->supprimerScene( $id );
             }
-            $this->AfficheTtScenes();
+            $this->afficheTtScenes();
         } catch (Exception $e) {
             $dvueErreur[] = "Erreur lors de la suppression : " . $e->getMessage();
             echo $twig->render('erreur.html', ['dvueErreur' => $dvueErreur]);
         }
     }
 
-    public function ModifierSceneForm(array $dvueErreur = []): void {
+    public function modifierSceneForm(array $params): void {
         global $twig;
+        $dvueErreur = [];
 
-        $id = $_GET['id'];
+
+        $id = $params['id'];
         Validation::val_idScene($id, $dvueErreur);
         if (!empty($dvueErreur)){
             return;
@@ -189,8 +186,9 @@ class CtrlUser
         echo $twig->render('formScenesModif.html', ['dvueErreur' => $dvueErreur, 'scene' => $scene]);
     }
 
-    public function ModifierScene(array $dvueErreur = []): void {
+    public function modifierScene(): void {
         global $twig;
+        $dvueErreur = [];
 
         $id = $_POST['id'];
         $nom = $_POST['nom'] ?? null;
@@ -206,11 +204,9 @@ class CtrlUser
             echo $twig->render('formScenesModif.html', ['dvueErreur' => $dvueErreur]);
             return;
         }
-        echo "test";
         $model = new SceneModel();
         $model->modifierScene($id, $nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
-        echo "test bis";
-        $this->AfficheTtScenes();
+        $this->afficheTtScenes();
     }
 
     /**
@@ -227,7 +223,7 @@ class CtrlUser
          // Call the view
     }
 
-    private function showConfig()
+    public function showConfig()
     {
         global $twig;
         $model = new ConfigModel();
@@ -236,12 +232,12 @@ class CtrlUser
         ]);
     }
 
-    private function addConfForm(array $vueError = []){
+    public function addConfForm(array $vueError = []){
         global $twig;
         echo $twig->render('addConfView.html');
     }
 
-    private function addConf(array $vueError = []){
+    public function addConf(array $vueError = []){
         global $twig;
 
         $scene = $_POST['scene'];
@@ -264,9 +260,9 @@ class CtrlUser
         $this->showConfig();
     }
 
-    private function supprimerConfig(array $vueError = [])
+    public function supprimerConfig(array $params): void
     {
-        $scene = $_REQUEST['scene'];
+        $scene = $params['id'] ?? null;
         $confModel = new ConfigModel();
         $confModel->deleteConf($scene);
         $this->showConfig();

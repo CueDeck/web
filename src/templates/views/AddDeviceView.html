@@ -5,7 +5,7 @@
 {% block body %}
 <h2 align="center">Adding a new device</h2>
 
-<a href="{{ path }}/"><button class="special_button"><-</button></a>
+<a href="{{ path }}/user/{{ userId }}/showDevices"><button class="special_button"><-</button></a>
 <div align="center">
     {% if dVueError is not empty %}
         {% for error in dVueError %}

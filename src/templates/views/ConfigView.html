@@ -6,10 +6,10 @@
         <h2 id="title">Configuration</h2>
 
         <div align="center">
-            <a href="{{ path }}/addConfForm"><button class="conf_button">+</button></a>
-            <a href="{{ path }}/"><button class="conf_button">-</button></a>
-            <a href="{{ path }}/"><button class="conf_button">⚙️</button></a>
-            <!-- 
+            <a href="{{ path }}/user/1/addConfForm"><button class="conf_button">+</button></a>
+            <a href="{{ path }}/user/1/showConfig"><button class="conf_button">-</button></a>
+            <a href="{{ path }}/user/1/showConfig"><button class="conf_button">⚙️</button></a>
+            <!--
             code ci dessous avant altorouter a verifier si besoin
              -->
             <!-- <a href="index.php?action=addConfForm"><button class="conf_button">+</button></a>
@@ -22,7 +22,7 @@
         <div>
             {% for config in configurations %}
             <div id="conf">
-                <a href="{{ path }}/supprimerConfig/{{config.scene}}"><button class="conf_button">🗑️</button></a> -->
+                <a href="{{ path }}/user/1/supprimerConfig/{{config.scene}}"><button class="conf_button">🗑️</button></a>
                 Scène : {{ config.getScene() }} <br>
                 Canal : {{ config.getCanal() }} <br>
                 Value : {{ config.getValue() }}

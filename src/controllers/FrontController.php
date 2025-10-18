@@ -10,6 +10,7 @@ class FrontController{
         $this->router = new \AltoRouter();
         $this->setRoutes();
         $twig->addGlobal('path', $path);
+        $twig->addGlobal('userId', $_SESSION['id']);
         $this->matching();
     }
 
@@ -18,7 +19,7 @@ class FrontController{
         try {
             $this->router->setBasePath($path);
             $this->router->map('GET|POST', '/[a:action]?', 'CtrlHome');
-            $this->router->map('GET|POST','/user/[a:action]/[i:deviceId]?/[i:id]?/[i:page]?/[i:scene]?','CtrlUser');
+            $this->router->map('GET|POST','/user/[i:userId]/[a:action]/[i:id]?/[i:page]?','CtrlUser');
             //$this->router->map('GET|POST', '/user/[a:action]?', 'CtrlUser');
             // $this->router->map('GET', '/user/[a:action]?/[i:id]?/[i:page]','UserController');
             // $this->router->map('GET','/login', 'vus.php');
@@ -57,6 +58,7 @@ class FrontController{
             try {
                 $controller = '\\controller\\' . $controller;
                 $controller = new $controller;
+                
 
                 if (empty($action)) {
                     $action = 'goToHome';
@@ -71,7 +73,7 @@ class FrontController{
                     echo $twig->render('Error.html', ['dVueError' => $dVueError]);
                 }
             } catch (\Error $error) {
-                $dVueError[] = 'Pas de controller';
+                $dVueError[] = $error->getMessage();
                 echo $twig->render('Error.html', ['dVueError' => $dVueError]);
             }
         }

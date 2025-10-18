@@ -63,7 +63,7 @@ class UserModel{
      * @param string $username The username of the user
      * @param string $password The password of the user
      *
-     * @return void
+     * @return bool True if the user was successfully logged in, false otherwise
      */
     public function loginByUsername($username, $password): bool{
         $user = $this->getUserByUsername($username);

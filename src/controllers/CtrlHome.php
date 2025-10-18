@@ -38,7 +38,7 @@ class CtrlHome{
     }
 
     public function goToDevice(){
-        header('Location:' . $GLOBALS['path']. '/user/showDevices');
+        header('Location:' . $GLOBALS['path']. '/user/'. $_SESSION['id'] .'/showDevices');
         exit();
     }
 
@@ -102,6 +102,8 @@ class CtrlHome{
                 if ($success) {
                     $user = $userModel->getUserByEmail($username)[0];
                     $_SESSION['role'] = 'user';
+                    $_SESSION['id'] = '1'; // A Changer pour le vrai id d'utilisateur
+
                     $this->goToDevice();
                     exit();
                 } else {
@@ -118,6 +120,8 @@ class CtrlHome{
                 if ($success) {
                     $user = $userModel->getUserByUsername($username)[0];
                     $_SESSION['role'] = 'user';
+                    $_SESSION['id'] = '1'; // A Changer pour le vrai id d'utilisateur
+
                     $this->goToDevice();
                     exit();
                 } else {
