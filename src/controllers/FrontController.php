@@ -10,7 +10,10 @@ class FrontController{
         $this->router = new \AltoRouter();
         $this->setRoutes();
         $twig->addGlobal('path', $path);
-        $twig->addGlobal('userId', $_SESSION['id']);
+        if (isset($_SESSION['id'])){
+            $twig->addGlobal('userId', $_SESSION['id']);
+        } 
+        
         $this->matching();
     }
 

@@ -7,7 +7,6 @@ use config\Validate;
 class CtrlHome{
 
     public function __construct(){
-        session_start();
     }
 
     /**

@@ -16,5 +16,8 @@ $twig   = new \Twig\Environment($loader, [
     'cache' => false,
 ]);
 
+$scriptName = dirname($_SERVER['SCRIPT_NAME']); // ex: /~elchieze/php/src
+$path = rtrim($scriptName, '/');
+
 $cont = new FrontController();
 

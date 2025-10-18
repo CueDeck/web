@@ -19,7 +19,6 @@ class CtrlUser
 {
     public function __construct()
     {
-        session_start();
     }
 
     public function showDevices(array $dvueErreur = []): void
