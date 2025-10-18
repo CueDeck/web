@@ -2,7 +2,6 @@
 namespace controller;
 
 use Exception;
-use PDOException;
 
 use config\Validation;
 
@@ -57,9 +56,9 @@ class CtrlUser
         $this->showDevices();
     }
 
-    public function deleteDevice(array $dvueErreur = []): void
+    public function deleteDevice(array $params): void
     {
-        $deviceId = isset($_REQUEST['deviceId']) ? (int)$_REQUEST['deviceId'] : null;
+        $deviceId = isset($params['id']) ? (int)$params['id'] : null;
         if ($deviceId === null) {
             $dvueErreur[] = "Invalid device ID.";
             global $twig;
