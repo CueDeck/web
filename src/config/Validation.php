@@ -19,7 +19,7 @@ class Validation {
             $dVueError[] = "code injection attempt : Enter a valid model name";
         }
 
-        if ($brand != filter_var($model, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
+        if ($brand != filter_var($brand, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
             $dVueError[] = "code injection attempt : Enter a valid brand name";
         }
 

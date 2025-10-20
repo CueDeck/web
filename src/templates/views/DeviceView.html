@@ -5,10 +5,28 @@
 {% block body %}
 <h2 align="center">List of devices</h2>
 
-    <div align="center">
+<div class="control-panel" align="center">
+    <a href="{{ path }}/user/{{ userId }}/addDeviceForm">
+        <button class="special_button">+</button>
+    </a>
 
-        <a href="{{ path }}/user/{{ userId }}/addDeviceForm"><button class="special_button">+</button></a>
-    </div>
+    <form action="{{ path }}/user/{{ userId }}/deviceSearch" method="post">
+        <input type="hidden" name="action" value="deviceSearch">
+        <input type="search" id="device" name="device" placeholder="Search a device"/>
+        <input type="submit" value="Search">
+    </form>
+
+    <form action="{{ path }}/user/{{ userId }}/showDevices" method="post">
+        <label for="limit">Limit:</label>
+        <select name="limit" id="limit">
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+        </select>
+        <input type="submit" value="Apply">
+    </form>
+</div>
+
     {% if devices is not empty %}
     <div class="device-list">
         {% for device in devices %}
@@ -27,10 +45,29 @@
         </div>
         {% endfor %}
     </div>
-    {% else %}
-        <p>No device found.</p>
+{% else %}
+    <p>No device found.</p>
+{% endif %}
+{% if totalPages > 1 %}
+<div align="center">
+    {% if page > 1 %}
+    <a href="{{ path }}/user/{{ userId }}/showDevices/{{ page - 1 }}">Previous</a>
     {% endif %}
-    
+
+    {% for p in 1..totalPages %}
+    {% if p == page %}
+    <strong>{{ p }}</strong>
+    {% else %}
+    <a href="{{ path }}/user/{{ userId }}/showDevices/{{ p }}">{{ p }}</a>
+    {% endif %}
+    {% endfor %}
+
+    {% if page < totalPages %}
+    <a href="{{ path }}/user/{{ userId }}/showDevices/{{ page + 1 }}">Next</a>
+    {% endif %}
+</div>
+{% endif %}
+
 </body>
 </html>
 {% endblock %}
