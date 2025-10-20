@@ -3,27 +3,49 @@
 {% block title %} Ajouter des configuration {% endblock %}
 
 {% block body %}
-        <h2 id="title">Configuration</h2>
+    <h2 id="title">Configuration</h2>
 
-        <div align="center">
-            <a href="index.php?action=addConfForm&idScene={{ idScene }}"><button class="conf_button">+</button></a>
-        </div>
+    <div align="center">
+        <a href="index.php?action=addConfForm&idScene={{ idScene }}"><button class="special_button">+</button></a>
+    </div>
 
 
-        {% if configurations is not empty %}
-        <div>
-            {% for config in configurations %}
-            <div id="conf">
-                <a href="index.php?action=supprimerConfig&scene={{config.getScene()}}"><button class="conf_button">🗑️</button></a>
-                <a href="index.php?action=updateConfForm&scene={{ config.getScene() }}"><button>📝</button></a>
-                Scène : {{ config.getScene() }} <br>
-                Canal : {{ config.getCanal() }} <br>
-                Value : {{ config.getValue() }}
+    {% if configurations is not empty %}
+    <div>
+        {% for config in configurations %}
+        <div class="conf-card">
+            <div class="device-actions">
+                <a href="index.php?action=supprimerConfig&idScene={{config.getScene()}}&canal={{ config.getCanal() }}"><button>🗑️</button></a>
+                <a href="index.php?action=updateConfForm&idScene={{ config.getScene() }}&canal={{ config.getCanal() }}"><button>📝</button></a>
             </div>
-            {% endfor %}
+            Scène : {{ config.getScene() }} <br>
+            Canal : {{ config.getCanal() }} <br>
+            Value : {{ config.getValue() }}
         </div>
-        {% else %}
-            <p> No configuration found. </p>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p> No configuration found. </p>
+    {% endif %}
+
+    {% if totalPages > 1 %}
+    <div class="pagination">
+        {% if page > 1 %}
+        <a href="index.php?action=showConfig&idScene={{ idScene }}&page={{ page - 1 }}">Précédent</a>
         {% endif %}
+
+        {% for p in 1..totalPages %}
+        {% if p == page %}
+        <strong>{{ p }}</strong>
+        {% else %}
+        <a href="index.php?action=showConfig&idScene={{ idScene }}&page={{ p }}">{{ p }}</a>
+        {% endif %}
+        {% endfor %}
+
+        {% if page < totalPages %}
+        <a href="index.php?action=showConfig&idScene={{ idScene }}&page={{ page + 1 }}">Suivant</a>
+        {% endif %}
+    </div>
+    {% endif %}
     
 {% endblock %}

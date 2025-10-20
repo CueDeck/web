@@ -1,5 +1,6 @@
 <?php
 $limit = 10;
+$limitConfig = 3;
 
 // DATABASE
 

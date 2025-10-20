@@ -8,20 +8,22 @@
 
     <a href="index.php?action=showConfig&idScene={{ idScene }}"><button> Retour </button></a>
 
-    <p>Scene : {{ idScene }}</p>
+    <p class="item">Scene : {{ idScene }}</p>
 
-    <form method="post" name="confForm" id="confFrom">
-        <div class="confForm">
-            <label> Canal :</label>
-            <input name="canal" type="text" size="20" required/>
-        </div>
-        <div class="confForm">
-            <label> Valeur :</label>
-            <input name="value" type="text" size="20" required/>
-        </div>
-        <div>
-            <input type="submit" value="Envoyer" />
-            <input type="reset" value="Effacer" />
+    <form method="post" name="confForm" class="item">
+        <div class="item">
+            <div class="label">
+                <label> Canal :</label>
+                <input name="canal" type="text" size="20" required/>
+            </div>
+            <div class="label">
+                <label> Valeur :</label>
+                <input name="value" type="text" size="20" required/>
+            </div>
+            <div class="label">
+                <input type="submit" value="Envoyer" />
+                <input type="reset" value="Effacer" />
+            </div>
         </div>
         <input type="hidden" name="action" value="validationFormConf" />
     </form>

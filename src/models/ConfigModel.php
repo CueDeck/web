@@ -36,13 +36,13 @@ class ConfigModel
         return $this->gateway->insertConfig($conf);
     }
 
-    public function deleteConf(int $scene): bool{
-        return $this->gateway->deleteConfig($scene);
+    public function deleteConf(int $scene, int $canal): bool{
+        return $this->gateway->deleteConfig($scene, $canal);
     }
 
-    public function getConfById(int $id) : array
+    public function getConfByIdAndPage(int $id, int $limitConf, int $offset) : array
     {
-        $result = $this->gateway->selectConfById($id);
+        $result = $this->gateway->selectConfByIdAndPage($id, $limitConf, $offset);
         $config = [];
         foreach ($result as $val)
         {
@@ -55,8 +55,12 @@ class ConfigModel
         return $config;
     }
 
-    public function upDateConf(Config $conf){
+    public function upDateConf(Config $conf) : bool{
         return $this->gateway->upDateConf($conf);
+    }
+
+    public function getNbConf(int $idScene) : int{
+        return $this->gateway->getConfCount($idScene);
     }
 
 }

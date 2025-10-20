@@ -71,7 +71,7 @@ class Validation {
         }
     }
 
-    static function val_formConfUpdate(int &$canal, int &$value, array &$cVueError){
+    static function val_formConfInteger(int &$canal, int &$value, array &$cVueError){
         if (!isset($canal)||!filter_var($canal, FILTER_VALIDATE_INT)){
             $cVueError[] = "Seulement des nombres sont acceptés dans ce champs !!";
         }
