@@ -27,10 +27,13 @@ class Channel {
 
     /** @var int Device ID that owns this channel */
     private int $id;
+    
     /** @var int Channel number (1-32) */
     private int $numChannel;
+
     /** @var string Channel type (R, G, B, clignotement, etc.) */
     private string $type;
+
     /** @var bool Whether this is a technical channel or standard channel */
     private bool $isTechnical;
     

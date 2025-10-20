@@ -83,7 +83,7 @@
                 <tr>
                     <td>Number of Channels</td>
                     <td>
-                        <input name="numChannels" type="number" min="0" max="32" value="{{ channels|length }}" onchange="generateChannelFields()" />
+                        <input name="numChannels" type="number" min="0" max="32" value="{{ channels|length }}" onchange="generateChannelFieldsUpdate()" />
                     </td>
                 </tr>
             </table>
@@ -107,8 +107,8 @@
 
 </div>
 
-<!-- ### Injecter les données des channels existants -->
-<script type="text/javascript">
+<script>
+// Données des channels existants
 window.existingChannelsData = [
 {% for channel in channels %}
     {
@@ -117,23 +117,20 @@ window.existingChannelsData = [
     }{% if not loop.last %},{% endif %}
 {% endfor %}
 ];
-</script>
 
-<script>
-// ### JavaScript pour gérer les champs de channels dynamiquement
-function generateChannelFields() {
+function generateChannelFieldsUpdate() {
     const numChannels = parseInt(document.querySelector('input[name="numChannels"]').value);
     const container = document.getElementById('channelsTable');
     const existingChannels = window.existingChannelsData || [];
     
-    // Vider le container
+    // Clear container
     container.innerHTML = '';
     
     if (numChannels > 0) {
         let html = '<tr><td colspan="2"><strong>Channel Details:</strong></td></tr>';
         
         for (let i = 1; i <= numChannels; i++) {
-            const existingChannel = existingChannels[i-1] || { type: 'input', isTechnical: false };
+            const existingChannel = existingChannels[i-1] || { type: 'R', isTechnical: false };
             
             html += `
                 <tr>
@@ -164,9 +161,14 @@ function generateChannelFields() {
     }
 }
 
-// Générer les champs par défaut au chargement
+function clearForm(form) {
+    form.reset();
+    generateChannelFieldsUpdate();
+}
+
+// Générer les champs au chargement
 document.addEventListener('DOMContentLoaded', function() {
-    generateChannelFields();
+    generateChannelFieldsUpdate();
 });
 </script>
 {% endblock %}

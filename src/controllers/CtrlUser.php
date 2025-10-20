@@ -119,8 +119,7 @@ class CtrlUser
         echo $twig->render('AddDeviceView.html');
     }
 
-    private function addDevice(array $dVueError = []): void
-    {
+    private function addDevice(array $dVueError = []): void{
         $id = NULL;
         $model = $_POST['model'];
         $brand = $_POST['brand'];
@@ -163,8 +162,7 @@ class CtrlUser
         $this->showDevices();
     }
 
-    private function deleteDevice(array $dVueError = []): void
-    {
+    private function deleteDevice(array $dVueError = []): void{
         $deviceId = isset($_REQUEST['deviceId']) ? (int)$_REQUEST['deviceId'] : null;
         if ($deviceId === null) {
             $dVueError[] = "Invalid device ID.";
@@ -383,9 +381,6 @@ class CtrlUser
         $this->AfficheTtScenes();
     }
 
-    /**
-     * 
-     */
     public function showListSequence(): void
     {
         global $twig;

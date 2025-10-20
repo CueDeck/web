@@ -69,12 +69,11 @@
 </div>
 
 <script>
-// ### JavaScript pour gérer les champs de channels dynamiquement
 function generateChannelFields() {
     const numChannels = parseInt(document.querySelector('input[name="numChannels"]').value);
     const container = document.getElementById('channelsTable');
     
-    // Vider le container
+    // Clear container
     container.innerHTML = '';
     
     if (numChannels > 0) {
@@ -100,13 +99,19 @@ function generateChannelFields() {
                 <tr>
                     <td>Channel ${i} Technical</td>
                     <td>
-                        <input name="channelTechnical[]" type="checkbox" value="1" />
+                        <input type="hidden" name="channelTechnical[${i-1}]" value="0" />
+                        <input name="channelTechnical[${i-1}]" type="checkbox" value="1" />
                     </td>
                 </tr>
             `;
         }
         container.innerHTML = html;
     }
+}
+
+function clearForm(form) {
+    form.reset();
+    generateChannelFields();
 }
 
 // Générer les champs par défaut au chargement
