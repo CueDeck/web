@@ -6,10 +6,9 @@
 
     <h2 id="title"> Ajouter des configurations </h2>
 
-    <a href="index.php?action=showConfig&idScene={{ idScene }}"><button> Retour </button></a>
+    <a href="{{ path }}/user/{{ userId }}/showConfig/{{ idScene }}"><button> Retour </button></a>
 
     <p class="item">Scene : {{ idScene }}</p>
-
     <form method="post" name="confForm" class="item">
         <div class="item">
             <div class="label">
@@ -25,7 +24,7 @@
                 <input type="reset" value="Effacer" />
             </div>
         </div>
-        <input type="hidden" name="action" value="validationFormConf" />
+        <input type="hidden" name="action" value="addConf" />
     </form>
 
 {% endblock %}

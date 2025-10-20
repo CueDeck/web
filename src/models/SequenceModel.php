@@ -34,10 +34,19 @@ class SequenceModel
             $sequences[] = new Sequence(
                 $value['id'],
                 $value['nom'],
-                $value['date']
+                "",
+                ""
+                // $value['dateCreation'],
+                // $value['dateLastModif']
+
             );
         }
         return $sequences;
+    }
+
+    public function addSequence($name){
+        $sequence = new Sequence(0, $name, date('Y-m-d'), date('Y-m-d'));
+        $this->gateway->addSequence($sequence);
     }
 }
 
