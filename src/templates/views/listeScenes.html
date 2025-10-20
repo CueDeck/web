@@ -12,14 +12,14 @@
     <button id="toggle-delete-mode" class="device_button">-</button>
     
     {% if tabScene is not empty %}
-      <form method="post" action="{{ path }}/user/{{ userId }}/supprimerScenes">
+      <form method="post" action="{{ path }}/user/{{ userId }}/change/supprimerScenes">
           <p class="delete-mode">Sélectionne les scènes à supprimer :</p>
           {% for scene in tabScene %}
-            <a href="{{ path }}/user/{{ userId }}/showConfig/{{ scene.id }}">
+            <a href="{{ path }}/user/{{ userId }}/config/showConfig/{{ scene.id }}">
               <div class="scene">
                 <input type="checkbox" name="ids[]" value="{{ scene.id }}" class="delete-mode">
                 {{ scene.nom }} ({{ scene.date }})
-                <a href="{{ path }}/user/{{ userId }}/modifierSceneForm/{{ scene.id }}">modif</a>
+                <a href="{{ path }}/user/{{ userId }}/change/modifierSceneForm/{{ scene.id }}">modif</a>
               </div>
             </a>
           {% endfor %}
@@ -32,19 +32,19 @@
     {% if totalPages > 1 %}
       <div class="pagination">
             {% if page > 1 %}
-                <a href="{{ path }}/user/{{ userId }}/afficheScene/{{ page - 1 }}">Précédent</a>
+                <a href="{{ path }}/user/{{ userId }}/afficheTtScenes/{{ page - 1 }}">Précédent</a>
             {% endif %}
 
             {% for p in 1..totalPages %}
                 {% if p == page %}
                     <strong>{{ p }}</strong>
                 {% else %}
-                    <a href="{{ path }}/user/{{ userId }}/afficheScene/{{ p }}">{{ p }}</a>
+                    <a href="{{ path }}/user/{{ userId }}/afficheTtScenes/{{ p }}">{{ p }}</a>
                 {% endif %}
             {% endfor %}
 
             {% if page < totalPages %}
-                <a href="{{ path }}/afficheScene/{{ page + 1 }}">Suivant</a>
+                <a href="{{ path }}/user/{{ userId }}/afficheTtScenes/{{ page + 1 }}">Suivant</a>
             {% endif %}
       </div>
     {% endif %}

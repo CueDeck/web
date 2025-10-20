@@ -21,12 +21,12 @@ class FrontController{
         global $twig, $path;
         try {
             $this->router->setBasePath($path);
+            $this->router->map('GET', '/index.php', 'CtrlHome');
             $this->router->map('GET|POST', '/[a:action]?', 'CtrlHome');
-            $this->router->map('GET|POST','/user/[i:userId]/[a:action]/[i:id]?/[i:page]?','CtrlUser');
-            $this->router->map('GET|POST','/user/[i:userId]/[a:action]/[i:id]?/[i:idBis]?/[i:page]?','CtrlUser');
-            //$this->router->map('GET|POST', '/user/[a:action]?', 'CtrlUser');
-            // $this->router->map('GET', '/user/[a:action]?/[i:id]?/[i:page]','UserController');
-            // $this->router->map('GET','/login', 'vus.php');
+            $this->router->map('GET|POST','/user/[i:userId]/[a:action]/[i:page]?','CtrlUser'); //affichage et ajout de scenes, device et config
+            $this->router->map('GET|POST','/user/[i:userId]/change/[a:action]/[i:id]?','CtrlUser'); //modification et suppression de scenes, device et config
+            $this->router->map('GET|POST','/user/[i:userId]/config/[a:action]/[i:idScene]/[i:page]?','CtrlUser'); //affichage et ajout de configurations
+            $this->router->map('GET|POST','/user/[i:userId]/config/change/[a:action]/[i:idScene]/[i:canal]','CtrlUser'); //modification et suppression de configurations
             
         } catch (\Exception $exception) { 
             $dVueError[] = $exception->getMessage();
@@ -78,6 +78,9 @@ class FrontController{
                 }
             } catch (\Error $error) {
                 $dVueError[] = $error->getMessage();
+                echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+            } catch (\Exception $exception) {
+                $dVueError[] = $exception->getMessage();
                 echo $twig->render('Error.html', ['dVueError' => $dVueError]);
             }
         }

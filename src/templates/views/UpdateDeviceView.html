@@ -5,7 +5,7 @@
 {% block body %}
 <h2 align="center">Update a device</h2>
 
-<a href="{{ path }}/user/showDevices"><button class="special_button"><-</button></a>
+<a href="{{ path }}/user/{{ userId }}/showDevices"><button class="special_button"><-</button></a>
 {% if dVueError is not empty %}
     {% for error in dVueError %}
         <li style="color:red"> {{ error }}</li>
@@ -36,7 +36,7 @@
 
     <div class="new-values">
         <h3>New values</h3>
-        <form method="post" name="deviceForm" id="deviceForm" action="{{ path }}/updateDevice/{{ device.getId() }}">
+        <form method="post" name="deviceForm" id="deviceForm" action="{{ path }}/user/{{ userId }}/change/updateDevice/{{ device.getId() }}">
             <input type="hidden" name="id" value="{{ device.getId() }}"/>
 
             <table>

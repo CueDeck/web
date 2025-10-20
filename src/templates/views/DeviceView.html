@@ -15,8 +15,8 @@
         <div class="device-card">
             <div class="device-model">{{ device.getModel() }}</div>
             <div class="device-actions">
-                <a href="{{ path }}/user/{{ userId }}/updateDeviceForm/{{ device.getId() }}"><button>📝</button></a>
-                <a href="{{ path }}/user/{{ userId }}/deleteDevice/{{ device.getId() }}"><button>🗑️</button></a>
+                <a href="{{ path }}/user/{{ userId }}/change/updateDeviceForm/{{ device.getId() }}"><button>📝</button></a>
+                <a href="{{ path }}/user/{{ userId }}/change/deleteDevice/{{ device.getId() }}"><button>🗑️</button></a>
             </div>
             <div class="device-details">
                 Type: {{ device.getType() ?? 'N/A' }} <br>

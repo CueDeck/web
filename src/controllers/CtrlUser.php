@@ -80,9 +80,10 @@ class CtrlUser
         echo $twig->render('UpdateDeviceView.html', ['device' => $model->getDeviceById($deviceId)]);
     }
 
-    public function updateDevice(array $dvueErreur = []): void
+    public function updateDevice(array $params): void
     {
-        $id = $_REQUEST['deviceId'];
+        $dvueErreur = [];
+        $id = $params['id'];
         $model = $_POST['model'];
         $brand = $_POST['brand'];
         $type = $_POST['type'] ?? NULL;
@@ -101,10 +102,10 @@ class CtrlUser
         $this->showDevices();
     }
 
-    public function afficheTtScenes() {
+    public function afficheTtScenes(array $params) {
         global $twig, $limit;
 
-        $page = (int)($_GET['page'] ?? 1);  
+        $page = $params['page'] ?? 1;
         $offset = ($page - 1) * $limit;
 
         try {
@@ -148,10 +149,10 @@ class CtrlUser
 
         $model = new SceneModel();
         $model->ajouterScene(null,$nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
-        $this->afficheTtScenes();
+        $this->afficheTtScenes(['page' => 1]);
     }
 
-    public function supprimerScenes(array $dvueErreur = []): void {
+    public function supprimerScenes(): void {
         global $twig;
 
         $ids = $_POST['ids'];
@@ -161,10 +162,10 @@ class CtrlUser
             foreach ($ids as $id) {
                 $model->supprimerScene( $id );
             }
-            $this->afficheTtScenes();
+            $this->afficheTtScenes(['page' => 1]);
         } catch (Exception $e) {
             $dvueErreur[] = "Erreur lors de la suppression : " . $e->getMessage();
-            echo $twig->render('erreur.html', ['dvueErreur' => $dvueErreur]);
+            echo $twig->render('Error.html', ['dVueError' => $dvueErreur]);
         }
     }
 
@@ -203,7 +204,7 @@ class CtrlUser
         }
         $model = new SceneModel();
         $model->modifierScene($id, $nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
-        $this->afficheTtScenes();
+        $this->afficheTtScenes(['page' => 1]);
     }
 
     /**
@@ -228,7 +229,7 @@ class CtrlUser
         $page = (int)($params['page'] ?? 1);
         $offset = ($page - 1) * $limitConfig;
 
-        $idScene = $params['id'];
+        $idScene = $params['idScene'];
 
         Validation::val_idScene( $idScene, $vueError);
 
@@ -254,8 +255,8 @@ class CtrlUser
     {
         global $twig;
 
-        $idScene = $params['id'];
-        $canal = $params['idBis'];
+        $idScene = $params['idScene'];
+        $canal = $params['canal'];
 
         $vueError = [];
 
@@ -275,7 +276,7 @@ class CtrlUser
     public function addConfForm(array $params){
         global $twig;
 
-        $idScene = $params['id'];
+        $idScene = $params['idScene'];
 
         $vueError = [];
 
@@ -292,7 +293,7 @@ class CtrlUser
     public function addConf(array $params){
         global $twig;
 
-        $scene = $params['id'];
+        $scene = $params['idScene'];
         $canal = $_POST['canal'];
         $value = $_POST['value'];
 
@@ -315,8 +316,8 @@ class CtrlUser
     {
         global $twig;
 
-        $scene = $params['id'];
-        $canal = $params['idBis'];
+        $scene = $params['idScene'];
+        $canal = $params['canal'];
         $value = $_POST['value'];
 
         $vueError = [];
@@ -338,8 +339,8 @@ class CtrlUser
     {
         global $twig;
 
-        $scene = $params['id'];
-        $canal = $params['idBis'];
+        $scene = $params['idScene'];
+        $canal = $params['canal'];
 
         $vueError = [];
 

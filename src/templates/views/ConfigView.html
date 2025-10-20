@@ -6,7 +6,7 @@
     <h2 id="title">Configuration</h2>
 
     <div align="center">
-        <a href="{{ path }}/user/{{ userId }}/addConfForm/{{ idScene }}"><button class="conf_button">+</button></a>
+        <a href="{{ path }}/user/{{ userId }}/config/addConfForm/{{ idScene }}"><button class="conf_button">+</button></a>
     </div>
 
 
@@ -15,8 +15,8 @@
         {% for config in configurations %}
         <div class="conf-card">
             <div class="device-actions">
-                <a href="{{ path }}/user/{{ userId }}/supprimerConfig/{{ config.getScene() }}/{{ config.getCanal() }}"><button>🗑️</button></a>
-                <a href="{{ path }}/user/{{ userId }}/showUpdateConf/{{ config.getScene() }}/{{ config.getCanal() }}"><button>📝</button></a>
+                <a href="{{ path }}/user/{{ userId }}/config/change/supprimerConfig/{{ config.getScene() }}/{{ config.getCanal() }}"><button>🗑️</button></a>
+                <a href="{{ path }}/user/{{ userId }}/config/change/showUpdateConf/{{ config.getScene() }}/{{ config.getCanal() }}"><button>📝</button></a>
             </div>
             Scène : {{ config.getScene() }} <br>
             Canal : {{ config.getCanal() }} <br>
@@ -31,19 +31,19 @@
     {% if totalPages > 1 %}
         <div class="pagination">
             {% if page > 1 %}
-                <a href="{{ path }}/user/{{ userId }}/showConfig/{{ idScene }}/{{ page - 1 }}">Précédent</a>
+                <a href="{{ path }}/user/{{ userId }}/config/showConfig/{{ idScene }}/{{ page - 1 }}">Précédent</a>
             {% endif %}
 
             {% for p in 1..totalPages %}
                 {% if p == page %}
                     <strong>{{ p }}</strong>
                 {% else %}
-                    <a href="{{ path }}/user/{{ userId }}/showConfig/{{ idScene }}/{{ p }}">{{ p }}</a>
+                    <a href="{{ path }}/user/{{ userId }}/config/showConfig/{{ idScene }}/{{ p }}">{{ p }}</a>
                 {% endif %}
             {% endfor %}
 
             {% if page < totalPages %}
-                <a href="{{ path }}/user/{{ userId }}/showConfig/{{ idScene }}/{{ page + 1 }}">Suivant</a>
+                <a href="{{ path }}/user/{{ userId }}/config/showConfig/{{ idScene }}/{{ page + 1 }}">Suivant</a>
             {% endif %}
         </div>
     {% endif %}
