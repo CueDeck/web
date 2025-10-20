@@ -52,6 +52,12 @@ class CtrlUser
                 case 'updateDevice':
                     $this->updateDevice($dvueErreur);
                     break;
+                case 'swapChannels':
+                    $this->swapChannels($dvueErreur);
+                    break;
+                case 'exportDeviceConfig':
+                    $this->exportDeviceConfig($dvueErreur);
+                    break;
                 case 'afficheScene':
                     $this->AfficheTtScenes($dvueErreur);
                     break;
@@ -268,6 +274,152 @@ class CtrlUser
         }
 
         $this->showDevices();
+    }
+
+    private function swapChannels(array $dVueError = []): void
+    {
+        global $twig;
+        
+        $deviceId = isset($_POST['deviceId']) ? (int)$_POST['deviceId'] : null;
+        $channel1Num = isset($_POST['channel1']) ? (int)$_POST['channel1'] : null;
+        $channel2Num = isset($_POST['channel2']) ? (int)$_POST['channel2'] : null;
+        
+        // Validation
+        if (!$deviceId || !$channel1Num || !$channel2Num) {
+            $dVueError[] = "Données invalides pour l'échange de channels.";
+            $this->updateDeviceForm($deviceId, $dVueError);
+            return;
+        }
+        
+        if ($channel1Num === $channel2Num) {
+            $dVueError[] = "Impossible d'échanger un channel avec lui-même.";
+            $this->updateDeviceForm($deviceId, $dVueError);
+            return;
+        }
+        
+        try {
+            $channelModel = new ChannelModel();
+            $channels = $channelModel->getChannelsByDeviceId($deviceId);
+            
+            // Trouver les deux channels à échanger
+            $channel1 = null;
+            $channel2 = null;
+            
+            foreach ($channels as $channel) {
+                if ($channel->getNumChannel() == $channel1Num) {
+                    $channel1 = $channel;
+                }
+                if ($channel->getNumChannel() == $channel2Num) {
+                    $channel2 = $channel;
+                }
+            }
+            
+            if (!$channel1 || !$channel2) {
+                $dVueError[] = "Un ou plusieurs channels non trouvés.";
+                $this->updateDeviceForm($deviceId, $dVueError);
+                return;
+            }
+            
+            // Effectuer l'échange
+            // Sauvegarder les données du channel1
+            $tempType = $channel1->getType();
+            $tempIsTechnical = $channel1->getIsTechnical();
+            
+            // Channel1 prend les données du channel2
+            $updatedChannel1 = new Channel($deviceId, $channel1Num, $channel2->getType(), $channel2->getIsTechnical());
+            $channelModel->updateChannel($updatedChannel1, $deviceId, $channel1Num);
+            
+            // Channel2 prend les données sauvegardées du channel1
+            $updatedChannel2 = new Channel($deviceId, $channel2Num, $tempType, $tempIsTechnical);
+            $channelModel->updateChannel($updatedChannel2, $deviceId, $channel2Num);
+            
+            // Message de succès (optionnel)
+            $dVueError[] = "Échange des channels $channel1Num et $channel2Num effectué avec succès.";
+            
+        } catch (Exception $e) {
+            $dVueError[] = "Erreur lors de l'échange des channels : " . $e->getMessage();
+        }
+        
+        $this->updateDeviceForm($deviceId, $dVueError);
+    }
+
+    private function exportDeviceConfig(array $dVueError = []): void
+    {
+        $deviceId = isset($_REQUEST['deviceId']) ? (int)$_REQUEST['deviceId'] : null;
+        
+        if (!$deviceId) {
+            $dVueError[] = "ID de device invalide pour l'export.";
+            $this->showDevices($dVueError);
+            return;
+        }
+        
+        try {
+            $deviceModel = new DeviceModel();
+            $channelModel = new ChannelModel();
+            
+            $device = $deviceModel->getDeviceById($deviceId);
+            $channels = $channelModel->getChannelsByDeviceId($deviceId);
+            
+            if (!$device) {
+                $dVueError[] = "Device non trouvé.";
+                $this->showDevices($dVueError);
+                return;
+            }
+            
+            // Préparer les données d'export
+            $exportData = [
+                'device' => [
+                    'model' => $device->getModel(),
+                    'brand' => $device->getBrand(),
+                    'type' => $device->getType(),
+                    'address' => $device->getAddress()
+                ],
+                'channels' => [],
+                'export_info' => [
+                    'date' => date('Y-m-d H:i:s'),
+                    'version' => '1.0',
+                    'total_channels' => count($channels)
+                ]
+            ];
+            
+            // Ajouter les channels
+            foreach ($channels as $channel) {
+                $exportData['channels'][] = [
+                    'num_channel' => $channel->getNumChannel(),
+                    'type' => $channel->getType(),
+                    'is_technical' => $channel->getIsTechnical()
+                ];
+            }
+            
+            // Générer le JSON
+            $jsonData = json_encode($exportData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            
+            // Nom du fichier
+            $filename = sprintf(
+                'device_%s_%s_%s.json',
+                $device->getBrand(),
+                $device->getModel(),
+                date('Y-m-d_H-i-s')
+            );
+            
+            // Nettoyer le nom de fichier
+            $filename = preg_replace('/[^a-zA-Z0-9._-]/', '_', $filename);
+            
+            // Headers pour téléchargement
+            header('Content-Type: application/json');
+            header('Content-Disposition: attachment; filename="' . $filename . '"');
+            header('Content-Length: ' . strlen($jsonData));
+            header('Cache-Control: no-cache, must-revalidate');
+            header('Expires: Sat, 26 Jul 1997 05:00:00 GMT');
+            
+            // Sortir le JSON
+            echo $jsonData;
+            exit;
+            
+        } catch (Exception $e) {
+            $dVueError[] = "Erreur lors de l'export : " . $e->getMessage();
+            $this->showDevices($dVueError);
+        }
     }
 
     public function AfficheTtScenes(array $dvueErreur = []) {

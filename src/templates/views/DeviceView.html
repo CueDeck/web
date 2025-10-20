@@ -35,6 +35,8 @@
                 <div class="device-actions">
                     <a href="index.php?action=updateDeviceForm&deviceId={{ device.getId() }}"><button>📝</button></a>
                     <a href="index.php?action=deleteDevice&deviceId={{ device.getId() }}"><button>🗑️</button></a>
+                    <a href="index.php?action=exportDeviceConfig&deviceId={{device.getId()}}" 
+                       class="device_button" title="Exporter la configuration">📥</a>
                 </div>
                 <div class="device-details">
                     Type: {{ device.getType() ?? 'N/A' }} <br>

@@ -45,6 +45,47 @@
             {% endfor %}
         </table>
         {% endif %}
+
+        {% if channels|length > 1 %}
+        <div class="swap-channels-section">
+            <h4>Échanger deux channels</h4>
+            <form method="post" action="index.php?action=swapChannels">
+                <input type="hidden" name="deviceId" value="{{ device.getId() }}">
+                <table>
+                    <tr>
+                        <td>Channel 1 :</td>
+                        <td>
+                            <select name="channel1" required>
+                                {% for channel in channels %}
+                                <option value="{{ channel.getNumChannel() }}">
+                                    Channel {{ channel.getNumChannel() }} ({{ channel.getType() }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Channel 2 :</td>
+                        <td>
+                            <select name="channel2" required>
+                                {% for channel in channels %}
+                                <option value="{{ channel.getNumChannel() }}">
+                                    Channel {{ channel.getNumChannel() }} ({{ channel.getType() }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <input type="submit" value="Échanger" class="special_button" 
+                                   onclick="return confirm('Êtes-vous sûr de vouloir échanger ces channels ?');">
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+        {% endif %}
     </div>
 
     <div class="new-values">
