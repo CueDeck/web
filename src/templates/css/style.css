@@ -116,7 +116,7 @@ h1 {
 .device-card:hover {
     transform: translateX(4px) translateY(-4px);
     box-shadow: 0 6px 6px rgba(0, 0, 0, 0.2);
-    transition: transform 0.3s ease-in-out;
+    transition: transform 0.3s ease;
 }
 
 .device-actions {
@@ -245,4 +245,13 @@ h1 {
 .old-values {
     border-right: 2px solid #ccc;
     padding-right: 30px;
+}
+
+.control-panel {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1rem;
+    flex-wrap: wrap;
 }

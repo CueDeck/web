@@ -5,19 +5,27 @@
 {% block body %}
 <h2 align="center">List of devices</h2>
 
-    <div align="center">
-        <a href="index.php?action=addDeviceForm"><button class="special_button">+</button></a>
-        <form action="index.php">
-            <label for="limit">Choose a number of device to display:</label>
-            <select name="limit" id="limit">
-                <option value="10">10</option>
-                <option value="15">15</option>
-                <option value="20">20</option>
-            </select>
-            <br><br>
-            <input type="submit" value="Submit">
-        </form>
-    </div>
+<div class="control-panel" align="center">
+    <a href="index.php?action=addDeviceForm">
+        <button class="special_button">+</button>
+    </a>
+
+    <form action="index.php" method="get">
+        <input type="hidden" name="action" value="deviceSearch">
+        <input type="search" id="device" name="device" placeholder="Search a device"/>
+        <input type="submit" value="Search">
+    </form>
+
+    <form action="index.php" method="get">
+        <label for="limit">Limit:</label>
+        <select name="limit" id="limit">
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+        </select>
+        <input type="submit" value="Apply">
+    </form>
+</div>
     {% if devices is not empty %}
     <div class="device-list">
         {% for device in devices %}
@@ -58,7 +66,7 @@
     {% endif %}
 </div>
 {% endif %}
-    
+
 </body>
 </html>
 {% endblock %}

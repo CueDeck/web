@@ -37,6 +37,9 @@ class CtrlUser
                 case null:
                     $this->showDevices($dvueErreur);
                     break;
+                case 'deviceSearch':
+                    $this->deviceSearch();
+                    break;
                 case 'addDeviceForm':
                     $this->addDeviceForm($dvueErreur);
                     break;
@@ -124,8 +127,25 @@ class CtrlUser
             $dvueErreur[] = "Error while retrieving Devices : " . $e->getMessage();
             echo $twig->render('erreur.html', ['dvueErreur' => $dvueErreur]);
         }
+    }
 
-
+    public function deviceSearch()
+    {
+        global $twig;
+        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
+        $page = (int)($_GET['page'] ?? 1);
+        $offset = ($page - 1) * $limit;
+        $arg = $_GET['device'] ?? null;
+        try {
+            $model = new DeviceModel();
+            $devices = $model->searchDevice($arg);
+            //$totalDevices = $model->getNbDevices();
+            //$totalPages = ceil($totalDevices / $limit);
+            echo $twig->render('DeviceView.html', ['devices' => $devices]); // Call the view
+        } catch (Exception $e) {
+            $dvueErreur[] = "Error while retrieving Devices : " . $e->getMessage();
+            echo $twig->render('erreur.html', ['dvueErreur' => $dvueErreur]);
+        }
     }
 
     private function addDeviceForm(array $dvueErreur = []): void
@@ -204,7 +224,7 @@ class CtrlUser
     public function AfficheTtScenes(array $dvueErreur = []) {
         global $twig, $limit;
 
-        $page = (int)($_GET['page'] ?? 1);  
+        $page = (int)($_GET['page'] ?? 1);
         $offset = ($page - 1) * $limit;
 
         try {
@@ -226,9 +246,9 @@ class CtrlUser
 
     public function AjouterScenesForm(array $dvueErreur = []) {
         global $twig;
-        
+
         echo $twig->render('formScenesAdd.html', ['dvueErreur' => $dvueErreur]);
-    } 
+    }
 
     public function AjouterScenes(array $dvueErreur = []): void {
         global $twig;
@@ -284,7 +304,7 @@ class CtrlUser
         }
         $model = new SceneModel();
         $scene = $model->getById($id);
-        
+
         echo $twig->render('formScenesModif.html', ['dvueErreur' => $dvueErreur, 'scene' => $scene]);
     }
 
@@ -313,7 +333,7 @@ class CtrlUser
     }
 
     /**
-     * 
+     *
      */
     public function showListSequence(): void
     {

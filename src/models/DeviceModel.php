@@ -45,7 +45,42 @@ class DeviceModel
             $result['type']);
     }
 
-    public function getDevicesByPage($offset, $limit){
+    public function getDevicesBy($var)
+    {
+        $result = $this->gateway->selectDevicesBy($var);
+        $devices = [];
+        foreach ($result as $value)
+        {
+            $devices[] = new Device(
+                $value['id'],
+                $value['address'],
+                $value['brand'],
+                $value['model'],
+                $value['type']
+            );
+        }
+        return $devices;
+    }
+
+    public function searchDevice($arg):array
+    {
+        $result = $this->gateway->searchDevice($arg);
+        $devices = [];
+        foreach ($result as $value)
+        {
+            $devices[] = new Device(
+                $value['id'],
+                $value['address'],
+                $value['brand'],
+                $value['model'],
+                $value['type']
+            );
+        }
+        return $devices;
+    }
+
+    public function getDevicesByPage($offset, $limit):array
+    {
         $result = $this->gateway->selectDevicesByPage($offset, $limit);
         $devices = [];
         foreach ($result as $value)

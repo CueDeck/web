@@ -25,6 +25,24 @@ class DeviceGateway
         return $this->con->getResults();
     }
 
+    /**
+     * @param $arg string The brand or model researched
+     * @return array An array of corresponding devices or an empty array
+     */
+    public function searchDevice($arg): array
+    {
+        $query = "SELECT * FROM `Device` WHERE model=:arg OR brand=:arg";
+        $this->con->executeQuery($query, [
+            ':arg' => [$arg, PDO::PARAM_STR]
+        ]);
+        return $this->con->getResults();
+    }
+
+    /**
+     * @param int $offset The offset by the page and the limit
+     * @param int $limit The limit per pages
+     * @return array
+     */
     public function selectDevicesByPage(int $offset, int $limit): array
     {
         $query = "SELECT * FROM `Device` ORDER BY id LIMIT :limit OFFSET :offset";
@@ -34,6 +52,9 @@ class DeviceGateway
         return $this->con->getResults();
     }
 
+    /**
+     * @return int The total number of devices in the DB
+     */
     public function getNbDevices() : int{
         $query = "SELECT COUNT(*) as total FROM `Device`";
         $this->con->executeQuery($query);
@@ -91,6 +112,10 @@ class DeviceGateway
         return $this->con->executeQuery($query, $parameters);
     }
 
+    /**
+     * @param int $deviceId the if of the device we want to delete
+     * @return bool if the query was executed
+     */
     public function deleteDevice(int $deviceId) {
         $query = "DELETE FROM `Device` WHERE id = :id";
         $parameters = [
