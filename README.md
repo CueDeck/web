@@ -3,60 +3,52 @@
 ## Diagramme de classes
 ```mermaid
 classDiagram
-namespace entity {
-class Channel
-class Config
-class Device
-class Scene
-class Sequence
-class User
-}
 
-namespace gateway {
-class ChannelGateway
-class ConfigGateway
-class DeviceGateway
-class SceneGateway
-class SequenceGateway
-class UserGateway
-}
+class Channel {}
+class Config {}
+class Device {}
+class Scene {}
+class Sequence {}
+class User {}
 
-namespace controller {
-class CtrlAdmin
-class CtrlHome
-class CtrlUser
-class FrontController
-}
+class ChannelGateway {}
+class ConfigGateway {}
+class DeviceGateway {}
+class SceneGateway {}
+class SequenceGateway {}
+class UserGateway {}
 
-namespace model {
-class ChannelModel
-class ConfigModel
-class DeviceModel
-class SceneModel
-class SequenceModel
-class UserModel
-}
+class CtrlAdmin {}
+class CtrlHome {}
+class CtrlUser {}
+class FrontController {}
 
-CtrUser -> ChannelModel
-CtrUser -> ConfigModel
-CtrUser -> DeviceModel
-CtrUser -> SceneModel
-CtrUser -> SequenceModel
+class ChannelModel {}
+class ConfigModel {}
+class DeviceModel {}
+class SceneModel {}
+class SequenceModel {}
+class UserModel {}
 
+CtrlUser ..> ChannelModel
+CtrlUser ..> ConfigModel
+CtrlUser ..> DeviceModel
+CtrlUser ..> SceneModel
+CtrlUser ..> SequenceModel
 
-ChannelModel -> ChannelGateway
-ConfigModel -> ConfigGateway
-DeviceModel -> DeviceGateway
-SceneModel -> SceneGateway
-SequenceModel -> SequenceGateway
-UserModel -> UserGateway
+ChannelModel ..> ChannelGateway
+ConfigModel ..> ConfigGateway
+DeviceModel ..> DeviceGateway
+SceneModel ..> SceneGateway
+SequenceModel ..> SequenceGateway
+UserModel ..> UserGateway
 
-ChannelModel -> Channel
-ConfigModel -> Config
-DeviceModel -> Device
-SceneModel -> Scene
-SequenceModel -> Sequence
-UserModel -> User
+ChannelModel ..> Channel
+ConfigModel ..> Config
+DeviceModel ..> Device
+SceneModel ..> Scene
+SequenceModel ..> Sequence
+UserModel ..> User
 ```
 ## Répartition des actions métiers
 ### Gabriel CHATAIGNER
