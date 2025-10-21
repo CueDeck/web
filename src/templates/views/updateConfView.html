@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %} Modifier la configuration {% endblock %}
+
+{% block body %}
+
+    <h2 id="title"> Modifier la configuration </h2>
+
+    <a href="{{ path }}/user/{{ userId }}/config/showConfig/{{ idScene }}"><button> Retour </button></a>
+
+    <p class="item">Scene : {{ idScene }}</p>
+
+    <p class="item">Canal : {{ canal }} </p>
+
+    <form method="post" name="upConfForm" id="upConfForm">
+        <div class="item">
+            <div class="label">
+                <label> Valeur :</label>
+                <input name="value" type="text" size="20" value="{{ config.getValue() }}" required/>
+            </div>
+            <div class="label">
+                <input type="submit" value="Envoyer" />
+                <input type="reset" value="Effacer" />
+            </div>
+        </div>
+        <input type="hidden" name="action" value="updateConf" />
+    </form>
+
+
+{% endblock %}

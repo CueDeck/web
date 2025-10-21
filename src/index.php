@@ -4,8 +4,10 @@
 require_once __DIR__ . '/config/config.php';
 
 require __DIR__ . '/vendor/autoload.php';
+require __DIR__ . '/vendor/altoRouter.php';
 
-use controller\CtrlUser;
+use controller\FrontController;
+
 
 
 //twig
@@ -14,5 +16,8 @@ $twig   = new \Twig\Environment($loader, [
     'cache' => false,
 ]);
 
+$scriptName = dirname($_SERVER['SCRIPT_NAME']); // ex: /~elchieze/php/src
+$path = rtrim($scriptName, '/');
 
-$cont = new CtrlUser();
+$cont = new FrontController();
+

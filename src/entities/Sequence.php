@@ -22,8 +22,9 @@ class Sequence
     /**
      * @return mixed
      */
-    public function getDate() { return $this->date; }
+    public function getDateCreation() { return $this->dateCreation; }
 
+    public function getDateLastModif() { return $this->dateLastModif; }
     
 
 
@@ -39,24 +40,28 @@ class Sequence
     public function setName($name) { $this->name = $name; }
 
     /**
-     * @param mixed $date
+     * @param mixed $dateCreation
      */
-    public function setDate($date) { $this->date = $date; }
+    public function setDateCreation($dateCreation) { $this->dateCreation = $dateCreation; }
+
+    public function setDateLastModif($dateLastModif) { $this->dateLastModif = $dateLastModif; }
 
     private $id;
     private $name;
-    private $date;
+    private $dateCreation;
+    private $dateLastModif;
 
     /**
      * @param $id
      * @param $name
-     * @param $date
+     * @param $dateCreation
      */
-    public function __construct($id, $name, $date)
+    public function __construct($id, $name, $dateCreation, $dateLastModif)
     {
         $this->id = $id;
         $this->name = $name;
-        $this->date = $date;
+        $this->dateCreation = $dateCreation;
+        $this->dateLastModif = $dateLastModif;
     }
 }
 

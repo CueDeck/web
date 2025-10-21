@@ -2,16 +2,17 @@
 namespace controller;
 
 use Exception;
-use PDOException;
 
 use config\Validation;
 
 use models\SceneModel;
 use models\DeviceModel;
 use models\SequenceModel;
+use models\ConfigModel;
 use models\ChannelModel;
 
 use entities\Device;
+use entities\Config;
 use entities\Channel;
 
 
@@ -19,113 +20,69 @@ class CtrlUser
 {
     public function __construct()
     {
-        global $twig; // nécessaire pour utiliser variables globales
-        // on démarre ou reprend la session pas utilisée ici
-        session_start();
-
-        //debut
-
-        //on initialise un tableau d'erreur
-        $dvueErreur = [];
-
-        try {
-            $action = $_REQUEST['action'] ?? null;
-
-            switch($action) {
-                //pas d'action, on réinitialise 1er appel
-                case 'showDevices':
-                case null:
-                    $this->showDevices($dvueErreur);
-                    break;
-                case 'addDeviceForm':
-                    $this->addDeviceForm($dvueErreur);
-                    break;
-                case 'addDevice':
-                    $this->addDevice($dvueErreur);
-                    break;
-                case 'deleteDevice':
-                    $this->deleteDevice($dvueErreur);
-                    break;
-                case 'updateDeviceForm':
-                    $this->updateDeviceForm($_REQUEST['deviceId'], $dvueErreur);
-                    break;
-                case 'updateDevice':
-                    $this->updateDevice($dvueErreur);
-                    break;
-                case 'swapChannels':
-                    $this->swapChannels($dvueErreur);
-                    break;
-                case 'exportDeviceConfig':
-                    $this->exportDeviceConfig($dvueErreur);
-                    break;
-                case 'afficheScene':
-                    $this->AfficheTtScenes($dvueErreur);
-                    break;
-                case 'ajouterSceneForm':
-                    $this->AjouterScenesForm($dvueErreur);
-                    break;
-                case 'ajouterScene':
-                    $this->AjouterScenes($dvueErreur);
-                    break;
-                case 'supprimerScenes':
-                    $this->SupprimerScenes($dvueErreur);
-                    break;
-
-                case 'modifierSceneForm':
-                    $this->ModifierSceneForm( $dvueErreur);
-                    break;
-                case 'modifierScene':
-                    $this->ModifierScene($dvueErreur);
-                    break;
-                case 'showListSequence':
-                    $this->showListSequence();
-                    break;
-
-                //mauvaise action
-                default:
-                    $dvueErreur[] = "Erreur d'appel php";
-                    echo $twig->render('erreur.html', ['dvueErreur' => $dvueErreur]);
-                    break;
-            }
-        } catch (PDOException $e) {
-            //si erreur BD, pas le cas ici
-            $dvueErreur[] = 'Erreur inattendue!!! \n' . $e->getMessage();
-            echo $twig->render('erreur.html', ['dvueErreur' => $dvueErreur]);
-        } catch (Exception $e2) {
-            $dvueErreur[] = 'Erreur inattendue!!! \n' . $e2->getMessage();
-            echo $twig->render('erreur.html', ['dvueErreur' => $dvueErreur]);
-        }
-        exit(0);
-    }//fin constructeur
-
-    private function showDevices(array $dVueError = []): void
-    {
-        global $twig;
-        $deviceModel = new DeviceModel();
-        $channelModel = new ChannelModel();
-        
-        $devices = $deviceModel->getAllDevices();
-        $deviceChannels = [];
-        
-        ### Récupérer le nombre de channels pour chaque device
-        foreach ($devices as $device) {
-            $channels = $channelModel->getChannelsByDeviceId($device->getId());
-            $deviceChannels[$device->getId()] = count($channels);
-        }
-        
-        echo $twig->render('DeviceView.html', [
-            'devices' => $devices,
-            'deviceChannels' => $deviceChannels
-        ]);
     }
 
-    private function addDeviceForm(array $dvueErreur = []): void
+    public function showDevices(array $params): void
+    {
+        global $twig;
+        $dvueErreur = [];
+        $limit = isset($_POST['limit']) ? (int)$_POST['limit'] : 10;
+        $page = (int)($params['page'] ?? 1);
+        $offset = ($page - 1) * $limit;
+
+        try {
+            $model = new DeviceModel();
+            $channelModel = new ChannelModel();
+
+            $devices = $model->getDevicesByPage($offset, $limit);
+            $deviceChannels = [];
+
+            ### Récupérer les channels pour chaque device
+            foreach ($devices as $device) {
+                $channels = $channelModel->getChannelsByDeviceId($device->getId());
+                $deviceChannels[$device->getId()] = count($channels);
+            }
+
+            $totalDevices = $model->getNbDevices();
+            $totalPages = ceil($totalDevices / $limit);
+            echo $twig->render('DeviceView.html', ['devices' => $devices,
+                'deviceChannels' => $deviceChannels,
+                'dvueErreur' => $dvueErreur,
+                'page' => $page,
+                'totalPages' => $totalPages]); // Call the view
+        } catch (Exception $e) {
+            $dvueErreur[] = "Error while retrieving Devices : " . $e->getMessage();
+            echo $twig->render('Error.html', ['dvueErreur' => $dvueErreur]);
+        }
+    }
+
+    public function deviceSearch(array $params): void
+    {
+        global $twig;
+        $limit = isset($_POST['limit']) ? (int)$_POST['limit'] : 10;
+        $page = (int)($params['page'] ?? 1);
+        $offset = ($page - 1) * $limit;
+        $arg = $_POST['device'] ?? null;
+        try {
+            $model = new DeviceModel();
+            $devices = $model->searchDevice($arg);
+            //$totalDevices = $model->getNbDevices();
+            //$totalPages = ceil($totalDevices / $limit);
+            echo $twig->render('DeviceView.html', ['devices' => $devices]); // Call the view
+        } catch (Exception $e) {
+            $dvueErreur[] = "Error while retrieving Devices : " . $e->getMessage();
+            echo $twig->render('Error.html', ['dvueErreur' => $dvueErreur]);
+        }
+    }
+
+    public function addDeviceForm(): void
     {
         global $twig;
         echo $twig->render('AddDeviceView.html');
     }
 
-    private function addDevice(array $dVueError = []): void{
+    public function addDevice(): void
+    {
         $id = NULL;
         $model = $_POST['model'];
         $brand = $_POST['brand'];
@@ -166,10 +123,15 @@ class CtrlUser
         }
         
         $this->showDevices();
+        $deviceModel->addDevice($device);
+        // Ajout du canal
+        // Grégoire oublie pas stp
+        $this->showDevices(['page' => 1]);
     }
 
-    private function deleteDevice(array $dVueError = []): void{
-        $deviceId = isset($_REQUEST['deviceId']) ? (int)$_REQUEST['deviceId'] : null;
+    public function deleteDevice(array $params): void
+    {
+        $deviceId = isset($params['id']) ? (int)$params['id'] : null;
         if ($deviceId === null) {
             $dVueError[] = "Invalid device ID.";
             global $twig;
@@ -185,12 +147,15 @@ class CtrlUser
         $deviceModel = new DeviceModel();
         $deviceModel->deleteDevice($deviceId);
 
-        $this->showDevices();
+        $this->showDevices(['page' => 1]);
     }
 
-    private function updateDeviceForm(int $deviceId, array $dVueError = []): void
+    public function updateDeviceForm(array $params): void
     {
         global $twig;
+        $deviceId = $params['id'];
+        $model = new DeviceModel();
+        echo $twig->render('UpdateDeviceView.html', ['device' => $model->getDeviceById($deviceId)]);
         $deviceModel = new DeviceModel();
         $channelModel = new ChannelModel();
         
@@ -203,9 +168,10 @@ class CtrlUser
         ]);
     }
 
-    private function updateDevice(array $dVueError = []): void
+    public function updateDevice(array $params): void
     {
-        $id = $_REQUEST['deviceId'];
+        $dvueErreur = [];
+        $id = $params['id'];
         $model = $_POST['model'];
         $brand = $_POST['brand'];
         $type = $_POST['type'] ?? NULL;
@@ -274,6 +240,9 @@ class CtrlUser
         }
 
         $this->showDevices();
+        $model = new DeviceModel();
+        $model->updateDevice($device);
+        $this->showDevices(['page' => 1]);
     }
 
     private function swapChannels(array $dVueError = []): void
@@ -422,10 +391,156 @@ class CtrlUser
         }
     }
 
-    public function AfficheTtScenes(array $dvueErreur = []) {
+    private function swapChannels(array $dVueError = []): void
+    {
+        global $twig;
+        
+        $deviceId = isset($_POST['deviceId']) ? (int)$_POST['deviceId'] : null;
+        $channel1Num = isset($_POST['channel1']) ? (int)$_POST['channel1'] : null;
+        $channel2Num = isset($_POST['channel2']) ? (int)$_POST['channel2'] : null;
+        
+        // Validation
+        if (!$deviceId || !$channel1Num || !$channel2Num) {
+            $dVueError[] = "Données invalides pour l'échange de channels.";
+            $this->updateDeviceForm($deviceId, $dVueError);
+            return;
+        }
+        
+        if ($channel1Num === $channel2Num) {
+            $dVueError[] = "Impossible d'échanger un channel avec lui-même.";
+            $this->updateDeviceForm($deviceId, $dVueError);
+            return;
+        }
+        
+        try {
+            $channelModel = new ChannelModel();
+            $channels = $channelModel->getChannelsByDeviceId($deviceId);
+            
+            // Trouver les deux channels à échanger
+            $channel1 = null;
+            $channel2 = null;
+            
+            foreach ($channels as $channel) {
+                if ($channel->getNumChannel() == $channel1Num) {
+                    $channel1 = $channel;
+                }
+                if ($channel->getNumChannel() == $channel2Num) {
+                    $channel2 = $channel;
+                }
+            }
+            
+            if (!$channel1 || !$channel2) {
+                $dVueError[] = "Un ou plusieurs channels non trouvés.";
+                $this->updateDeviceForm($deviceId, $dVueError);
+                return;
+            }
+            
+            // Effectuer l'échange
+            // Sauvegarder les données du channel1
+            $tempType = $channel1->getType();
+            $tempIsTechnical = $channel1->getIsTechnical();
+            
+            // Channel1 prend les données du channel2
+            $updatedChannel1 = new Channel($deviceId, $channel1Num, $channel2->getType(), $channel2->getIsTechnical());
+            $channelModel->updateChannel($updatedChannel1, $deviceId, $channel1Num);
+            
+            // Channel2 prend les données sauvegardées du channel1
+            $updatedChannel2 = new Channel($deviceId, $channel2Num, $tempType, $tempIsTechnical);
+            $channelModel->updateChannel($updatedChannel2, $deviceId, $channel2Num);
+            
+            // Message de succès (optionnel)
+            $dVueError[] = "Échange des channels $channel1Num et $channel2Num effectué avec succès.";
+            
+        } catch (Exception $e) {
+            $dVueError[] = "Erreur lors de l'échange des channels : " . $e->getMessage();
+        }
+        
+        $this->updateDeviceForm($deviceId, $dVueError);
+    }
+
+    private function exportDeviceConfig(array $dVueError = []): void
+    {
+        $deviceId = isset($_REQUEST['deviceId']) ? (int)$_REQUEST['deviceId'] : null;
+        
+        if (!$deviceId) {
+            $dVueError[] = "ID de device invalide pour l'export.";
+            $this->showDevices($dVueError);
+            return;
+        }
+        
+        try {
+            $deviceModel = new DeviceModel();
+            $channelModel = new ChannelModel();
+            
+            $device = $deviceModel->getDeviceById($deviceId);
+            $channels = $channelModel->getChannelsByDeviceId($deviceId);
+            
+            if (!$device) {
+                $dVueError[] = "Device non trouvé.";
+                $this->showDevices($dVueError);
+                return;
+            }
+            
+            // Préparer les données d'export
+            $exportData = [
+                'device' => [
+                    'model' => $device->getModel(),
+                    'brand' => $device->getBrand(),
+                    'type' => $device->getType(),
+                    'address' => $device->getAddress()
+                ],
+                'channels' => [],
+                'export_info' => [
+                    'date' => date('Y-m-d H:i:s'),
+                    'version' => '1.0',
+                    'total_channels' => count($channels)
+                ]
+            ];
+            
+            // Ajouter les channels
+            foreach ($channels as $channel) {
+                $exportData['channels'][] = [
+                    'num_channel' => $channel->getNumChannel(),
+                    'type' => $channel->getType(),
+                    'is_technical' => $channel->getIsTechnical()
+                ];
+            }
+            
+            // Générer le JSON
+            $jsonData = json_encode($exportData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            
+            // Nom du fichier
+            $filename = sprintf(
+                'device_%s_%s_%s.json',
+                $device->getBrand(),
+                $device->getModel(),
+                date('Y-m-d_H-i-s')
+            );
+            
+            // Nettoyer le nom de fichier
+            $filename = preg_replace('/[^a-zA-Z0-9._-]/', '_', $filename);
+            
+            // Headers pour téléchargement
+            header('Content-Type: application/json');
+            header('Content-Disposition: attachment; filename="' . $filename . '"');
+            header('Content-Length: ' . strlen($jsonData));
+            header('Cache-Control: no-cache, must-revalidate');
+            header('Expires: Sat, 26 Jul 1997 05:00:00 GMT');
+            
+            // Sortir le JSON
+            echo $jsonData;
+            exit;
+            
+        } catch (Exception $e) {
+            $dVueError[] = "Erreur lors de l'export : " . $e->getMessage();
+            $this->showDevices($dVueError);
+        }
+    }
+
+    public function afficheTtScenes(array $params) {
         global $twig, $limit;
 
-        $page = (int)($_GET['page'] ?? 1);  
+        $page = $params['page'] ?? 1;  
         $offset = ($page - 1) * $limit;
 
         try {
@@ -435,24 +550,24 @@ class CtrlUser
             $totalPages = ceil($totalScenes / $limit);
             echo $twig->render('listeScenes.html', [
                 'tabScene' => $tabScene,
-                'dvueErreur' => $dvueErreur,
                 'page' => $page,
                 'totalPages' => $totalPages
             ]);
         } catch (Exception $e) {
             $dvueErreur[] = "Erreur lors de la récupération des scènes : " . $e->getMessage();
-            echo $twig->render('erreur.html', ['dvueErreur' => $dvueErreur]);
+            echo $twig->render('Error.html', ['dvueErreur' => $dvueErreur]);
         }
     }
 
-    public function AjouterScenesForm(array $dvueErreur = []) {
+    public function ajouterSceneForm() {
         global $twig;
         
-        echo $twig->render('formScenesAdd.html', ['dvueErreur' => $dvueErreur]);
+        echo $twig->render('formScenesAdd.html');
     } 
 
-    public function AjouterScenes(array $dvueErreur = []): void {
+    public function ajouterScene(): void {
         global $twig;
+        $dvueErreur = [];
 
         $nom = $_POST['nom'] ?? null;
         $duree = (int) $_POST['duree'] ?? null;
@@ -469,48 +584,45 @@ class CtrlUser
 
         $model = new SceneModel();
         $model->ajouterScene(null,$nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
-        $this->AfficheTtScenes();
+        $this->afficheTtScenes(['page' => 1]);
     }
 
-    public function SupprimerScenes(array $dvueErreur = []): void {
+    public function supprimerScenes(): void {
         global $twig;
 
         $ids = $_POST['ids'];
-
-        if (empty($ids)) {
-            $dvueErreur[] = "Aucune scène sélectionnée pour suppression.";
-            $this->AfficheTtScenes($dvueErreur);
-            return;
-        }
 
         try {
             $model = new SceneModel();
             foreach ($ids as $id) {
                 $model->supprimerScene( $id );
             }
-            $this->AfficheTtScenes();
+            $this->afficheTtScenes(['page' => 1]);
         } catch (Exception $e) {
             $dvueErreur[] = "Erreur lors de la suppression : " . $e->getMessage();
-            echo $twig->render('erreur.html', ['dvueErreur' => $dvueErreur]);
+            echo $twig->render('Error.html', ['dVueError' => $dvueErreur]);
         }
     }
 
-    public function ModifierSceneForm(array $dvueErreur = []): void {
+    public function modifierSceneForm(array $params): void {
         global $twig;
+        $dvueErreur = [];
 
-        $id = $_GET['id'];
-        #Validation::val_idScene($id, $dvueErreur);
+
+        $id = $params['id'];
+        Validation::val_idScene($id, $dvueErreur);
         if (!empty($dvueErreur)){
             return;
         }
         $model = new SceneModel();
         $scene = $model->getById($id);
-        
+
         echo $twig->render('formScenesModif.html', ['dvueErreur' => $dvueErreur, 'scene' => $scene]);
     }
 
-    public function ModifierScene(array $dvueErreur = []): void {
+    public function modifierScene(): void {
         global $twig;
+        $dvueErreur = [];
 
         $id = $_POST['id'];
         $nom = $_POST['nom'] ?? null;
@@ -519,18 +631,15 @@ class CtrlUser
         $fadeOut = (int) $_POST['fadeOut'] ?? null;
         $intensite = (int) $_POST['intensite'] ?? null;
         $date = date('Y-m-d');
-
-        #Validation::val_idScene($id, $dvueErreur);
+        Validation::val_idScene($id, $dvueErreur);
         Validation::val_formScene($nom, $duree, $fadeIn, $fadeOut, $intensite, $dvueErreur);
         if (!empty($dvueErreur)) {
             echo $twig->render('formScenesModif.html', ['dvueErreur' => $dvueErreur]);
             return;
         }
-        echo "test";
         $model = new SceneModel();
         $model->modifierScene($id, $nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
-        echo "test bis";
-        $this->AfficheTtScenes();
+        $this->afficheTtScenes(['page' => 1]);
     }
 
     public function showListSequence(): void
@@ -538,9 +647,162 @@ class CtrlUser
         global $twig;
         $model = new SequenceModel();
         echo $twig->render('ListSequenceView.html', [
-            'sequences' => $model->getAllSequence()
+            'sequences' => $model->getAllSequence(),
+            'dVueError' => $dvueError
         ]);
          // Call the view
+    }
+
+    public function showConfig(array $params)
+    {
+        global $twig;
+        $limitConfig = 3;
+        $vueError = [];
+        $page = (int)($params['page'] ?? 1);
+        $offset = ($page - 1) * $limitConfig;
+
+        $idScene = $params['idScene'];
+
+        Validation::val_idScene( $idScene, $vueError);
+
+        if(!empty($vueError)){
+            echo $twig->render('Error.html', ['dVueError' => $vueError]);
+            return;
+        }
+
+        $model = new ConfigModel();
+        $config = $model->getConfByIdAndPage($idScene, $limitConfig, $offset);
+        $totalConf = $model->getNbConf($idScene);
+        $totalPages = ceil($totalConf / $limitConfig);
+
+        echo $twig->render('ConfigView.html', [
+            'configurations' => $config,
+            'idScene' => $idScene,
+            'page' => $page,
+            'totalPages' => $totalPages
+        ]);
+    }
+
+    public function showUpdateConf(array $params)
+    {
+        global $twig;
+
+        $idScene = $params['idScene'];
+        $canal = $params['canal'];
+
+        $vueError = [];
+
+        Validation::val_formConfInteger($canal, $canal, $vueError);
+
+        if(!empty($vueError)){
+            echo $twig->render('Error.html', ['dVueError' => $vueError]);
+            return;
+        }
+
+        echo $twig->render('updateConfView.html', [
+            'idScene' => $idScene,
+            'canal' => $canal
+        ]);
+    }
+
+    public function addConfForm(array $params){
+        global $twig;
+
+        $idScene = $params['idScene'];
+
+        $vueError = [];
+
+        Validation::val_idScene($idScene, $vueError);
+
+        if(!empty($vueError)){
+            echo $twig->render('Error.html', ['dVueError' => $vueError]);
+            return;
+        }
+
+        echo $twig->render('addConfView.html', ['idScene' => $idScene]);
+    }
+
+    public function addConf(array $params){
+        global $twig;
+
+        $scene = $params['idScene'];
+        $canal = $_POST['canal'];
+        $value = $_POST['value'];
+
+        $vueError = [];
+
+        Validation::val_formConfInteger($canal, $value, $vueError);
+
+        if(!empty($vueError)){
+            echo $twig->render('Error.html', ['dVueError' => $vueError]);
+            return;
+        }
+
+        $conf = new Config($scene, $canal, $value);
+        $confModel = new ConfigModel();
+        $confModel->addConf($conf);
+        $this->showConfig($params);
+    }
+
+    public function updateConf(array $params)
+    {
+        global $twig;
+
+        $scene = $params['idScene'];
+        $canal = $params['canal'];
+        $value = $_POST['value'];
+
+        $vueError = [];
+
+        Validation::val_formConf($scene, $canal, $value, $vueError);
+
+        if(!empty($vueError)){
+            echo $twig->render('Error.html', ['dVueError' => $vueError]);
+            return;
+        }
+
+        $conf = new Config($scene, $canal, $value);
+        $confModel = new ConfigModel();
+        $confModel->upDateConf($conf);
+        $this->showConfig($params);
+    }
+
+    public function supprimerConfig(array $params): void
+    {
+        global $twig;
+
+        $scene = $params['idScene'];
+        $canal = $params['canal'];
+
+        $vueError = [];
+
+        Validation::val_formConfInteger($canal, $canal, $vueError);
+
+        if(!empty($vueError)){
+            echo $twig->render('Error.html', ['dVueError' => $vueError]);
+            return;
+        }
+
+        $confModel = new ConfigModel();
+        $confModel->deleteConf($scene, $canal);
+        $this->showConfig($params);
+
+    }
+
+    public function goToAddSequence($dVueError): void
+    {
+        global $twig;
+        echo $twig->render('AddSequenceView.html', ['dVueError' => $dVueError] );
+         // Call the view
+    }
+
+    public function addSequence(array $dvueErreur = []): void
+    {
+        $name = $_POST['name'];
+        $model = new SequenceModel();
+        $model->addSequence($name);
+        // validation
+        $this->showListSequence($dvueErreur);  
     }
 
 }//fin class

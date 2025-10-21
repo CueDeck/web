@@ -19,7 +19,7 @@ class Validation {
             $dVueError[] = "code injection attempt : Enter a valid model name";
         }
 
-        if ($brand != filter_var($brand, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
+        if ($brand != filter_var($model, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
             $dVueError[] = "code injection attempt : Enter a valid brand name";
         }
 
@@ -57,6 +57,33 @@ class Validation {
             $intensite=255;
         }
 
+    }
+
+    static function val_formConf(int &$scene, int &$canal, int &$value, array &$vueError){
+        if (!isset($scene)||!filter_var($scene, FILTER_VALIDATE_INT)){
+            $vueError[] = "Seulement des nombres sont acceptés dans ce champs !!";
+        }
+        if (!isset($canal)||!filter_var($canal, FILTER_VALIDATE_INT)){
+            $vueError[] = "Seulement des nombres sont acceptés dans ce champs !!";
+        }
+        if (!isset($value)||!filter_var($value, FILTER_VALIDATE_INT)){
+            $vueError[] = "Seulement des nombres sont acceptés dans ce champs !!";
+        }
+    }
+
+    static function val_formConfInteger(int &$canal, int &$value, array &$cVueError){
+        if (!isset($canal)||!filter_var($canal, FILTER_VALIDATE_INT)){
+            $cVueError[] = "Seulement des nombres sont acceptés dans ce champs !!";
+        }
+        if (!isset($value)||!filter_var($value, FILTER_VALIDATE_INT)){
+            $cVueError[] = "Seulement des nombres sont acceptés dans ce champs !!";
+        }
+    }
+
+    static function val_idScene(int &$id, array &$dVueErreur){
+        if (!filter_var($id, FILTER_VALIDATE_INT)){
+            $dVueErreur[] = "tentative d'injection de code (attaque sécurité)";
+        }
     }
 
     static function val_formChannels(int &$numChannels, array &$channelTypes, array &$channelTechnical, array &$dVueError) {

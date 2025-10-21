@@ -22,9 +22,23 @@ class SequenceGateway
      */
     public function selectAllSequence() : array
     {
-        $query = "SELECT * FROM `Sequence`";
+        $query = "SELECT id, nom FROM Sequence";
         $this->con->executeQuery($query);
         return $this->con->getResults();
+    }
+
+    public function addSequence($sequence){
+        try {
+            $query = "INSERT INTO Sequence (id, nom, dateCreation, dateLastModif) VALUES (NULL, :nom, :dateCreation, :dateLastModif)";
+            $this->con->executeQuery($query, array(
+                ':nom' => array($sequence->getName(), PDO::PARAM_STR),
+                ':dateCreation' => array($sequence->getDateCreation(), PDO::PARAM_STR),
+                ':dateLastModif' => array($sequence->getDateLastModif(), PDO::PARAM_STR)
+            ));
+        }
+        catch (\Exception  $e) {
+            echo 'Error: ' . $e->getMessage();
+        }
     }
 }
 
