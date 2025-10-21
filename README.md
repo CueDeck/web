@@ -33,6 +33,10 @@ class UserModel
 class Validation
 class Connexion
 
+class AltoRouteur
+
+FrontController --> AltoRouteur
+
 FrontController ..> CtrlUser
 FrontController ..> CtrlHome
 FrontController ..> CtrlAdmin
