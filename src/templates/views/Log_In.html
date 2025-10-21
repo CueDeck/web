@@ -8,6 +8,13 @@
 <body>
     <div class="login-container">
         <h2>Connexion</h2>
+        {% if dvueError is defined and dvueError|length > 0 %}
+        <ul>
+            {% for err in dvueError %}
+                <li style="color:red">{{ err }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
         <form action="{{ path }}/login" method="POST">
             <div class="form-group">
                 <label for="username">Nom d'utilisateur ou Email</label>

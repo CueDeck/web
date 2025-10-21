@@ -91,7 +91,8 @@ class UserModel{
                 $value['id'],
                 $value['username'],
                 $value['email'],
-                $value['password']
+                $value['password'],
+                $value['isAdmin']
             );
         }
         return $users;
@@ -116,7 +117,7 @@ class UserModel{
      * @return bool True if the current user is an administrator, false otherwise
      */
     public function isAdmin(): bool {
-        return $_SESSION['user']->isAdmin() == true;
+        return $_SESSION['role'] == 'admin';
     }
 
     /**
@@ -173,5 +174,41 @@ class UserModel{
             );
         }
         return $users;
+    }
+
+    public function deleteUser(int $id): void {
+        $this->gateway->deleteById($id);
+    }
+
+    public function updatePassword(int $id, string $password): void {
+        $this->gateway->updatePasswordById($id, $password);
+    }
+
+    public function getUsersByPage($offset, $limit): array {
+        $result = $this->gateway->getUsersByPage($offset, $limit);
+        $users = [];
+        foreach ($result as $value)
+        {
+            $users[] = new User(
+                $value['id'],
+                $value['username'],
+                $value['email'],
+                $value['password']
+            );
+        }
+        return $users;
+    }
+
+    public function getNbUsers(): int {
+        return $this->gateway->countUsers();
+    }
+
+    public function setRole(User $user): void {
+        if ($user->isAdmin()) {
+            $_SESSION['role'] = 'admin';
+        } else {
+            $_SESSION['role'] = 'user';
+        }
+        $_SESSION['id'] = $user->getId();
     }
 }

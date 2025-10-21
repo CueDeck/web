@@ -49,11 +49,14 @@ class CtrlHome{
             $email = $_POST['email'];
             $password = $_POST['password'];
 
-            Validate::sanitize($username, 'string');
-            Validate::sanitize($email, 'email');
-            Validate::sanitize($password, 'string');
+            Validate::sanitize($username, 'string', $dVueError);
+            Validate::sanitize($email, 'email', $dVueError);
+            Validate::sanitize($password, 'string', $dVueError);
 
-            
+            if (!empty($dVueError)) {
+                echo $twig->render('Sign_In.html', ['dVueError' => $dVueError]);
+                exit();
+            }
 
             $userModel = new UserModel();
             //verification if the username or the email already exist
@@ -95,13 +98,21 @@ class CtrlHome{
                 $userModel = new UserModel();
                 $success = $userModel->loginByEmail($username, $password);
 
-                Validate::sanitize($username, 'email');
-                Validate::sanitize($password, 'string');
+                Validate::sanitize($username, 'email', $dVueError);
+                Validate::sanitize($password, 'string', $dVueError);
+
+                if (!empty($dVueError)) {
+                echo $twig->render('Sign_In.html', ['dVueError' => $dVueError]);
+                exit();
+                }
 
                 if ($success) {
                     $user = $userModel->getUserByEmail($username)[0];
-                    $_SESSION['role'] = 'user';
-                    $_SESSION['id'] = '1'; // A Changer pour le vrai id d'utilisateur
+                    $userModel->setRole($user);
+                    if ($userModel->isAdmin()) {
+                        header('Location:' . $GLOBALS['path'] . '/admin/showUsers');
+                        exit();
+                    }
 
                     $this->goToDevice();
                     exit();
@@ -113,14 +124,21 @@ class CtrlHome{
                 $userModel = new UserModel();
                 $success = $userModel->loginByUsername($username, $password);
 
-                Validate::sanitize($username, 'string');
-                Validate::sanitize($password, 'string');
+                Validate::sanitize($username, 'string', $dVueError);
+                Validate::sanitize($password, 'string', $dVueError);
+
+                if (!empty($dVueError)) {
+                echo $twig->render('Sign_In.html', ['dVueError' => $dVueError]);
+                exit();
+                }
 
                 if ($success) {
                     $user = $userModel->getUserByUsername($username)[0];
-                    $_SESSION['role'] = 'user';
-                    $_SESSION['id'] = '1'; // A Changer pour le vrai id d'utilisateur
-
+                    $userModel->setRole($user);
+                    if ($userModel->isAdmin()) {
+                        header('Location:' . $GLOBALS['path'] . '/admin/showUsers');
+                        exit();
+                    }
                     $this->goToDevice();
                     exit();
                 } else {

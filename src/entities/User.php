@@ -24,13 +24,13 @@ Class User{
      * @param string $email The email of the user.
      * @param string $password The password of the user.
      */
-    public function __construct(int $id, string $username, string $email, string $password)
+    public function __construct(int $id, string $username, string $email, string $password, bool $isAdmin = false)
     {
         $this->id = $id;
         $this->username = $username;
         $this->email = $email;
         $this->password = $password;
-        $this->isAdmin = false;
+        $this->isAdmin = $isAdmin;
     }
 
     /**
