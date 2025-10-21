@@ -46,13 +46,15 @@ class ChannelModel
         );
     }
 
-    public function updateChannel(Channel $channel, int $id, int $num)
+    public function updateChannel($id, $num, $channelType, $isTechnical)
     {
+        $channel = new Channel($id, $num, $channelType, $isTechnical);
         return $this->gateway->updateChannel($channel, $id, $num);
     }
 
-    public function addChannel(Channel $channel)
+    public function addChannel(int $idDevice, int $num, string $channelType, bool $isTechnical)
     {
+        $channel = new Channel($idDevice, $num, $channelType, $isTechnical);
         return $this->gateway->insertChannel($channel);
     }
 
