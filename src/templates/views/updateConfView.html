@@ -6,13 +6,13 @@
 
     <h2 id="title"> Modifier la configuration </h2>
 
-    <a href="{{ path }}/user/{{ userId }}/showConfig/{{ idScene }}"><button> Retour </button></a>
+    <a href="{{ path }}/user/{{ userId }}/config/showConfig/{{ idScene }}"><button> Retour </button></a>
 
     <p class="item">Scene : {{ idScene }}</p>
 
     <p class="item">Canal : {{ canal }} </p>
 
-    <form method="post" name="upConfForm" id="upConfForm">
+    <form method="post" action="{{ path }}/user/{{ userId }}/config/change/updateConf/{{ idScene }}/{{ canal }}" name="upConfForm" id="upConfForm">
         <div class="item">
             <div class="label">
                 <label> Valeur :</label>
@@ -23,7 +23,6 @@
                 <input type="reset" value="Effacer" />
             </div>
         </div>
-        <input type="hidden" name="action" value="updateConf" />
     </form>
 
 

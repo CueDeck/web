@@ -88,6 +88,8 @@ class CtrlUser
         $type = $_POST['type'] ?? NULL;
         $address = isset($_POST['address']) ? (int)$_POST['address'] : NULL;
 
+        $dvueErreur = [];
+
         Validation::val_formDevice($model, $brand, $type, $address, $dvueErreur);
         if(!empty($dvueErreur)) {
             global $twig;
@@ -228,7 +230,7 @@ class CtrlUser
         $page = (int)($params['page'] ?? 1);
         $offset = ($page - 1) * $limitConfig;
 
-        $idScene = $params['id'];
+        $idScene = $params['idScene'];
 
         Validation::val_idScene( $idScene, $vueError);
 
@@ -254,8 +256,8 @@ class CtrlUser
     {
         global $twig;
 
-        $idScene = $params['id'];
-        $canal = $params['idBis'];
+        $idScene = $params['idScene'];
+        $canal = $params['canal'];
 
         $vueError = [];
 
@@ -275,7 +277,7 @@ class CtrlUser
     public function addConfForm(array $params){
         global $twig;
 
-        $idScene = $params['id'];
+        $idScene = $params['idScene'];
 
         $vueError = [];
 
@@ -315,8 +317,8 @@ class CtrlUser
     {
         global $twig;
 
-        $scene = $params['id'];
-        $canal = $params['idBis'];
+        $scene = $params['idScene'];
+        $canal = $params['canal'];
         $value = $_POST['value'];
 
         $vueError = [];
@@ -338,8 +340,8 @@ class CtrlUser
     {
         global $twig;
 
-        $scene = $params['id'];
-        $canal = $params['idBis'];
+        $scene = $params['idScene'];
+        $canal = $params['canal'];
 
         $vueError = [];
 

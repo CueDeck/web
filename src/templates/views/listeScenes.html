@@ -15,7 +15,7 @@
       <form method="post" action="{{ path }}/user/{{ userId }}/supprimerScenes">
           <p class="delete-mode">Sélectionne les scènes à supprimer :</p>
           {% for scene in tabScene %}
-            <a href="{{ path }}/user/{{ userId }}/showConfig/{{ scene.id }}">
+            <a href="{{ path }}/user/{{ userId }}/config/showConfig/{{ scene.id }}">
               <div class="scene">
                 <input type="checkbox" name="ids[]" value="{{ scene.id }}" class="delete-mode">
                 {{ scene.nom }} ({{ scene.date }})

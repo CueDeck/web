@@ -12,7 +12,7 @@
             <li style="color:red"> {{ error }}</li>
         {% endfor %}
     {% endif %}
-    <form method="post" name="deviceForm" id="deviceForm">
+    <form method="post" action="{{ path }}/user/{{ userId }}/addDevice" name="deviceForm" id="deviceForm">
         <table>
             <tr>
                 <td>Model</td>
@@ -48,7 +48,6 @@
                 </td>
             </tr>
         </table>
-        <input type="hidden" name="action" value="addDevice" />
     </form>
 </div>
 {% endblock %}

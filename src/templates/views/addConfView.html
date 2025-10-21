@@ -9,7 +9,7 @@
     <a href="{{ path }}/user/{{ userId }}/showConfig/{{ idScene }}"><button> Retour </button></a>
 
     <p class="item">Scene : {{ idScene }}</p>
-    <form method="post" name="confForm" class="item">
+    <form method="post" action="{{ path }}/user/{{ userId }}/config/addConf/{{ idScene }}" name="confForm" class="item">
         <div class="item">
             <div class="label">
                 <label> Canal :</label>
@@ -24,7 +24,6 @@
                 <input type="reset" value="Effacer" />
             </div>
         </div>
-        <input type="hidden" name="action" value="addConf" />
     </form>
 
 {% endblock %}
