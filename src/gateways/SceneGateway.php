@@ -2,7 +2,6 @@
 namespace gateways;
 
 use config\Connection;
-use entities\Scene;
 use PDO;
 
 /**
@@ -16,53 +15,30 @@ class SceneGateway{
         $this->co = new Connection($dsn, $username, $password);
     }
 
-    public function insert(Scene $scene): bool{
+    public function insert(string $nom, string $date, int $duree, int $fadeIn, int $fadeOut, int $intensite): bool{
         $query = "INSERT INTO Scene values(NULL,:nom, :duree, :fadeIn, :fadeOut, :intensite, :date)";
         return $this->co->executeQuery($query, array(
-            ':nom' => array($scene->getNom(),PDO::PARAM_STR),
-            ':duree' => array($scene->getDurée(),PDO::PARAM_INT),
-            ':fadeIn' => array($scene->getFadeIn(),PDO::PARAM_INT),
-            ':fadeOut' => array($scene->getFadeOut(),PDO::PARAM_INT),
-            ':intensite' => array($scene->getIntensité(),PDO::PARAM_INT),
-            ':date' => array($scene->getDate(),PDO::PARAM_STR)));
+            ':nom' => array($nom,PDO::PARAM_STR),
+            ':duree' => array($duree,PDO::PARAM_INT),
+            ':fadeIn' => array($fadeIn,PDO::PARAM_INT),
+            ':fadeOut' => array($fadeOut,PDO::PARAM_INT),
+            ':intensite' => array($intensite,PDO::PARAM_INT),
+            ':date' => array($date,PDO::PARAM_STR)));
     }
 
-    public function findByName(string $nom): ?array {
+    public function findByName(string $nom): array {
         $query = "SELECT * FROM Scene WHERE nom = :nom";
         $this->co->executeQuery($query, [':nom' => [$nom, PDO::PARAM_STR]]);
-        $rows = $this->co->getResults();
-        if (empty($rows)) return null;
-
-        $scenes = [];
-        foreach ($rows as $row) {
-            $scene = new Scene( $row['id'], $row['nom'],$row['date'],$row['dureé'],$row['fadeIn'],$row['fadeOut'],$row['intensité']);
-            $scenes[] = $scene;
-        }
-        return $scenes;
+        return $this->co->getResults();
     }
 
-    public function findById(int $id): ?Scene {
+    public function findById(int $id): array{
         $query = "SELECT * FROM Scene WHERE id = :id";
         $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
-        $rows = $this->co->getResults();
-        if (empty($rows)) return null;
-
-        return new Scene( $rows[0]['id'], $rows[0]['nom'],$rows[0]['date'],$rows[0]['durée'],$rows[0]['fadeIn'],$rows[0]['fadeOut'],$rows[0]['intensité']);
+        return $this->co->getResults()[0];
     }
 
-    public function findAll(): array {
-        $query = "SELECT * FROM Scene";
-        $this->co->executeQuery($query);
-        $rows = $this->co->getResults();
-        $scenes = [];
-        foreach ($rows as $row) {
-            $scene = new Scene($row['id'], $row['nom'],$row['date'],$row['durée'],$row['fadeIn'],$row['fadeOut'],$row['intensité']);
-            $scenes[] = $scene;
-        }
-        return $scenes;
-    }
-
-    public function update(Scene $scene): bool {
+    public function update(int $id, string $nom, string $date, int $duree, int $fadeIn, int $fadeOut, int $intensite): bool {
         $query = "UPDATE Scene SET 
                     nom = :nom,
                     durée = :duree,
@@ -72,13 +48,13 @@ class SceneGateway{
                     date = :date
                 WHERE id = :id";
         return $this->co->executeQuery($query, [
-            ':nom'       => [$scene->getNom(),       PDO::PARAM_STR],
-            ':duree'     => [$scene->getDurée(),     PDO::PARAM_INT],
-            ':fadeIn'    => [$scene->getFadeIn(),    PDO::PARAM_INT],
-            ':fadeOut'   => [$scene->getFadeOut(),   PDO::PARAM_INT],
-            ':intensite' => [$scene->getIntensité(), PDO::PARAM_INT],
-            ':date'      => [$scene->getDate(),      PDO::PARAM_STR],
-            ':id'        => [$scene->getId(), PDO::PARAM_INT]
+            ':nom'       => [$nom,       PDO::PARAM_STR],
+            ':duree'     => [$duree,     PDO::PARAM_INT],
+            ':fadeIn'    => [$fadeIn,    PDO::PARAM_INT],
+            ':fadeOut'   => [$fadeOut,   PDO::PARAM_INT],
+            ':intensite' => [$intensite, PDO::PARAM_INT],
+            ':date'      => [$date,      PDO::PARAM_STR],
+            ':id'        => [$id,        PDO::PARAM_INT]
         ]);
     }
 
@@ -94,15 +70,7 @@ class SceneGateway{
         $this->co->executeQuery($query, [
             ':limit' => [$limit, PDO::PARAM_INT],
             ':offset' => [$offset, PDO::PARAM_INT]]);
-        $rows = $this->co->getResults();
-        $scenes = [];
-        foreach ($rows as $row) {
-            $scene = new Scene($row['id'], $row['nom'],$row['date'],$row['durée'],$row['fadeIn'],$row['fadeOut'],$row['intensité']);
-            $scenes[] = $scene;
-        }
-        return $scenes;
-
-        
+        return  $this->co->getResults();
     }
 
     public function getScenesCount(): int {

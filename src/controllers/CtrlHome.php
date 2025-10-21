@@ -2,7 +2,7 @@
 namespace controller;
 
 use models\UserModel;
-use config\Validate;
+use config\Validation;
 
 class CtrlHome{
 
@@ -49,9 +49,9 @@ class CtrlHome{
             $email = $_POST['email'];
             $password = $_POST['password'];
 
-            Validate::sanitize($username, 'string',$dVueError);
-            Validate::sanitize($email, 'email',$dVueError);
-            Validate::sanitize($password, 'string',$dVueError);
+            Validation::sanitize($username, 'string',$dVueError);
+            Validation::sanitize($email, 'email',$dVueError);
+            Validation::sanitize($password, 'string',$dVueError);
             if(!empty($dVueError)) {
                 global $twig;
                 echo $twig->render('Sign_In.html', ['dVueError' => $dVueError]);
@@ -97,8 +97,8 @@ class CtrlHome{
 
             if (filter_var($username, FILTER_VALIDATE_EMAIL)) {
                 $userModel = new UserModel();
-                Validate::sanitize($username, 'email',$dVueError);
-                Validate::sanitize($password, 'string',$dVueError);
+                Validation::sanitize($username, 'email',$dVueError);
+                Validation::sanitize($password, 'string',$dVueError);
                 if(!empty($dVueError)) {
                     global $twig;
                     echo $twig->render('Log_In.html', ['dVueError' => $dVueError]);
@@ -123,8 +123,8 @@ class CtrlHome{
                 }
             } else {
                 $userModel = new UserModel();
-                Validate::sanitize($username, 'string');
-                Validate::sanitize($password, 'string');
+                Validation::sanitize($username, 'string');
+                Validation::sanitize($password, 'string');
 
                 if(!empty($dVueError)) {
                     global $twig;

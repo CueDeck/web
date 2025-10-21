@@ -19,13 +19,8 @@ class SceneModel{
         $this->gateway = new SceneGateway($dsn, $user, $passwd);
     } 
 
-    public function getAllScene(): array {
-        return $this->gateway->findAll();
-    }
-
-    public function ajouterScene(?int $id, string $nom, string $date, int $duree, int $fadeIn, int $fadeOut, int $intensite){
-        $scene = new Scene($id, $nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
-        $this->gateway->insert($scene);
+    public function ajouterScene(string $nom, string $date, int $duree, int $fadeIn, int $fadeOut, int $intensite){
+        $this->gateway->insert($nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
     }
     
     public function supprimerScene(int $id){
@@ -33,16 +28,22 @@ class SceneModel{
     }
 
     public function modifierScene(int $id, string $nom, string $date, int $duree, int $fadeIn, int $fadeOut, int $intensite){
-        $scene = new Scene($id, $nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
-        $this->gateway->update($scene);
+        $this->gateway->update($id, $nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
     }
 
     public function getById(int $id){
-        return $this->gateway->findById($id);
+        $result = $this->gateway->findById($id);
+        if (empty($result)) return null;
+        return new Scene( $result['id'], $result['nom'],$result['date'],$result['durée'],$result['fadeIn'],$result['fadeOut'],$result['intensité']);
     }
 
     public function getScenesByPage($offset, $limit){
-        return $this->gateway->getScenesByPage($offset, $limit);
+        $result = $this->gateway->getScenesByPage($offset, $limit);
+        foreach ($result as $row) {
+            $scene = new Scene($row['id'], $row['nom'],$row['date'],$row['durée'],$row['fadeIn'],$row['fadeOut'],$row['intensité']);
+            $scenes[] = $scene;
+        }
+        return $scenes;
     }
 
     public function getNbScenes(){

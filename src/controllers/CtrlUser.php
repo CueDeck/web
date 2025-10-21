@@ -455,7 +455,7 @@ class CtrlUser
         }
 
         $model = new SceneModel();
-        $model->ajouterScene(null,$nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
+        $model->ajouterScene($nom, $date, $duree, $fadeIn, $fadeOut, $intensite);
         $this->afficheTtScenes(['page' => 1]);
     }
 
@@ -753,7 +753,7 @@ class CtrlUser
     public function addSequence(array $dvueErreur = []): void
     {
         $name = $_POST['name'];
-        $name = Validate::sanitize($name, 'string');
+        $name = VALIDATION::sanitize($name, 'string');
         $model = new SequenceModel();
         $model->addSequence($name);
         // call the view
