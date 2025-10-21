@@ -108,4 +108,26 @@ class Validation {
         }
     }
 
+    static function val_swapChannels(int &$deviceId, int &$channel1Num, int &$channel2Num, array &$dVueError) {
+        ### Validation du deviceId
+        if (!isset($deviceId) || !filter_var($deviceId, FILTER_VALIDATE_INT) || $deviceId <= 0) {
+            $dVueError[] = "ID de device invalide";
+        }
+
+        ### Validation du numéro du channel 1
+        if (!isset($channel1Num) || !filter_var($channel1Num, FILTER_VALIDATE_INT) || $channel1Num <= 0) {
+            $dVueError[] = "Numéro de channel 1 invalide";
+        }
+
+        ### Validation du numéro du channel 2
+        if (!isset($channel2Num) || !filter_var($channel2Num, FILTER_VALIDATE_INT) || $channel2Num <= 0) {
+            $dVueError[] = "Numéro de channel 2 invalide";
+        }
+
+        ### Validation que les deux channels sont différents
+        if (isset($channel1Num) && isset($channel2Num) && $channel1Num === $channel2Num) {
+            $dVueError[] = "Impossible d'échanger un channel avec lui-même";
+        }
+    }
+
 }

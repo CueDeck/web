@@ -21,9 +21,13 @@ class SequenceModel
     }
 
     /**
-     * @return array An array of sequence
-     * 
-     * convert the array of sequence from the gateway into an array of Sequence entity
+     * Retrieves all sequences from the database.
+     *
+     * This method calls the gateway to fetch all sequence records and
+     * converts each database entry into a `Sequence` object. The date fields
+     * are currently left empty but can be filled later if needed.
+     *
+     * @return array An array of `Sequence` objects representing all sequences in the database.
      */
     public function getAllSequence(): array
     {
@@ -44,6 +48,18 @@ class SequenceModel
         return $sequences;
     }
 
+    /**
+     * Adds a new sequence to the database.
+     *
+     * This method creates a new `Sequence` object with the given name
+     * and automatically assigns the current date as both the creation
+     * and update date. It then calls the gateway to insert the sequence
+     * into the database.
+     *
+     * @param string $name The name of the sequence to add.
+     *
+     * @return void
+     */
     public function addSequence($name){
         $sequence = new Sequence(0, $name, date('Y-m-d'), date('Y-m-d'));
         $this->gateway->addSequence($sequence);

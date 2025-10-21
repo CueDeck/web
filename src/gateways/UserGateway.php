@@ -123,4 +123,38 @@ class UserGateway
 
         $this->co->executeQuery($query, $parameters);
     }
+
+    public function deleteById(int $id): void {
+        $query = "DELETE FROM users WHERE id = :id";
+        $parameters = [
+            ':id' => [$id, PDO::PARAM_INT]
+        ];
+        $this->co->executeQuery($query, $parameters);
+    }
+
+    public function updatePasswordById(int $id, string $password): void {
+        $query = "UPDATE users SET password = :password WHERE id = :id";
+        $parameters = [
+            ':password' => [$password, PDO::PARAM_STR],
+            ':id' => [$id, PDO::PARAM_INT]
+        ];
+        $this->co->executeQuery($query, $parameters);
+    }
+
+    public function getUsersByPage(int $offset, int $limit): array {
+        $query = "SELECT * FROM users LIMIT :limit OFFSET :offset";
+        $parameters = [
+            ':limit' => [$limit, PDO::PARAM_INT],
+            ':offset' => [$offset, PDO::PARAM_INT]
+        ];
+        $this->co->executeQuery($query, $parameters);
+        return $this->co->getResults();
+    }
+
+    public function countUsers(): int {
+        $query = "SELECT COUNT(*) as count FROM users";
+        $this->co->executeQuery($query);
+        $result = $this->co->getResults();
+        return (int)$result[0]['count'];
+    }
 }

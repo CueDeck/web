@@ -109,8 +109,11 @@ class CtrlHome{
 
                 if ($success) {
                     $user = $userModel->getUserByEmail($username)[0];
-                    $_SESSION['role'] = 'user';
-                    $_SESSION['id'] = $user['id']; 
+                    $userModel->setRole($user);
+                    if ($userModel->isAdmin()) {
+                        header('Location:' . $GLOBALS['path'] . '/admin/showUsers');
+                        exit();
+                    }
 
                     $this->goToDevice();
                     exit();
@@ -123,12 +126,21 @@ class CtrlHome{
                 Validate::sanitize($username, 'string');
                 Validate::sanitize($password, 'string');
 
+                if(!empty($dVueError)) {
+                    global $twig;
+                    echo $twig->render('Log_In.html', ['dVueError' => $dVueError]);
+                    return;
+                }
+
                 $success = $userModel->loginByUsername($username, $password);
 
                 if ($success) {
                     $user = $userModel->getUserByUsername($username)[0];
-                    $_SESSION['role'] = 'user';
-                    $_SESSION['id'] = $user['id']; 
+                    $userModel->setRole($user);
+                    if ($userModel->isAdmin()) {
+                        header('Location:' . $GLOBALS['path'] . '/admin/showUsers');
+                        exit();
+                    }
 
                     $this->goToDevice();
                     exit();

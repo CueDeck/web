@@ -27,8 +27,10 @@ class FrontController{
             $this->router->map('GET|POST','/user/[i:userId]/change/[a:action]/[i:id]?','CtrlUser'); //modification et suppression de scenes, device et config
             $this->router->map('GET|POST','/user/[i:userId]/config/[a:action]/[i:idScene]/[i:page]?','CtrlUser'); //affichage et ajout de configurations
             $this->router->map('GET|POST','/user/[i:userId]/config/change/[a:action]/[i:idScene]/[i:canal]','CtrlUser'); //modification et suppression de configurations
-            
-        } catch (\Exception $exception) { 
+            $this->router->map('GET', '/admin/[a:action]/[i:page]?','CtrlAdmin'); //affichage des users
+            $this->router->map('GET|POST', '/admin/change/[a:action]/[i:idUser]?','CtrlAdmin'); //modification des users
+
+        } catch (\Exception $exception) {
             $dVueError[] = $exception->getMessage();
             echo $twig->render('Error.html', ['dVueError' => $dVueError]);
         }
