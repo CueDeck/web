@@ -78,6 +78,12 @@ UserGateway --> Connexion
 ## Répartition des actions métiers
 ### Gabriel CHATAIGNER
 ### Eliot CHIEZE
+- Afficher les scnenes enregistrés dans la BDD
+- Ajouter une scene dans la BDD
+- Modifier une scene
+- Supprimer une scene
+- Supprimer un User
+-Modifier le mot de passe d'un utilisateur
 ### Mathis COQUART
 ### Gabriel COUDEL-KOUMBA
 - Afficher les appareils enregistrés dans la BDD
