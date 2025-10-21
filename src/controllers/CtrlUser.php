@@ -244,17 +244,28 @@ class CtrlUser
     }
 
     /**
+     * @author Gabriel Chataigner
+     * 
+     * Displays the list of all sequences.
      *
+     * This method retrieves all sequences from the database using the
+     * `SequenceModel` and renders the "ListSequenceView.html" template
+     * with the retrieved data. It also passes any potential error messages
+     * to the view for display.
+     *
+     * @param array $dvueError Optional array containing error messages to display in the view.
+     *
+     * @return void
      */
     public function showListSequence(array $dvueError = []): void
     {
         global $twig;
         $model = new SequenceModel();
+         // Call the view
         echo $twig->render('ListSequenceView.html', [
             'sequences' => $model->getAllSequence(),
             'dVueError' => $dvueError
         ]);
-         // Call the view
     }
 
     public function showConfig(array $params)
@@ -393,6 +404,19 @@ class CtrlUser
 
     }
 
+    /**
+     * @author Gabriel Chataigner
+     * 
+     * Displays the view for adding a new sequence.
+     *
+     * This method uses the global Twig instance to render the
+     * "AddSequenceView.html" template. It also passes any existing
+     * error messages to the view for display.
+     *
+     * @param array $dVueError Array containing error messages to be shown in the view.
+     *
+     * @return void
+     */
     public function goToAddSequence($dVueError): void
     {
         global $twig;
@@ -401,6 +425,9 @@ class CtrlUser
     }
 
     /**
+     * 
+     * @author Gabriel Chataigner
+     * 
      * Adds a new sequence to the database.
      *
      * This method retrieves the sequence name from the POST request,
