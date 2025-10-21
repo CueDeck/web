@@ -49,7 +49,7 @@
         {% if channels|length > 1 %}
         <div class="swap-channels-section">
             <h4>Échanger deux channels</h4>
-            <form method="post" action="index.php?action=swapChannels">
+            <form method="post" action="{{ path }}/user/{{ userId }}/change/swapChannels">
                 <input type="hidden" name="deviceId" value="{{ device.getId() }}">
                 <table>
                     <tr>
