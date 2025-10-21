@@ -1,8 +1,7 @@
 # Php
 
 ## Diagramme de classes
-```
-@startuml
+```mermaid
 namespace entity {
 class Channel
 class Config
@@ -57,7 +56,6 @@ DeviceModel -> Device
 SceneModel -> Scene
 SequenceModel -> Sequence
 UserModel -> User
-@enduml
 ```
 ## Répartition des actions métiers
 ### Gabriel CHATAIGNER
