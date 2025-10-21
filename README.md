@@ -83,7 +83,7 @@ UserGateway --> Connexion
 - Modifier une scene
 - Supprimer une scene
 - Supprimer un User
--Modifier le mot de passe d'un utilisateur
+- Modifier le mot de passe d'un utilisateur
 ### Mathis COQUART
 ### Gabriel COUDEL-KOUMBA
 - Afficher les appareils enregistrés dans la BDD
@@ -93,3 +93,5 @@ UserGateway --> Connexion
 - Inscription d'un utilisateur
 - Connexion d'un utilisateur
 ### Grégoire FORTUNÉ
+- Échanger un channel avec un Ajouter
+- Exporter un device en json
