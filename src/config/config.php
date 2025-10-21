@@ -1,14 +1,16 @@
 <?php
 // DATABASE
 
-// $dsn="mysql:host=localhost;dbname=regiemaster";
-// $user="meow";
-// $passwd="meow";
+// XAMPP Database Inès
+$dsn="mysql:host=localhost;dbname=regiemaster";
+$user="meow";
+$passwd="meow";
 
 
-$dsn="mysql:host=londres.uca.local;dbname=dbgacoudelko";
-$user="gacoudelko";
-$passwd="achanger"; 
+// Main Database of Gabriel
+// $dsn="mysql:host=londres.uca.local;dbname=dbgacoudelko";
+// $user="gacoudelko";
+// $passwd="achanger"; 
 
 
 /* // MAMP Database
