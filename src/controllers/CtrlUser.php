@@ -1,6 +1,7 @@
 <?php
 namespace controller;
 
+use config\Validate;
 use Exception;
 
 use config\Validation;
@@ -574,10 +575,25 @@ class CtrlUser
         $this->afficheTtScenes(['page' => 1]);
     }
 
-    public function showListSequence(): void
+    /**
+     * @author Gabriel Chataigner
+     * 
+     * Displays the list of all sequences.
+     *
+     * This method retrieves all sequences from the database using the
+     * `SequenceModel` and renders the "ListSequenceView.html" template
+     * with the retrieved data. It also passes any potential error messages
+     * to the view for display.
+     *
+     * @param array $dvueError Optional array containing error messages to display in the view.
+     *
+     * @return void
+     */
+    public function showListSequence(array $dvueError = []): void
     {
         global $twig;
         $model = new SequenceModel();
+         // Call the view
         echo $twig->render('ListSequenceView.html', [
             'sequences' => $model->getAllSequence()
         ]);
@@ -719,21 +735,49 @@ class CtrlUser
 
     }
 
-    public function goToAddSequence(): void
+    /**
+     * @author Gabriel Chataigner
+     * 
+     * Displays the view for adding a new sequence.
+     *
+     * This method uses the global Twig instance to render the
+     * "AddSequenceView.html" template. It also passes any existing
+     * error messages to the view for display.
+     *
+     * @param array $dVueError Array containing error messages to be shown in the view.
+     *
+     * @return void
+     */
+    public function goToAddSequence($dVueError): void
     {
         global $twig;
-        $dVueError = [];
+        // Call the view
         echo $twig->render('AddSequenceView.html', ['dVueError' => $dVueError] );
-         // Call the view
     }
 
-    public function addSequence( ): void
+    /**
+     * 
+     * @author Gabriel Chataigner
+     * 
+     * Adds a new sequence to the database.
+     *
+     * This method retrieves the sequence name from the POST request,
+     * sanitizes the input to prevent security issues (such as XSS or SQL injection),
+     * and then calls the `SequenceModel` to insert the new sequence into the database.
+     * After the insertion, it displays the updated list of sequences.
+     *
+     * @param array $dvueErreur Optional array of errors to be displayed in the view.
+     *
+     * @return void
+     */
+    public function addSequence(array $dvueErreur = []): void
     {
         $name = $_POST['name'];
+        $name = Validate::sanitize($name, 'string');
         $model = new SequenceModel();
         $model->addSequence($name);
-        // validation
-        $this->showListSequence();  
+        // call the view
+        $this->showListSequence($dvueErreur);  
     }
 
 }//fin class

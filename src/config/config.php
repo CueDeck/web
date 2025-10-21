@@ -19,10 +19,10 @@ $passwd="root";
 
 
 
-/* //Gabriel
+//Gabriel
 $dsn="mysql:host=localhost;dbname=regiemaster";
 $user="root";
-$passwd="root"; */
+$passwd="root";
 
 // VIEWS
 
