@@ -80,4 +80,6 @@ UserGateway --> Connexion
 - Rechercher un appareils par sa référence de modèle ou par sa marque
 - Supprimer un appareil de la BDD
 ### Inès DELINAC
+- Inscription d'un utilisateur
+- Connexion d'un utilisateur
 ### Grégoire FORTUNÉ
