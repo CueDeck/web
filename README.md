@@ -2,6 +2,7 @@
 
 ## Diagramme de classes
 ```mermaid
+classDiagram
 namespace entity {
 class Channel
 class Config
