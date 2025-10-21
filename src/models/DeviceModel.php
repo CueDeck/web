@@ -88,13 +88,15 @@ class DeviceModel
         return $this->gateway->getLastInsertedId();
     }
 
-    public function updateDevice(Device $device)
+    public function updateDevice(?int $id, ?int $address, string $brand, string $model, ?string $type)
     {
+        $device = new Device($id, $address, $brand, $model, $type);
         return $this->gateway->updateDevice($device);
     }
 
-    public function addDevice(Device $device)
+    public function addDevice(?int $id, ?int $address, string $brand, string $model, ?string $type)
     {
+        $device = new Device($id, $address, $brand, $model, $type);
         return $this->gateway->insertDevice($device);
     }
 

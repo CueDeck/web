@@ -12,11 +12,6 @@ use models\SequenceModel;
 use models\ConfigModel;
 use models\ChannelModel;
 
-use entities\Device;
-use entities\Config;
-use entities\Channel;
-
-
 class CtrlUser
 {
     public function __construct()
@@ -105,9 +100,8 @@ class CtrlUser
         }
 
         ### Créer le device et récupérer son ID
-        $device = new Device($id, $address, $brand, $model, $type);
         $deviceModel = new DeviceModel();
-        $deviceModel->addDevice($device);
+        $deviceModel->addDevice($id, $address, $brand, $model, $type);
         $idDevice = $deviceModel->getLastInsertedId();
         
         ### Maintenant valider les channels avec l'ID disponible
@@ -120,8 +114,7 @@ class CtrlUser
                 $channelType = $channelTypes[$i-1] ?? 'R'; // Par défaut : Rouge
                 $isTechnical = isset($channelTechnical[$i-1]) ? (bool)$channelTechnical[$i-1] : false;
                 
-                $channel = new Channel($idDevice, $i, $channelType, $isTechnical);
-                $channelModel->addChannel($channel);
+                $channelModel->addChannel($idDevice, $i, $channelType, $isTechnical);
             }
         }
         
@@ -188,9 +181,7 @@ class CtrlUser
             return;
         }
 
-        $device = new Device($id, $address, $brand, $model, $type);
         $deviceModel = new DeviceModel();
-        $deviceModel->updateDevice($device);
         
         ### Mise à jour des channels liés
         $channelModel = new ChannelModel();
@@ -219,14 +210,12 @@ class CtrlUser
                 if ($existingChannel->getType() !== $channelType || 
                     $existingChannel->getIsTechnical() !== $isTechnical) {
                     // Mettre à jour le channel existant
-                    $updatedChannel = new Channel($id, $i, $channelType, $isTechnical);
-                    $channelModel->updateChannel($updatedChannel, $id, $i);
+                    $channelModel->updateChannel($id, $i, $channelType, $isTechnical);
                 }
                 // Sinon, aucune modification nécessaire
             } else {
                 // Nouveau channel à ajouter
-                $newChannel = new Channel($id, $i, $channelType, $isTechnical);
-                $channelModel->addChannel($newChannel);
+                $channelModel->addChannel($id, $i, $channelType, $isTechnical);
             }
         }
         
@@ -237,29 +226,24 @@ class CtrlUser
             }
         }
 
-        $model = new DeviceModel();
-        $model->updateDevice($device);
+        $deviceModel->updateDevice($id, $address, $brand, $model, $type);
         $this->showDevices(['page' => 1]);
     }
 
     public function swapChannels(): void
     {
         global $twig;
+        $dVueError = [];
         
         $deviceId = isset($_POST['deviceId']) ? (int)$_POST['deviceId'] : null;
         $channel1Num = isset($_POST['channel1']) ? (int)$_POST['channel1'] : null;
         $channel2Num = isset($_POST['channel2']) ? (int)$_POST['channel2'] : null;
         
-        // Validation
-        if (!$deviceId || !$channel1Num || !$channel2Num) {
-            $dVueError[] = "Données invalides pour l'échange de channels.";
-            $this->updateDeviceForm(['id' => $deviceId]);
-            return;
-        }
+        // Validation avec la classe Validation
+        Validation::val_swapChannels($deviceId, $channel1Num, $channel2Num, $dVueError);
         
-        if ($channel1Num === $channel2Num) {
-            $dVueError[] = "Impossible d'échanger un channel avec lui-même.";
-            $this->updateDeviceForm(['id' => $deviceId]);
+        if (!empty($dVueError)) {
+            echo $twig->render('UpdateDeviceView.html', ['dVueError' => $dVueError]);
             return;
         }
         
@@ -282,7 +266,7 @@ class CtrlUser
             
             if (!$channel1 || !$channel2) {
                 $dVueError[] = "Un ou plusieurs channels non trouvés.";
-                $this->updateDeviceForm(['id' => $deviceId]);
+                echo $twig->render('UpdateDeviceView.html', ['dVueError' => $dVueError]);
                 return;
             }
             
@@ -292,14 +276,12 @@ class CtrlUser
             $tempIsTechnical = $channel1->getIsTechnical();
             
             // Channel1 prend les données du channel2
-            $updatedChannel1 = new Channel($deviceId, $channel1Num, $channel2->getType(), $channel2->getIsTechnical());
-            $channelModel->updateChannel($updatedChannel1, $deviceId, $channel1Num);
+            $channelModel->updateChannel($deviceId, $channel1Num, $channel2->getType(), $channel2->getIsTechnical());
             
             // Channel2 prend les données sauvegardées du channel1
-            $updatedChannel2 = new Channel($deviceId, $channel2Num, $tempType, $tempIsTechnical);
-            $channelModel->updateChannel($updatedChannel2, $deviceId, $channel2Num);
+            $channelModel->updateChannel($deviceId, $channel2Num, $tempType, $tempIsTechnical);
             
-            // Message de succès (optionnel)
+            // Message de succès
             $dVueError[] = "Échange des channels $channel1Num et $channel2Num effectué avec succès.";
             
         } catch (Exception $e) {
@@ -684,9 +666,8 @@ class CtrlUser
             return;
         }
 
-        $conf = new Config($scene, $canal, $value);
         $confModel = new ConfigModel();
-        $confModel->addConf($conf);
+        $confModel->addConf($scene, $canal, $value);
         $this->showConfig($params);
     }
 
@@ -707,9 +688,8 @@ class CtrlUser
             return;
         }
 
-        $conf = new Config($scene, $canal, $value);
         $confModel = new ConfigModel();
-        $confModel->upDateConf($conf);
+        $confModel->upDateConf($scene, $canal, $value);
         $this->showConfig($params);
     }
 
