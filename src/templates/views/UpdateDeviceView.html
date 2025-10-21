@@ -5,7 +5,7 @@
 {% block body %}
 <h2 align="center">Update a device</h2>
 
-<a href="{{ path }}/user/showDevices"><button class="special_button"><-</button></a>
+<a href="{{ path }}/user/{{ userId }}/showDevices"><button class="special_button"><-</button></a>
 {% if dVueError is not empty %}
     {% for error in dVueError %}
         <li style="color:red"> {{ error }}</li>
@@ -32,11 +32,65 @@
                 <td>{{ device.getAddress() ?? 'N/A' }}</td>
             </tr>
         </table>
+        
+        <!-- ### Affichage des channels existants -->
+        {% if channels is not empty %}
+        <h4>Current Channels ({{ channels|length }})</h4>
+        <table>
+            {% for channel in channels %}
+            <tr>
+                <td><strong>Channel {{ channel.getNumChannel() }}</strong></td>
+                <td>{{ channel.getType() }} - {{ channel.getIsTechnical() ? 'Technical' : 'Standard' }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% endif %}
+
+        {% if channels|length > 1 %}
+        <div class="swap-channels-section">
+            <h4>Échanger deux channels</h4>
+            <form method="post" action="{{ path }}/user/{{ userId }}/change/swapChannels">
+                <input type="hidden" name="deviceId" value="{{ device.getId() }}">
+                <table>
+                    <tr>
+                        <td>Channel 1 :</td>
+                        <td>
+                            <select name="channel1" required>
+                                {% for channel in channels %}
+                                <option value="{{ channel.getNumChannel() }}">
+                                    Channel {{ channel.getNumChannel() }} ({{ channel.getType() }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Channel 2 :</td>
+                        <td>
+                            <select name="channel2" required>
+                                {% for channel in channels %}
+                                <option value="{{ channel.getNumChannel() }}">
+                                    Channel {{ channel.getNumChannel() }} ({{ channel.getType() }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <input type="submit" value="Échanger" class="special_button" 
+                                   onclick="return confirm('Êtes-vous sûr de vouloir échanger ces channels ?');">
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+        {% endif %}
     </div>
 
     <div class="new-values">
         <h3>New values</h3>
-        <form method="post" name="deviceForm" id="deviceForm" action="{{ path }}/updateDevice/{{ device.getId() }}">
+        <form method="post" name="deviceForm" id="deviceForm" action="{{ path }}/user/{{ userId }}/change/updateDevice/{{ device.getId() }}">
             <input type="hidden" name="id" value="{{ device.getId() }}"/>
 
             <table>
@@ -64,7 +118,23 @@
                         <input name="address" type="text" size="3" value="{{ device.getAddress() }}"/>
                     </td>
                 </tr>
+                <tr>
+                    <td colspan="2"><hr><strong>### Update Channels</strong></td>
+                </tr>
+                <tr>
+                    <td>Number of Channels</td>
+                    <td>
+                        <input name="numChannels" type="number" min="0" max="32" value="{{ channels|length }}" onchange="generateChannelFieldsUpdate()" />
+                    </td>
+                </tr>
             </table>
+            
+            <!-- ### Section dynamique pour les channels -->
+            <div id="channelsContainer">
+                <table id="channelsTable">
+                    <!-- Les champs seront générés par JavaScript -->
+                </table>
+            </div>
 
             <table>
                 <tr>
@@ -77,4 +147,69 @@
     </div>
 
 </div>
+
+<script>
+// Données des channels existants
+window.existingChannelsData = [
+{% for channel in channels %}
+    {
+        type: "{{ channel.getType() }}",
+        isTechnical: {{ channel.getIsTechnical() ? 'true' : 'false' }}
+    }{% if not loop.last %},{% endif %}
+{% endfor %}
+];
+
+function generateChannelFieldsUpdate() {
+    const numChannels = parseInt(document.querySelector('input[name="numChannels"]').value);
+    const container = document.getElementById('channelsTable');
+    const existingChannels = window.existingChannelsData || [];
+    
+    // Clear container
+    container.innerHTML = '';
+    
+    if (numChannels > 0) {
+        let html = '<tr><td colspan="2"><strong>Channel Details:</strong></td></tr>';
+        
+        for (let i = 1; i <= numChannels; i++) {
+            const existingChannel = existingChannels[i-1] || { type: 'R', isTechnical: false };
+            
+            html += `
+                <tr>
+                    <td>Channel ${i} Type</td>
+                    <td>
+                        <select name="channelTypes[]" required>
+                            <option value="R" ${existingChannel.type === 'R' ? 'selected' : ''}>Rouge (R)</option>
+                            <option value="G" ${existingChannel.type === 'G' ? 'selected' : ''}>Vert (G)</option>
+                            <option value="B" ${existingChannel.type === 'B' ? 'selected' : ''}>Bleu (B)</option>
+                            <option value="clignotement" ${existingChannel.type === 'clignotement' ? 'selected' : ''}>Clignotement</option>
+                            <option value="puissance_lumineuse" ${existingChannel.type === 'puissance_lumineuse' ? 'selected' : ''}>Puissance Lumineuse</option>
+                            <option value="moteur_tournant" ${existingChannel.type === 'moteur_tournant' ? 'selected' : ''}>Moteur Tournant</option>
+                            <option value="montant" ${existingChannel.type === 'montant' ? 'selected' : ''}>Montant</option>
+                            <option value="descendant" ${existingChannel.type === 'descendant' ? 'selected' : ''}>Descendant</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Channel ${i} Technical</td>
+                    <td>
+                        <input type="hidden" name="channelTechnical[${i-1}]" value="0" />
+                        <input name="channelTechnical[${i-1}]" type="checkbox" value="1" ${existingChannel.isTechnical ? 'checked' : ''} />
+                    </td>
+                </tr>
+            `;
+        }
+        container.innerHTML = html;
+    }
+}
+
+function clearForm(form) {
+    form.reset();
+    generateChannelFieldsUpdate();
+}
+
+// Générer les champs au chargement
+document.addEventListener('DOMContentLoaded', function() {
+    generateChannelFieldsUpdate();
+});
+</script>
 {% endblock %}
