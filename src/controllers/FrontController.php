@@ -12,8 +12,8 @@ class FrontController{
         $twig->addGlobal('path', $path);
         if (isset($_SESSION['id'])){
             $twig->addGlobal('userId', $_SESSION['id']);
-        } 
-        
+        }
+
         $this->matching();
     }
 
@@ -46,7 +46,7 @@ class FrontController{
         else{
             $controller = $match['target'] ?? null;
             $action = $match['params']['action'] ?? null;
-            
+
             // Validation de l'action a faire
             switch ($controller){
                 case 'CtrlUser':
@@ -62,7 +62,7 @@ class FrontController{
             try {
                 $controller = '\\controller\\' . $controller;
                 $controller = new $controller;
-                
+
 
                 if (empty($action)) {
                     $action = 'goToHome';
@@ -87,5 +87,3 @@ class FrontController{
     }
 }
 
-
-?>
