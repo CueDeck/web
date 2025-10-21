@@ -1,6 +1,7 @@
 <?php
 namespace controller;
 
+use config\Validate;
 use Exception;
 
 use config\Validation;
@@ -395,16 +396,29 @@ class CtrlUser
     public function goToAddSequence($dVueError): void
     {
         global $twig;
+        // Call the view
         echo $twig->render('AddSequenceView.html', ['dVueError' => $dVueError] );
-         // Call the view
     }
 
+    /**
+     * Adds a new sequence to the database.
+     *
+     * This method retrieves the sequence name from the POST request,
+     * sanitizes the input to prevent security issues (such as XSS or SQL injection),
+     * and then calls the `SequenceModel` to insert the new sequence into the database.
+     * After the insertion, it displays the updated list of sequences.
+     *
+     * @param array $dvueErreur Optional array of errors to be displayed in the view.
+     *
+     * @return void
+     */
     public function addSequence(array $dvueErreur = []): void
     {
         $name = $_POST['name'];
+        $name = Validate::sanitize($name, 'string');
         $model = new SequenceModel();
         $model->addSequence($name);
-        // validation
+        // call the view
         $this->showListSequence($dvueErreur);  
     }
 
