@@ -1,8 +1,4 @@
 <?php
-$limit = 10;
-
-
-
 // DATABASE
 
 // $dsn="mysql:host=localhost;dbname=regiemaster";

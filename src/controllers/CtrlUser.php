@@ -387,9 +387,24 @@ class CtrlUser
         }
     }
 
-    public function afficheTtScenes(array $params) {
-        global $twig, $limit;
+    /**
+     * Displays a paginated list of all scenes.
+     *
+     * This method retrieves scenes from the database based on the current page number.
+     * It calculates pagination values, fetches the corresponding scenes, and renders
+     * them using the Twig template engine. If an error occurs, an error page is displayed.
+     *
+     * @param array $params An associative array that may contain the current page number ('page').
+     *
+     * Global variables used:
+     * - $twig  : Twig environment used for rendering templates.
+     *      
+     * @return void
+     */
+    public function afficheTtScenes(array $params): void {
+        global $twig;
 
+        $limit = 10;
         $page = $params['page'] ?? 1;  
         $offset = ($page - 1) * $limit;
 
@@ -409,12 +424,36 @@ class CtrlUser
         }
     }
 
-    public function ajouterSceneForm() {
+    /**
+     * Displays the form for adding a new scene.
+     *
+     * This method renders the HTML form that allows users to input data
+     * for creating a new scene, using the Twig template engine.
+     *
+     * Global variables used:
+     * - $twig : Twig environment used for rendering templates.
+     *
+     * @return void
+     */
+    public function ajouterSceneForm(): void {
         global $twig;
         
         echo $twig->render('formScenesAdd.html');
     } 
 
+    /**
+     * Handles the submission of the "ScenesAdd" form.
+     *
+     * This method retrieves form data from the POST request, validates the input,
+     * and if valid, adds a new scene to the database through the SceneModel.
+     * If validation fails, the form is re-rendered with error messages.
+     * Upon successful insertion, it redirects to the first page of the scene list.
+     *
+     * Global variables used:
+     * - $twig : Twig environment used for rendering templates.
+     *
+     * @return void
+     */
     public function ajouterScene(): void {
         global $twig;
         $dvueErreur = [];
@@ -437,6 +476,20 @@ class CtrlUser
         $this->afficheTtScenes(['page' => 1]);
     }
 
+
+    /**
+     * Deletes one or multiple scenes.
+     *
+     * This method retrieves scene IDs from the POST request and deletes
+     * the corresponding records from the database using the SceneModel.
+     * After deletion, it refreshes the scene list display.
+     * If an error occurs during the process, an error page is rendered.
+     *
+     * Global variables used:
+     * - $twig : Twig environment used for rendering templates.
+     *
+     * @return void
+     */
     public function supprimerScenes(): void {
         global $twig;
 
@@ -454,6 +507,20 @@ class CtrlUser
         }
     }
 
+    /**
+     * Displays the form for editing an existing scene.
+     *
+     * This method validates the provided scene ID, retrieves the corresponding
+     * scene data from the database, and renders the edit form using the Twig
+     * template engine. If the ID is invalid, the method stops execution without rendering.
+     *
+     * @param array $params An associative array containing the scene ID ('id').
+     *
+     * Global variables used:
+     * - $twig : Twig environment used for rendering templates.
+     *
+     * @return void
+     */
     public function modifierSceneForm(array $params): void {
         global $twig;
         $dvueErreur = [];
@@ -470,6 +537,21 @@ class CtrlUser
         echo $twig->render('formScenesModif.html', ['dvueErreur' => $dvueErreur, 'scene' => $scene]);
     }
 
+
+    /**
+     * Handles the submission of the "ScenesModif" form.
+     *
+     * This method retrieves and validates the updated scene data from the POST request.
+     * If validation succeeds, the existing scene record is updated in the database
+     * using the SceneModel. If validation fails, the edit form is re-rendered
+     * with the corresponding error messages. After a successful update,
+     * the method redirects to the first page of the scene list.
+     *
+     * Global variables used:
+     * - $twig : Twig environment used for rendering templates.
+     *
+     * @return void
+     */
     public function modifierScene(): void {
         global $twig;
         $dvueErreur = [];
@@ -497,10 +579,8 @@ class CtrlUser
         global $twig;
         $model = new SequenceModel();
         echo $twig->render('ListSequenceView.html', [
-            'sequences' => $model->getAllSequence(),
-            'dVueError' => $dvueError
+            'sequences' => $model->getAllSequence()
         ]);
-         // Call the view
     }
 
     public function showConfig(array $params)
