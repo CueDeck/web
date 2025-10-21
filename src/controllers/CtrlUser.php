@@ -294,7 +294,7 @@ class CtrlUser
     public function addConf(array $params){
         global $twig;
 
-        $scene = $params['id'];
+        $scene = $params['idScene'];
         $canal = $_POST['canal'];
         $value = $_POST['value'];
 
