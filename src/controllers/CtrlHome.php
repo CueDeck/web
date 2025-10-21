@@ -49,17 +49,21 @@ class CtrlHome{
             $email = $_POST['email'];
             $password = $_POST['password'];
 
-            Validate::sanitize($username, 'string');
-            Validate::sanitize($email, 'email');
-            Validate::sanitize($password, 'string');
-
+            Validate::sanitize($username, 'string',$dVueError);
+            Validate::sanitize($email, 'email',$dVueError);
+            Validate::sanitize($password, 'string',$dVueError);
+            if(!empty($dVueError)) {
+                global $twig;
+                echo $twig->render('Sign_In.html', ['dVueError' => $dVueError]);
+                return;
+            }
             
 
             $userModel = new UserModel();
             //verification if the username or the email already exist
             if ($userModel->getUserByUsername($username) || $userModel->getUserByEmail($email)) {
                     $dVueError[] = 'Username or email already exists';
-                    echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+                    echo $twig->render('Sign_In.html', ['dVueError' => $dVueError]);
                     exit();
             }
 
@@ -70,11 +74,11 @@ class CtrlHome{
                 exit();
             } else {
                 $dVueError[] = 'Registration failed. Email may already be in use.';
-                echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+                echo $twig->render('Sign_In.html', ['dVueError' => $dVueError]);
             }
         } else {
             $dVueError[] = 'Please fill in all fields';
-            echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+            echo $twig->render('Sign_In.html', ['dVueError' => $dVueError]);
         }
     }
 
@@ -93,44 +97,49 @@ class CtrlHome{
 
             if (filter_var($username, FILTER_VALIDATE_EMAIL)) {
                 $userModel = new UserModel();
-                $success = $userModel->loginByEmail($username, $password);
+                Validate::sanitize($username, 'email',$dVueError);
+                Validate::sanitize($password, 'string',$dVueError);
+                if(!empty($dVueError)) {
+                    global $twig;
+                    echo $twig->render('Log_In.html', ['dVueError' => $dVueError]);
+                    return;
+                }
 
-                Validate::sanitize($username, 'email');
-                Validate::sanitize($password, 'string');
+                $success = $userModel->loginByEmail($username, $password);
 
                 if ($success) {
                     $user = $userModel->getUserByEmail($username)[0];
                     $_SESSION['role'] = 'user';
-                    $_SESSION['id'] = '1'; // A Changer pour le vrai id d'utilisateur
+                    $_SESSION['id'] = $user['id']; 
 
                     $this->goToDevice();
                     exit();
                 } else {
                     $dVueError[] = 'Invalid email or password';
-                    echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+                    echo $twig->render('Log_In.html', ['dVueError' => $dVueError]);
                 }
             } else {
                 $userModel = new UserModel();
-                $success = $userModel->loginByUsername($username, $password);
-
                 Validate::sanitize($username, 'string');
                 Validate::sanitize($password, 'string');
+
+                $success = $userModel->loginByUsername($username, $password);
 
                 if ($success) {
                     $user = $userModel->getUserByUsername($username)[0];
                     $_SESSION['role'] = 'user';
-                    $_SESSION['id'] = '1'; // A Changer pour le vrai id d'utilisateur
+                    $_SESSION['id'] = $user['id']; 
 
                     $this->goToDevice();
                     exit();
                 } else {
                     $dVueError[] = 'Invalid username or password';
-                    echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+                    echo $twig->render('Log_In.html', ['dVueError' => $dVueError]);
                 }
             }
         } else {
             $dVueError[] = 'Please enter both username or email and password';
-            echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+            echo $twig->render('Log_In.html', ['dVueError' => $dVueError]);
         }
     }
     

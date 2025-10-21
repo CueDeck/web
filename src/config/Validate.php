@@ -4,18 +4,25 @@ namespace config;
 
 class Validate {
 
-    public static function sanitize($value, $rule) {
+    public static function sanitize(&$value, $rule, array &$dVueErreur = []) {
         switch ($rule) {
             case 'string':
-                return filter_var($value, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+                if($value != filter_var($value, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
+                    $dVueErreur[] = "code injection attempt : Enter a valid string";
+                }
+                break;
             case 'email':
-                return filter_var($value, FILTER_SANITIZE_EMAIL);
+                if($value != filter_var($value, FILTER_SANITIZE_EMAIL)) {
+                    $dVueErreur[] = "code injection attempt : Enter a valid email";
+                }
+                break;
             case 'int':
-                return filter_var($value, FILTER_SANITIZE_NUMBER_INT);
-            case 'float':
-                return filter_var($value, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
+                if($value != filter_var($value, FILTER_SANITIZE_NUMBER_INT)) {
+                    $dVueErreur[] = "code injection attempt : Enter a valid integer";
+                }
+                break;
             default:
-                return $value;
+                break;
         }
     }
 }

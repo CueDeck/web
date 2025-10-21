@@ -1,9 +1,6 @@
 body {
     font-family: Arial, sans-serif;
     background: #f4f4f4;
-    /*display: flex;
-    justify-content: center;
-    align-items: center;*/
     height: 100vh;
 }
 
@@ -12,13 +9,17 @@ body {
 .home-body {
     background-image: url('../media/blueback.png');
     background-size:contain;
+    overflow: hidden;
 }
 
 .home-container {
     text-align: center;
-    background: #ffffffcb;
-    padding: 5% 10%;
+    background: #ffffffcb;  
     border-radius: 8px;
+    margin-top: 50px;
+    margin-left: 200px;
+    margin-right: 200px;
+    margin-bottom: 50px;
     box-shadow: 5px 10px 0px rgba(0, 0, 0, 0.111);
 }
 
@@ -26,23 +27,36 @@ body {
     width: 400px;
 }
 
-.buttons {
+.home-body .buttons {
     margin-top: 2rem;
+    margin-bottom: 10rem;
 }
 
-.buttons a{
+.home-body .buttons a{
     display: inline-block;
-    margin: 0 1rem;
+    margin: 1rem 1rem;
     padding: 0.7rem 1.5rem;
     background: #0078d7;
     color: #fff;
     text-decoration: none;
+    border: none;
     border-radius: 4px;
     font-size: 1.1rem;
 }
 
+.home-body .buttons a:hover {
+    background: #005fa3;
+}
+
 
 /* Login and Sign Up  */
+
+.center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
 
 .login-container {
     background: #fff;

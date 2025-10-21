@@ -1,11 +1,13 @@
 <?php
 // DATABASE
 
+// XAMPP Database Inès
 // $dsn="mysql:host=localhost;dbname=regiemaster";
 // $user="meow";
 // $passwd="meow";
 
 
+// Main Database of Gabriel
 $dsn="mysql:host=londres.uca.local;dbname=dbgacoudelko";
 $user="gacoudelko";
 $passwd="achanger"; 
