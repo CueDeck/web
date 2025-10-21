@@ -90,14 +90,12 @@ class DeviceModel
 
     public function updateDevice(?int $id, ?int $address, string $brand, string $model, ?string $type)
     {
-        $device = new Device($id, $address, $brand, $model, $type);
-        return $this->gateway->updateDevice($device);
+        return $this->gateway->updateDevice($id, $address, $brand, $model, $type);
     }
 
-    public function addDevice(?int $id, ?int $address, string $brand, string $model, ?string $type)
+    public function addDevice(?int $address, string $brand, string $model, ?string $type)
     {
-        $device = new Device($id, $address, $brand, $model, $type);
-        return $this->gateway->insertDevice($device);
+        return $this->gateway->insertDevice($address, $brand, $model, $type);
     }
 
     public function deleteDevice(int $deviceId)

@@ -49,20 +49,18 @@ class SequenceModel
     }
 
     /**
-     * Adds a new sequence to the database.
+     * Inserts a new sequence into the database.
      *
-     * This method creates a new `Sequence` object with the given name
-     * and automatically assigns the current date as both the creation
-     * and update date. It then calls the gateway to insert the sequence
-     * into the database.
+     * This method creates a new sequence with the specified name and
+     * automatically sets the current date as both the creation and
+     * last update date. It then delegates the insertion to the gateway layer.
      *
-     * @param string $name The name of the sequence to add.
+     * @param string $name The name of the sequence to create.
      *
      * @return void
      */
-    public function addSequence($name){
-        $sequence = new Sequence(0, $name, date('Y-m-d'), date('Y-m-d'));
-        $this->gateway->addSequence($sequence);
+    public function addSequence(string $name): void{
+        $this->gateway->addSequence($name, date('Y-m-d'), date('Y-m-d'));
     }
 }
 

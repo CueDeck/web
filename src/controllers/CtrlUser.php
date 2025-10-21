@@ -101,7 +101,7 @@ class CtrlUser
 
         ### Créer le device et récupérer son ID
         $deviceModel = new DeviceModel();
-        $deviceModel->addDevice($id, $address, $brand, $model, $type);
+        $deviceModel->addDevice($address, $brand, $model, $type);
         $idDevice = $deviceModel->getLastInsertedId();
         
         ### Maintenant valider les channels avec l'ID disponible
@@ -571,7 +571,7 @@ class CtrlUser
      *
      * @return void
      */
-    public function showListSequence(array $dvueError = []): void
+    public function showListSequence(): void
     {
         global $twig;
         $model = new SequenceModel();
@@ -750,14 +750,22 @@ class CtrlUser
      *
      * @return void
      */
-    public function addSequence(array $dvueErreur = []): void
+    public function addSequence(): void
     {
+        global $twig;
+
+        $dvueErreur = [];
         $name = $_POST['name'];
-        $name = VALIDATION::sanitize($name, 'string');
+        VALIDATION::sanitize($name, 'string', $dvueErreur);
+        if (!empty($dvueErreur)) {
+            echo $twig->render('Error.html', ['dVueError' => $dvueErreur]);
+            return;
+        }
+
         $model = new SequenceModel();
         $model->addSequence($name);
         // call the view
-        $this->showListSequence($dvueErreur);  
+        $this->showListSequence();  
     }
 
 }//fin class

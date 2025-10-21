@@ -2,7 +2,6 @@
 
 namespace gateways;
 
-use entities\User;
 use config\Connection;
 use PDO;
 

@@ -3,7 +3,6 @@
 namespace gateways;
 
 use config\Connection;
-use entities\Config;
 use PDO;
 
 /**
@@ -34,13 +33,13 @@ class ConfigGateway
      * @param Config $conf The config we want to add to the DB
      * @return bool If the insert was successfully done or not
      */
-    public function insertConfig(Config $conf) : bool
+    public function insertConfig(int $scene, int $canal, int $value) : bool
     {
         $query = "INSERT INTO Configuration (scene, canal, value) VALUE (:scene, :canal, :value)";
         $parameters = [
-            ':scene' => [$conf->getScene(), PDO::PARAM_INT],
-            ':canal' => [$conf->getCanal(), PDO::PARAM_INT],
-            ':value' => [$conf->getValue(), PDO::PARAM_INT],
+            ':scene' => [$scene, PDO::PARAM_INT],
+            ':canal' => [$canal, PDO::PARAM_INT],
+            ':value' => [$value, PDO::PARAM_INT],
         ];
 
         return $this->con->executeQuery($query, $parameters);
@@ -75,13 +74,13 @@ class ConfigGateway
         return $this->con->getResults();
     }
 
-    public function upDateConf(Config $conf) : bool
+    public function upDateConf(int $scene, int $canal, int $value) : bool
     {
         $query = "UPDATE Configuration SET value = :value WHERE scene = :scene and canal = :canal";
         $params = [
-            ':scene' => [$conf->getScene(), PDO::PARAM_INT],
-            ':canal' => [$conf->getCanal(), PDO::PARAM_INT],
-            ':value' => [$conf->getValue(), PDO::PARAM_INT]
+            ':scene' => [$scene, PDO::PARAM_INT],
+            ':canal' => [$canal, PDO::PARAM_INT],
+            ':value' => [$value, PDO::PARAM_INT]
         ];
 
         return $this->con->executeQuery($query, $params);

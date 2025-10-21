@@ -3,7 +3,6 @@
 namespace gateways;
 
 use config\Connection;
-use entities\Device;
 use PDO;
 
 /**
@@ -81,15 +80,15 @@ class DeviceGateway
      * @param Device $device the device we want to update
      * @return bool if the query was executed
      */
-    public function updateDevice(Device $device): bool
+    public function updateDevice(?int $id, ?int $address, string $brand, string $model, ?string $type): bool
     {
         $query = "UPDATE `Device` SET model = :model, brand = :brand, type = :type, address = :address WHERE id = :id";
         $parameters = [
-            ':id' => [$device->getId(), PDO::PARAM_INT],
-            ':model'   => [$device->getModel(), PDO::PARAM_STR],
-            ':brand'   => [$device->getBrand(), PDO::PARAM_STR],
-            ':type'    => [$device->getType(), $device->getType() ? PDO::PARAM_STR : PDO::PARAM_NULL],
-            ':address' => [$device->getAddress(), $device->getAddress() ? PDO::PARAM_INT : PDO::PARAM_NULL],
+            ':id' => [$id, PDO::PARAM_INT],
+            ':model'   => [$model, PDO::PARAM_STR],
+            ':brand'   => [$brand, PDO::PARAM_STR],
+            ':type'    => [$type, $type ? PDO::PARAM_STR : PDO::PARAM_NULL],
+            ':address' => [$address, $address ? PDO::PARAM_INT : PDO::PARAM_NULL],
         ];
 
         return $this->con->executeQuery($query, $parameters);
@@ -100,13 +99,13 @@ class DeviceGateway
      * @param Device $device The device we want to add to the DB
      * @return bool If the insert was successfully done or not
      */
-    public function insertDevice(Device $device) {
+    public function insertDevice(?int $address, string $brand, string $model, ?string $type) {
         $query = "INSERT INTO `Device`(`model`, `brand`, `type`, `address`) VALUES (:model, :brand, :type, :address)";
         $parameters = [
-            ':model' => [$device->getModel(), PDO::PARAM_STR],
-            ':brand' => [$device->getBrand(), PDO::PARAM_STR],
-            ':type' => [$device->getType(), $device->getType() == null ? PDO::PARAM_NULL : PDO::PARAM_STR],
-            ':address' => [$device->getAddress(), $device->getType() == null ? PDO::PARAM_NULL : PDO::PARAM_INT],
+            ':model' => [$model, PDO::PARAM_STR],
+            ':brand' => [$brand, PDO::PARAM_STR],
+            ':type' => [$type, $type == null ? PDO::PARAM_NULL : PDO::PARAM_STR],
+            ':address' => [$address, $address == null ? PDO::PARAM_NULL : PDO::PARAM_INT],
         ];
 
         return $this->con->executeQuery($query, $parameters);

@@ -33,8 +33,7 @@ class ConfigModel
     }
 
     public function addConf(int $scene, int $canal, int $value): bool{
-        $conf = new Config($scene, $canal, $value);
-        return $this->gateway->insertConfig($conf);
+        return $this->gateway->insertConfig($scene, $canal, $value);
     }
 
     public function deleteConf(int $scene, int $canal): bool{
@@ -57,7 +56,7 @@ class ConfigModel
     }
 
     public function upDateConf(int $scene, int $canal, int $value) : bool{
-        return $this->gateway->upDateConf($conf);
+        return $this->gateway->upDateConf($scene, $canal, $value);
     }
 
     public function getNbConf(int $idScene) : int{

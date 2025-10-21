@@ -3,7 +3,6 @@
 namespace gateways;
 
 use config\Connection;
-use entities\Channel;
 use PDO;
 
 class ChannelGateway {
@@ -35,33 +34,48 @@ class ChannelGateway {
     }
 
     /**
-     * @param Channel $channel the channel we want to update
-     * @return bool if the query was executed
+     * Updates an existing channel record in the database.
+     *
+     * This method modifies the channel type and technical flag
+     * for the specified channel identified by its ID and channel number.
+     *
+     * @param int    $id           The ID of the related entity (e.g., fixture or device).
+     * @param int    $num          The channel number to update.
+     * @param string $channelType  The new type of the channel.
+     * @param bool   $isTechnical  Whether the channel is technical (true) or functional (false).
+     * @return bool  True if the query was executed successfully, false otherwise.
      */
-    public function updateChannel(Channel $channel, int $id, int $num): bool {
+    public function updateChannel(int $id, int $num, string $channelType, bool $isTechnical): bool {
         $query = "UPDATE `Channel` SET type = :type, isTechnical = :isTechnical WHERE id = :id AND numChannel = :numChannel";
         $parameters = [
             ':id' => [$id, PDO::PARAM_INT],
             ':numChannel' => [$num, PDO::PARAM_INT],
-            ':type' => [$channel->getType(), PDO::PARAM_STR],
-            ':isTechnical' => [$channel->getIsTechnical(), PDO::PARAM_BOOL],
+            ':type' => [$channelType, PDO::PARAM_STR],
+            ':isTechnical' => [$isTechnical, PDO::PARAM_BOOL],
         ];
 
         return $this->con->executeQuery($query, $parameters);
     }
 
     /**
-     * Implies that a verification was made before calling the function
-     * @param Channel $channel The channel we want to add to the DB
-     * @return int The ID of the inserted channel
+     * Inserts a new channel record into the database.
+     *
+     * This method assumes that the input parameters have been validated beforehand.
+     * It adds a new channel associated with a given entity and returns its generated ID.
+     *
+     * @param int    $id           The ID of the related entity (e.g., fixture or device).
+     * @param int    $num          The channel number.
+     * @param string $channelType  The type of the channel.
+     * @param bool   $isTechnical  Whether the channel is technical (true) or functional (false).
+     * @return int   The ID of the newly inserted channel.
      */
-    public function insertChannel(Channel $channel): int {
+    public function insertChannel(int $id, int $num, string $channelType, bool $isTechnical): int {
         $query = "INSERT INTO `Channel`(`id`, `numChannel`, `type`, `isTechnical`) VALUES (:id, :numChannel, :type, :isTechnical)";
         $parameters = [
-            ':id' => [$channel->getId(), PDO::PARAM_INT],
-            ':numChannel' => [$channel->getNumChannel(), PDO::PARAM_INT],
-            ':type' => [$channel->getType(), PDO::PARAM_STR],
-            ':isTechnical' => [$channel->getIsTechnical(), PDO::PARAM_BOOL],
+            ':id' => [$id, PDO::PARAM_INT],
+            ':numChannel' => [$num, PDO::PARAM_INT],
+            ':type' => [$channelType, PDO::PARAM_STR],
+            ':isTechnical' => [$isTechnical, PDO::PARAM_BOOL],
         ];
 
         $this->con->executeQuery($query, $parameters);

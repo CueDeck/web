@@ -1,6 +1,6 @@
 <?php
-
 namespace controller;
+
 class FrontController{
     public $router;
 
