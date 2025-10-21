@@ -84,6 +84,7 @@ class CtrlUser
     public function addDevice(): void
     {
         $id = NULL;
+        $dVueError = [];
         $model = $_POST['model'];
         $brand = $_POST['brand'];
         $type = $_POST['type'] ?? NULL;
@@ -94,6 +95,7 @@ class CtrlUser
         $channelTypes = $_POST['channelTypes'] ?? [];
         $channelTechnical = $_POST['channelTechnical'] ?? [];
 
+        var_dump($brand);
         Validation::val_formDevice($model, $brand, $type, $address, $dVueError);
         if(!empty($dVueError)) {
             global $twig;
@@ -122,9 +124,6 @@ class CtrlUser
             }
         }
         
-        $deviceModel->addDevice($device);
-        // Ajout du canal
-        // Grégoire oublie pas stp
         $this->showDevices(['page' => 1]);
     }
 
@@ -168,7 +167,7 @@ class CtrlUser
 
     public function updateDevice(array $params): void
     {
-        $dvueErreur = [];
+        $dVueError = [];
         $id = $params['id'];
         $model = $_POST['model'];
         $brand = $_POST['brand'];
@@ -253,13 +252,13 @@ class CtrlUser
         // Validation
         if (!$deviceId || !$channel1Num || !$channel2Num) {
             $dVueError[] = "Données invalides pour l'échange de channels.";
-            $this->updateDeviceForm($deviceId, $dVueError);
+            $this->updateDeviceForm(['id' => $deviceId]);
             return;
         }
         
         if ($channel1Num === $channel2Num) {
             $dVueError[] = "Impossible d'échanger un channel avec lui-même.";
-            $this->updateDeviceForm($deviceId, $dVueError);
+            $this->updateDeviceForm(['id' => $deviceId]);
             return;
         }
         
@@ -282,7 +281,7 @@ class CtrlUser
             
             if (!$channel1 || !$channel2) {
                 $dVueError[] = "Un ou plusieurs channels non trouvés.";
-                $this->updateDeviceForm($deviceId, $dVueError);
+                $this->updateDeviceForm(['id' => $deviceId]);
                 return;
             }
             
@@ -306,12 +305,12 @@ class CtrlUser
             $dVueError[] = "Erreur lors de l'échange des channels : " . $e->getMessage();
         }
         
-        $this->updateDeviceForm($deviceId, $dVueError);
+        $this->updateDeviceForm(['id'=> $deviceId]);
     }
 
     public function exportDeviceConfig(array $params): void
     {
-        $deviceId = isset($_REQUEST['deviceId']) ? (int)$_REQUEST['deviceId'] : null;
+        $deviceId = isset($params['id']) ? (int)$params['id'] : null;
         
         if (!$deviceId) {
             $dVueError[] = "ID de device invalide pour l'export.";

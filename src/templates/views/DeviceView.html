@@ -35,7 +35,7 @@
             <div class="device-actions">
                 <a href="{{ path }}/user/{{ userId }}/change/updateDeviceForm/{{ device.getId() }}"><button>📝</button></a>
                 <a href="{{ path }}/user/{{ userId }}/change/deleteDevice/{{ device.getId() }}"><button>🗑️</button></a>
-                <a href="index.php?action=exportDeviceConfig&deviceId={{device.getId()}}" 
+                <a href="{{ path }}/user/{{ userId}}/change/exportDeviceConfig/{{ device.getId() }}" 
                        class="device_button" title="Exporter la configuration">📥</a>
             </div>
             <div class="device-details">
