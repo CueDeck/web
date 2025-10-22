@@ -1,14 +1,23 @@
 <?php
-use controller\Controller;
+
+//chargement config
 require_once __DIR__ . '/config/config.php';
 
 require __DIR__ . '/vendor/autoload.php';
+require __DIR__ . '/vendor/altoRouter.php';
 
+use controller\FrontController;
+
+
+
+//twig
 $loader = new \Twig\Loader\FilesystemLoader('templates/views');
-$twig = new \Twig\Environment($loader, [
+$twig   = new \Twig\Environment($loader, [
     'cache' => false,
-    'debug' => true
 ]);
 
+$scriptName = dirname($_SERVER['SCRIPT_NAME']); // ex: /~elchieze/php/src
+$path = rtrim($scriptName, '/');
 
-$cont = new Controller();
+$cont = new FrontController();
+

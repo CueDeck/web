@@ -28,9 +28,78 @@ class DeviceModel
                 $value['id'],
                 $value['address'],
                 $value['brand'],
-                $value['model']
+                $value['model'],
+                $value['type']
             );
         }
         return $devices;
+    }
+
+    public function getDeviceById(int $id): Device
+    {
+        $result = $this->gateway->selectById($id)[0];
+        return new Device($result['id'],
+            $result['address'],
+            $result['brand'],
+            $result['model'],
+            $result['type']);
+    }
+
+    public function searchDevice($arg):array
+    {
+        $result = $this->gateway->searchDevice($arg);
+        $devices = [];
+        foreach ($result as $value)
+        {
+            $devices[] = new Device(
+                $value['id'],
+                $value['address'],
+                $value['brand'],
+                $value['model'],
+                $value['type']
+            );
+        }
+        return $devices;
+    }
+
+    public function getDevicesByPage($offset, $limit):array
+    {
+        $result = $this->gateway->selectDevicesByPage($offset, $limit);
+        $devices = [];
+        foreach ($result as $value)
+        {
+            $devices[] = new Device(
+                $value['id'],
+                $value['address'],
+                $value['brand'],
+                $value['model'],
+                $value['type']
+            );
+        }
+        return $devices;
+    }
+
+    public function getNbDevices():int {
+        return $this->gateway->getNbDevices();
+    }
+
+    public function getLastInsertedId(): int
+    {
+        return $this->gateway->getLastInsertedId();
+    }
+
+    public function updateDevice(?int $id, ?int $address, string $brand, string $model, ?string $type)
+    {
+        return $this->gateway->updateDevice($id, $address, $brand, $model, $type);
+    }
+
+    public function addDevice(?int $address, string $brand, string $model, ?string $type)
+    {
+        return $this->gateway->insertDevice($address, $brand, $model, $type);
+    }
+
+    public function deleteDevice(int $deviceId)
+    {
+        return $this->gateway->deleteDevice($deviceId);
     }
 }

@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}List of Devices{% endblock %}
+
+{% block body %}
+<h2 align="center">Adding a new device</h2>
+
+<a href="{{ path }}/user/{{ userId }}/showDevices"><button class="special_button"><-</button></a>
+<div align="center">
+    {% if dVueError is not empty %}
+        {% for error in dVueError %}
+            <li style="color:red"> {{ error }}</li>
+        {% endfor %}
+    {% endif %}
+    <form method="post" name="deviceForm" id="deviceForm" action="{{ path }}/user/{{ userId }}/addDevice">
+        <table>
+            <tr>
+                <td>Model</td>
+                <td>
+                    <input name="model" type="text" size="20" required/>
+                </td>
+            </tr>
+            <tr>
+                <td>Brand</td>
+                <td>
+                    <input name="brand" type="text" size="20" required/>
+                </td>
+            </tr>
+            <tr>
+                <td>Type</td>
+                <td>
+                    <input name="type" type="text" size="20"/>
+                </td>
+            </tr>
+            <tr>
+                <td>Address</td>
+                <td>
+                    <input name="address" type="text" size="3" />
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2"><hr><strong>### Channels Configuration</strong></td>
+            </tr>
+            <tr>
+                <td>Number of Channels</td>
+                <td>
+                    <input name="numChannels" type="number" min="0" max="32" value="1" onchange="generateChannelFields()" />
+                </td>
+            </tr>
+        </table>
+        
+        <!-- ### Section dynamique pour les channels -->
+        <div id="channelsContainer">
+            <table id="channelsTable">
+                <!-- Les champs de channels seront générés ici par JavaScript -->
+            </table>
+        </div>
+        <table>
+            <tr>
+                <td><input type="submit" value="Send" class="special_button"/></td>
+                <td><input type="reset" value="Reset" class="special_button"/></td>
+                <td>
+                    <input type="button" value="Delete" onclick="clearForm(this.form);" class="special_button"/>
+                </td>
+            </tr>
+        </table>
+    </form>
+</div>
+
+<script>
+function generateChannelFields() {
+    const numChannels = parseInt(document.querySelector('input[name="numChannels"]').value);
+    const container = document.getElementById('channelsTable');
+    
+    // Clear container
+    container.innerHTML = '';
+    
+    if (numChannels > 0) {
+        let html = '<tr><td colspan="2"><strong>Channel Details:</strong></td></tr>';
+        
+        for (let i = 1; i <= numChannels; i++) {
+            html += `
+                <tr>
+                    <td>Channel ${i} Type</td>
+                    <td>
+                        <select name="channelTypes[]" required>
+                            <option value="R">Rouge (R)</option>
+                            <option value="G">Vert (G)</option>
+                            <option value="B">Bleu (B)</option>
+                            <option value="clignotement">Clignotement</option>
+                            <option value="puissance_lumineuse">Puissance Lumineuse</option>
+                            <option value="moteur_tournant">Moteur Tournant</option>
+                            <option value="montant">Montant</option>
+                            <option value="descendant">Descendant</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Channel ${i} Technical</td>
+                    <td>
+                        <input type="hidden" name="channelTechnical[${i-1}]" value="0" />
+                        <input name="channelTechnical[${i-1}]" type="checkbox" value="1" />
+                    </td>
+                </tr>
+            `;
+        }
+        container.innerHTML = html;
+    }
+}
+
+function clearForm(form) {
+    form.reset();
+    generateChannelFields();
+}
+
+// Générer les champs par défaut au chargement
+document.addEventListener('DOMContentLoaded', function() {
+    generateChannelFields();
+});
+</script>
+{% endblock %}
