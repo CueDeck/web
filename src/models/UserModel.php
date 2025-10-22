@@ -129,6 +129,10 @@ class UserModel{
         return $_SESSION['role'] == 'user';
     }
 
+    public function asGoodId(int $id): bool {
+        return $_SESSION['id'] == $id;
+    }
+
     /**
      * Gets a user by their email.
      *

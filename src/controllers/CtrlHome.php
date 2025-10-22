@@ -154,5 +154,13 @@ class CtrlHome{
             echo $twig->render('Log_In.html', ['dVueError' => $dVueError]);
         }
     }
+
+    public function logout(): void {
+        session_unset();
+        session_destroy();
+        $_SESSION = [];
+        header('Location:' . $GLOBALS['path'] . '/');
+        exit();
+    }
     
 }

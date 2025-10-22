@@ -51,9 +51,17 @@ class FrontController{
 
             // Validation de l'action a faire
             switch ($controller){
+                case 'CtrlAdmin':
+                    $model = new \models\UserModel();
+                    if (!$model->isAdmin() || !$model->asGoodId($match['params']['userId'])) {
+                        $dVueError[] = 'Accès refusé';
+                        echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+                        return;
+                    }
+                    break;
                 case 'CtrlUser':
                     $model = new \models\UserModel();
-                    if ($model->isUser() == false){
+                    if (!$model->isUser() || !$model->asGoodId($match['params']['userId'])) {
                         $dVueError[] = 'Accès refusé';
                         echo $twig->render('Error.html', ['dVueError' => $dVueError]);
                         return;
