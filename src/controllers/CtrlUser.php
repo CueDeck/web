@@ -230,6 +230,21 @@ class CtrlUser
         $this->showDevices(['page' => 1]);
     }
 
+    /**
+     * Swaps the configuration of two channels within the same device.
+     *
+     * This method retrieves channel data from the POST request, validates the input,
+     * and exchanges the type and technical properties between two specified channels
+     * of a device. The swap operation is performed by temporarily storing one channel's
+     * data while updating both channels through the ChannelModel. If validation fails
+     * or channels are not found, appropriate error messages are displayed and the
+     * update form is re-rendered.
+     *
+     * Global variables used:
+     * - $twig : Twig environment used for rendering templates.
+     *
+     * @return void
+     */
     public function swapChannels(): void
     {
         global $twig;
@@ -291,6 +306,24 @@ class CtrlUser
         $this->updateDeviceForm(['id'=> $deviceId]);
     }
 
+    /**
+     * Exports a device configuration to a downloadable JSON file.
+     *
+     * This method retrieves a device and its associated channels from the database,
+     * formats the data into a structured JSON export format, and sends it to the
+     * browser as a downloadable file. The export includes device information
+     * (model, brand, type, address), all channel configurations, and metadata
+     * about the export process. If the device is not found or an error occurs,
+     * appropriate error messages are displayed and the user is redirected to
+     * the device list.
+     *
+     * @param array $params An associative array containing the device ID ('id').
+     *
+     * Global variables used:
+     * - HTTP headers are set to force file download with proper JSON formatting.
+     *
+     * @return void
+     */
     public function exportDeviceConfig(array $params): void
     {
         $deviceId = isset($params['id']) ? (int)$params['id'] : null;
@@ -354,11 +387,11 @@ class CtrlUser
             $filename = preg_replace('/[^a-zA-Z0-9._-]/', '_', $filename);
             
             // Headers pour téléchargement
-            header('Content-Type: application/json');
-            header('Content-Disposition: attachment; filename="' . $filename . '"');
-            header('Content-Length: ' . strlen($jsonData));
-            header('Cache-Control: no-cache, must-revalidate');
-            header('Expires: Sat, 26 Jul 1997 05:00:00 GMT');
+            header('Content-Type: application/json'); // Indique au navigateur qu'il s'agit d'un fichier JSON à télécharger
+            header('Content-Disposition: attachment; filename="' . $filename . '"');// Force le téléchargement avec le nom de fichier spécifié
+            header('Content-Length: ' . strlen($jsonData));// Indique la taille du contenu (utile pour la progression du téléchargement)
+            header('Cache-Control: no-cache, must-revalidate');// Empêche la mise en cache du fichier
+            header('Expires: Sat, 26 Jul 1997 05:00:00 GMT');// Date d'expiration dans le passé
             
             // Sortir le JSON
             echo $jsonData;
