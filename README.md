@@ -77,6 +77,8 @@ UserGateway --> Connexion
 ```
 ## Répartition des actions métiers
 ### Gabriel CHATAIGNER
+- Affichage des Sequence
+- Ajouter une Sequence
 ### Eliot CHIEZE
 - Afficher les scnenes enregistrés dans la BDD
 - Ajouter une scene dans la BDD
