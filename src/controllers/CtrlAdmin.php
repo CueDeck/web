@@ -3,10 +3,33 @@ namespace controller;
 
 use models\UserModel;
 
+
+/**
+ * Controller class for administrative user management.
+ *
+ * This controller handles operations such as deleting users,
+ * changing passwords, displaying users, and rendering forms
+ * related to user administration. All methods use the Twig
+ * template engine to render views and interact with the UserModel.
+ * 
+ * @author Eliot CHIEZE
+ */
 class CtrlAdmin{
     public function __construct(){
     }
 
+
+    /**
+     * Deletes a user from the database.
+     *
+     * This method retrieves the user by ID from the provided parameters.
+     * If the user exists, it deletes the user and redirects to the user list page.
+     * If the user does not exist, it renders an error page.
+     *
+     * @param array $params Associative array containing 'idUser' => the ID of the user to delete.
+     *
+     * @return void
+     */
     public function deleteUser(array $params): void {
         global $twig;
         $dVueError = [];
@@ -25,6 +48,19 @@ class CtrlAdmin{
         }
     }
 
+
+    /**
+     * Changes the password of an existing user.
+     *
+     * This method retrieves the user by ID and updates their password
+     * with a hashed version of the new password provided in POST data.
+     * After a successful update, it redirects to the user list page.
+     * If the user does not exist, it renders an error page.
+     *
+     * @param array $params Associative array containing 'idUser' => the ID of the user to update.
+     *
+     * @return void
+     */
     public function changePwd(array $params): void {
         global $twig;
         $dVueError = [];
@@ -44,6 +80,19 @@ class CtrlAdmin{
         }
     }
 
+
+    /**
+     * Displays a paginated list of users.
+     *
+     * This method calculates the offset based on the page number
+     * and retrieves a limited set of users for that page.
+     * It also calculates the total number of pages and renders
+     * the user list template with pagination data.
+     *
+     * @param array $params Associative array that may contain 'page' => the current page number.
+     *
+     * @return void
+     */
     public function showUsers(array $params): void {
         global $twig;
 
@@ -59,6 +108,17 @@ class CtrlAdmin{
         echo $twig->render('AdminShowUsers.html', ['users' => $users, 'page' => $page, 'totalPages' => $totalPages]);
     }
 
+
+    /**
+     * Displays the form to change a user's password.
+     *
+     * This method retrieves the user by ID and renders the password
+     * change form. If the user does not exist, an error page is rendered.
+     *
+     * @param array $params Associative array containing 'idUser' => the ID of the user.
+     *
+     * @return void
+     */
     public function changePwdForm(array $params): void {
         global $twig;
         $dVueError = [];

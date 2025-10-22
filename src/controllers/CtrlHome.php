@@ -155,6 +155,16 @@ class CtrlHome{
         }
     }
 
+
+    /**
+     * Logs out the current user and ends the session.
+     *
+     * This method clears all session data, destroys the session,
+     * resets the $_SESSION superglobal, and redirects the user
+     * to the homepage.
+     *
+     * @return void
+     */
     public function logout(): void {
         session_unset();
         session_destroy();
