@@ -53,7 +53,7 @@ class FrontController{
             switch ($controller){
                 case 'CtrlAdmin':
                     $model = new \models\UserModel();
-                    if (!$model->isAdmin() || !$model->asGoodId($match['params']['userId'])) {
+                    if (!$model->isAdmin()) {
                         $dVueError[] = 'Accès refusé';
                         echo $twig->render('Error.html', ['dVueError' => $dVueError]);
                         return;

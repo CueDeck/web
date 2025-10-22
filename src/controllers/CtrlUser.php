@@ -728,11 +728,11 @@ class CtrlUser
      *
      * @return void
      */
-    public function goToAddSequence($dVueError): void
+    public function goToAddSequence(): void
     {
         global $twig;
         // Call the view
-        echo $twig->render('AddSequenceView.html', ['dVueError' => $dVueError] );
+        echo $twig->render('AddSequenceView.html', [] );
     }
 
     /**
