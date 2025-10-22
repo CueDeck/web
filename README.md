@@ -84,14 +84,22 @@ UserGateway --> Connexion
 - Supprimer une scene
 - Supprimer un User
 - Modifier le mot de passe d'un utilisateur
-### Mathis COQUART
+### Mathis COQUARD
+- Afficher les configurations enregistrés dans la BDD en fonction de la scène à laquelle elle appartient
+- Ajouter une configuration dans la BDD en fonction de sa scène
+- Supprimer une configuration de la BDD en fonction de sa scène et son canal
+- Modifier la valeur d'une configuration de la BDD en fonction de sa scène et son canal
 ### Gabriel COUDEL-KOUMBA
 - Afficher les appareils enregistrés dans la BDD
 - Rechercher un appareils par sa référence de modèle ou par sa marque
 - Supprimer un appareil de la BDD
+- Ajouter un appareil
+- Modifier les valeurs d'un appareil
 ### Inès DELINAC
 - Inscription d'un utilisateur
 - Connexion d'un utilisateur
 ### Grégoire FORTUNÉ
 - Échanger un channel avec un Ajouter
 - Exporter un device en json
+- Ajouter un appareil
+- Modifier les valeurs d'un appareil
