@@ -303,13 +303,13 @@ namespace BDD{
 namespace Fabrique {
     class IFabrique{
         <<interface>>
-        + convertSequence(sequence : string) : Sequence
-        + convertScene(scene : string) : Scene
-        + convertDevice(device : string) : Device
-        + convertCanal(canal : string) : Canal
-        + convertUser(user : string) : User
-        + convertCheckListe(checkListe : string) : CheckListe
-        + convertTask(task : string) : Task
+        + convertSequence(sequence : string[ ]) : Sequence[ ]
+        + convertScene(scene : string[ ]) : Scene[ ]
+        + convertDevice(device : string[ ]) : Device
+        + convertCanal(canal : string[ ]) : Canal[ ]
+        + convertUser(user : string[ ]) : User[ ]
+        + convertCheckListe(checkListe : string[ ]) : CheckListe[ ]
+        + convertTask(task : string[ ]) : Task[ ]
     }
 
     class FabriqueFromBDD{
