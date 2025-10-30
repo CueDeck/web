@@ -498,6 +498,7 @@ ConnectionAPI ..|> Connection
 IController ..> IModel
 IController ..> Validation
 @enduml
+```
 
 ## Répartition des actions métiers
 ### Gabriel CHATAIGNER
