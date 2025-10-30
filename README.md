@@ -1,8 +1,7 @@
 # Php
 
 ## Diagramme de classes
-```mermaid
-classDiagram
+@startuml
 namespace entity {
     class Canal{
         - id : int
@@ -497,8 +496,8 @@ ConnectionAPI ..|> Connection
 
 IController ..> IModel
 IController ..> Validation
+@enduml
 
-```
 ## Répartition des actions métiers
 ### Gabriel CHATAIGNER
 - Affichage des Sequence
