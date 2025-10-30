@@ -226,21 +226,29 @@ namespace Model {
     }
 }
 
-namespace BDD{
+namespace Gateway{
     class Gateway{
+        <<interface>>
+        
+        + selectByPage(offset : int, limit : int)
+        + countElement() : int
+        + selectById(id: int) : array
+    }
+
+    class GatewayBDD{
         <<abstract>>
         - co : Connection
 
-        + Gateway(co : Connection)
+        + GatewayBDD(co : Connection)
         + selectByPage(offset: int, limit : int) : array
         + countElement() : int
         + selectById(id: int) : array
     }
 
-    class SceneGateway{
+    class SceneGatewayBDD{
         - co : Connection
 
-        + SceneGateway(co : Connection)
+        + SceneGatewayBDD(co : Connection)
         + selectByPage(offset: int, limit : int) : array
         + countElement() : int
         + selectById(id: int) : array
@@ -249,10 +257,10 @@ namespace BDD{
         + deleteScene(id : int) : bool
     }
 
-    class DeviceGateway{
+    class DeviceGatewayBDD{
         - co : Connection
 
-        + DeviceGateway(co : Connection)
+        + DeviceGatewayBDD(co : Connection)
         + selectByPage(offset: int, limit : int) : array
         + countElement() : int
         + selectById(id: int) : array
@@ -262,10 +270,10 @@ namespace BDD{
         + deleteDevice(id : int) : bool
     }
 
-    class SequenceGateway{
+    class SequenceGatewayBDD{
         - co : Connection
 
-        + SequenceGateway(co : Connection)
+        + SequenceGatewayBDD(co : Connection)
         + selectByPage(offset: int, limit : int) : array
         + countElement() : int
         + selectById(id: int) : array
@@ -275,10 +283,10 @@ namespace BDD{
         + getLastScene() : int
     }
 
-    class CanalGateway{
+    class CanalGatewayBDD{
         - co : Connection
 
-        + CanalGateway(co : Connection)
+        + CanalGatewayBDD(co : Connection)
         + selectByPage(offset: int, limit : int) : array
         + countElement() : int
         + selectById(id: int) : array
@@ -287,10 +295,83 @@ namespace BDD{
         + deleteCanal(id  : int) : bool
     }
 
-    class UserGateway{
+    class UserGatewayBDD{
         - co : Connection
 
-        + CanalGateway(co : Connection)
+        + CanalGatewayBDD(co : Connection)
+        + selectByPage(offset: int, limit : int) : array
+        + countElement() : int
+        + selectById(id: int) : array
+        + selectByUserName(username : string) : array
+        + insertUser(username : string, email : string, password : string, isAdmin : bool) : bool
+        + updatePasswordById(id : int, password : string) : bool
+        + deleteUser(id : int) : bool
+    }
+
+    class GatewayAPI{
+        <<abstract>>
+        - co : Connection
+
+        + GatewayAPI(co : Connection)
+        + selectByPage(offset: int, limit : int) : array
+        + countElement() : int
+        + selectById(id: int) : array
+    }
+
+    class SceneGatewayAPI{
+        - co : Connection
+
+        + SceneGatewayAPI(co : Connection)
+        + selectByPage(offset: int, limit : int) : array
+        + countElement() : int
+        + selectById(id: int) : array
+        + insertScene(name : string, date : string, duree : int, fadein : int, fadeout : int, intensite : int) : bool
+        + updateScene(id : int, name : string, date : string, duree : int, fadein : int, fadeout : int, intensite : int) : bool
+        + deleteScene(id : int) : bool
+    }
+
+    class DeviceGatewayAPI{
+        - co : Connection
+
+        + DeviceGatewayAPI(co : Connection)
+        + selectByPage(offset: int, limit : int) : array
+        + countElement() : int
+        + selectById(id: int) : array
+        + searchDevice(arg : string) : array
+        + updateDevice(id: int, address : int, brand : string, model : string) : bool
+        + insertDevice(address : int, brand : string, model : string) : bool
+        + deleteDevice(id : int) : bool
+    }
+
+    class SequenceGatewayAPI{
+        - co : Connection
+
+        + SequenceGatewayAPI(co : Connection)
+        + selectByPage(offset: int, limit : int) : array
+        + countElement() : int
+        + selectById(id: int) : array
+        + insertSequence(name: string, dateCreation : string, dateLastModif : string) : bool
+        + updateSequence(id : int, name: string, dateCreation : string, dateLastModif : string) : bool
+        + deleteSequence(id : int) : bool
+        + getLastScene() : int
+    }
+
+    class CanalGatewayAPI{
+        - co : Connection
+
+        + CanalGatewayAPI(co : Connection)
+        + selectByPage(offset: int, limit : int) : array
+        + countElement() : int
+        + selectById(id: int) : array
+        + insertCanal(id : int, numCanal : int, typeCanal : string, isTechnical : bool) : bool
+        + updateCanal(id : int, numCanal : int, typeCanal : string, isTechnical : bool) : bool
+        + deleteCanal(id  : int) : bool
+    }
+
+    class UserGatewayAPI{
+        - co : Connection
+
+        + CanalGatewayAPI(co : Connection)
         + selectByPage(offset: int, limit : int) : array
         + countElement() : int
         + selectById(id: int) : array
@@ -336,11 +417,19 @@ namespace Fabrique {
 
 namespace Config {
     class Connection{
+        <<interface>>
+    }
+
+    class ConnectionBDD{
         - stmt
 
         + Connection(dsn : string, username : string, password : string)
         + executeQuery(query : string, parameters : array) : bool
         + getResults() : array
+    }
+
+    class ConnectionAPI{
+
     }
 
     class Validation{
@@ -374,11 +463,19 @@ SequenceModel ..|> IModel
 UserModel ..|> IModel
 CheckListeModel ..|> IModel
 
-SceneGateway ..|> Gateway
-DeviceGateway ..|> Gateway
-SequenceGateway ..|> Gateway
-CanalGateway ..|> Gateway
-UserGateway ..|> Gateway
+
+GatewayBDD ..|> Gateway
+GatewayAPI ..|> Gateway
+SceneGatewayBDD ..|> GatewayBDD
+DeviceGatewayBDD ..|> GatewayBDD
+SequenceGatewayBDD ..|> GatewayBDD
+CanalGatewayBDD ..|> GatewayBDD
+UserGatewayBDD ..|> GatewayBDD
+SceneGatewayAPI ..|> GatewayAPI
+DeviceGatewayAPI ..|> GatewayAPI
+SequenceGatewayAPI ..|> GatewayAPI
+CanalGatewayAPI ..|> GatewayAPI
+UserGatewayAPI ..|> GatewayAPI
 
 FabriqueFromBDD .. |> IFabrique
 FabriqueFromAPI ..|> IFabrique
@@ -394,6 +491,9 @@ IModel ..> IFabrique
 IModel ..> Gateway
 
 Gateway --> Connection
+
+ConnectionBDD ..|> Connection
+ConnectionAPI ..|> Connection
 
 IController ..> IModel
 IController ..> Validation
