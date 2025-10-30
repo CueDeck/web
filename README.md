@@ -7,6 +7,7 @@ namespace entity {
     class Canal{
         - id : int
         - numChannel : int
+        - value : int
         - type : string
         - isTechnical : bool
 
