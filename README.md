@@ -393,7 +393,7 @@ IFabrique ..> User
 IModel ..> IFabrique
 IModel ..> Gateway
 
-Gateway ..> Connection
+Gateway --> Connection
 
 IController ..> IModel
 IController ..> Validation
