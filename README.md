@@ -477,7 +477,7 @@ SequenceGatewayAPI ..|> GatewayAPI
 CanalGatewayAPI ..|> GatewayAPI
 UserGatewayAPI ..|> GatewayAPI
 
-FabriqueFromBDD .. |> IFabrique
+FabriqueFromBDD ..|> IFabrique
 FabriqueFromAPI ..|> IFabrique
 
 IFabrique ..> Canal
