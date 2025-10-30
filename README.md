@@ -1,7 +1,8 @@
 # Php
 
 ## Diagramme de classes
-```@startuml
+```plantuml
+@startuml
 namespace entity {
     class Canal{
         - id : int
