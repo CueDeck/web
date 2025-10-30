@@ -11,7 +11,7 @@ namespace entity {
         - type : string
         - isTechnical : bool
 
-        + Channel(id : int, numChannel : int, type : string, isTechnical : bool)
+        + Channel(id : int, numChannel : int, value : int, type : string, isTechnical : bool)
     }
 
     class Device{
