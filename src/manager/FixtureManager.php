@@ -1,5 +1,4 @@
-﻿<?php
-
+<?php
 namespace manager;
 
 use config\Connection;
@@ -41,7 +40,7 @@ class FixtureManager
      * @return bool
      */
     public function postFixture(array $fixture) : bool {
-        if($this->gateway-post($fixture)){
+        if($this->gateway->post($fixture)){
             $fixtureId = (int) $this->gateway->getLastInsertedId();
             return $this->gateway->addToUser($_SESSION['id'], $fixtureId);
         }
