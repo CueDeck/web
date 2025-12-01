@@ -12,7 +12,8 @@ class SequenceGateway extends Gateway {
 
     public function getPaginated(int $offset, int $limit): array{
         $query = "SELECT * FROM Sequence s
-        JOIN User_sequence us on us.user_d = :userId
+        JOIN User_sequence us on us.sequence_id = s.id
+        WHERE us.user_id = :userId
         LIMIT :limit OFFSET :offset ";
         $this->co->executeQuery($query, array(
             ':offset' => array($offset, PDO::PARAM_INT),
@@ -24,7 +25,7 @@ class SequenceGateway extends Gateway {
     }
 
     public function post(array $sequence): bool{
-        $query = "INSERT INTO Sequence (id, nom, dateCreation, dateLastModif) VALUES (NULL, :nom, :dateCreation, :dateLastModif)";
+        $query = "INSERT INTO Sequence VALUES (NULL, :nom, :dateCreation, :dateLastModif)";
         return $this->co->executeQuery($query, array(
             ':nom' => array($sequence['name'], PDO::PARAM_STR),
             ':dateCreation' => array($sequence['dateCreation'], PDO::PARAM_STR),
