@@ -4,7 +4,7 @@ namespace gateways;
 use config\Connection;
 use PDO;
 
-class SequenceGateway {
+class SequenceGateway extends Gateway {
     private Connection $co;
     public function __construct(Connection $co){
         parent::__construct($co);
@@ -24,20 +24,37 @@ class SequenceGateway {
     }
 
     public function post(array $sequence): bool{
-        
-    }
-
-    public function addToUser(int $idUser, int $idSequence){
-        
-    }
-
-
-
-    public function put(int $id, array $sequence){
+        $query = "INSERT INTO Sequence (id, nom, dateCreation, dateLastModif) VALUES (NULL, :nom, :dateCreation, :dateLastModif)";
+        return $this->co->executeQuery($query, array(
+            ':nom' => array($sequence['name'], PDO::PARAM_STR),
+            ':dateCreation' => array($sequence['dateCreation'], PDO::PARAM_STR),
+            ':dateLastModif' => array($sequence['dateLastModif'], PDO::PARAM_STR)
+        ));
 
     }
 
-    public function delete(int $id){
+    public function addToUser(int $idUser, int $idSequence): bool{
+        $query = "INSERT INTO User_sequence VALUES (:userId, :sequenceId)";
+        return $this->co->executeQuery($query, [
+            ':userId' => [$idUser, PDO::PARAM_STR],
+            ':sequenceId' => [$idSequence, PDO::PARAM_STR]]);
+    }
 
+
+
+    public function put(int $id, array $sequence): bool{
+        $query = "UPDATE Sequence SET name = :name, dateCreation = :dateCreation, dateLastModif = :dateLastModif
+                WHERE id = :id";
+        return $this->co->executeQuery($query, [
+            ':name' => [$sequence['name'], PDO::PARAM_STR],
+            ':dateCreation' => [$sequence['dateCreation'], PDO::PARAM_STR],
+            ':dateLastModif' => [$sequence['dateLastModif'], PDO::PARAM_STR],
+            ':id' => [$id, PDO::PARAM_INT]]);
+    }
+
+    public function delete(int $id): bool{
+        $query = "DELETE FROM Sequence WHERE id = :id";
+        return $this->co->executeQuery($query, [
+            ':id' => [$id, PDO::PARAM_INT]]);
     }
 }

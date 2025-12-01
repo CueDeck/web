@@ -5,7 +5,6 @@ class Fixture extends Element{
     private string $model;
     private string $brand;
     private int $address;
-    private array $channels = [];
     private bool $isOn;
 
     public function __construct($id, $address, $brand, $model, $name, $isOn, $channels = [])
@@ -16,6 +15,6 @@ class Fixture extends Element{
         $this->model = $model;
         $this->name = $name;
         $this->isOn = $isOn;
-        $this->channels = $channels;
+        $this->elements = $channels;
     }
 }
