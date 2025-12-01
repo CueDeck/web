@@ -10,7 +10,7 @@ class FixtureGateway extends Gateway {
         parent::__construct($co);
     }
 
-    public function getPaginated(int $offset, int $limit): array{
+    public function getPaginated(int $userId, int $offset, int $limit): array{
         $query = "SELECT * FROM Fixture f
         JOIN Appartenir app on app.fixtureId = f.id
         WHERE app.userId = :userId
@@ -18,7 +18,7 @@ class FixtureGateway extends Gateway {
         $this->co->executeQuery($query, array(
             ':offset' => array($offset, PDO::PARAM_INT),
             ':limit' => array($limit, PDO::PARAM_INT),
-            ':userId' => [$_SESSION['id'], PDO::PARAM_INT]
+            ':userId' => [$userId, PDO::PARAM_INT]
         ));
         return $this->co->getResults();
 

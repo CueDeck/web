@@ -10,7 +10,7 @@ class SequenceGateway extends Gateway {
         parent::__construct($co);
     }
 
-    public function getPaginated(int $offset, int $limit): array{
+    public function getPaginated(int $userId, int $offset, int $limit): array{
         $query = "SELECT * FROM Sequence s
         JOIN User_sequence us on us.sequence_id = s.id
         WHERE us.user_id = :userId
@@ -18,7 +18,7 @@ class SequenceGateway extends Gateway {
         $this->co->executeQuery($query, array(
             ':offset' => array($offset, PDO::PARAM_INT),
             ':limit' => array($limit, PDO::PARAM_INT),
-            ':userId' => [$_SESSION['id'], PDO::PARAM_INT]
+            ':userId' => [$userId, PDO::PARAM_INT]
         ));
         return $this->co->getResults();
 
