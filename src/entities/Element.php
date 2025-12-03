@@ -2,15 +2,9 @@
 namespace entities;
 
 abstract class Element{
-    protected $id;
-    protected $name;
-    protected array $elements;
+    protected int $id;
 
-    public function __construct(int $id, string $name, array $elements)
-    {
-        $this->id = $id;
-        $this->name = $name;
-        $this->elements = $elements;
+    public function getId(): int {
+        return $this->id;
     }
-
 }
