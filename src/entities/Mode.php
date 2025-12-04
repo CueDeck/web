@@ -3,7 +3,7 @@ namespace entities;
 
 class Mode extends Contener {
 
-    public function __construct(int $id, string $name, string $description, array $elements = [])
+    public function __construct(int $id, string $name, array $elements = [])
     {
         parent::__construct($id, $name, $elements);
     }
