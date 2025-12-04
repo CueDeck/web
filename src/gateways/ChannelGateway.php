@@ -1,0 +1,43 @@
+<?php
+namespace gateways;
+
+use config\Connection;
+use PDO;
+
+class ChannelGateway extends Gateway {
+
+    public function __construct(Connection $co){
+        parent::__construct($co);
+    }
+
+    public function getAllChannels(int $idMode): array {
+        $query = "SELECT * FROM Channel where idMode = :idMode";
+        $this->co->executeQuery($query, [':idMode' => [$idMode, PDO::PARAM_INT]]);
+        return $this->co->getResults();
+    }
+
+    public function postChannel(int $idMode, array $channel): string|bool {
+        $query = "INSERT INTO Channel VALUES (null, :type, :isTechnical, :numChannel, :idMode)";
+        $this->co->executeQuery($query, 
+        [':type' => [$channel['type'], PDO::PARAM_STR],
+         ':isTechnical' => [$channel['isTechnical'] ?? 0, PDO::PARAM_BOOL],
+         ':numChannel' => [$channel['numChannel'], PDO::PARAM_INT],
+         ':idMode' => [$idMode, PDO::PARAM_INT]]);
+        return $this->getLastInsertedId();
+    }
+
+    public function putChannel(int $idChannel, array $channel): void {
+        $query = "UPDATE Channel SET type = :type, isTechnical = :isTechnical, numChannel = :numChannel
+            WHERE id = :idChannel";
+        $this->co->executeQuery($query, 
+        [':type' => [$channel['type'], PDO::PARAM_STR],
+         ':isTechnical' => [$channel['isTechnical'], PDO::PARAM_BOOL],
+         ':numChannel' => [$channel['numChannel'], PDO::PARAM_INT],
+         ':idChannel' => [$idChannel, PDO::PARAM_INT]]);
+    }
+
+    public function deleteChannel(int $idChannel): void {
+        $query = "DELETE FROM Channel WHERE id = :idChannel";
+        $this->co->executeQuery($query, [':idChannel' => [$idChannel, PDO::PARAM_INT]]);
+    }
+}

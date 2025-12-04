@@ -4,9 +4,9 @@ namespace entities;
 class Fixture extends Contener {
     private string $manufacturer;
     private string $reference;
-    private int $address;
+    private ?int $address;
 
-    public function __construct(int $id, string $name, string $manufacturer, string $reference, int $address, array $elements = [])
+    public function __construct(int $id, string $name, string $manufacturer, string $reference, ?int $address, array $elements = [])
     {
         parent::__construct($id, $name, $elements);
         $this->setManufacturer($manufacturer);
@@ -39,11 +39,11 @@ class Fixture extends Contener {
         $this->reference = $reference;
     }
 
-    public function getAddress(): int {
+    public function getAddress(): ?int {
         return $this->address;
     }
 
-    public function setAddress(int $address): void {
+    public function setAddress(?int $address): void {
         $this->address = $address;
     }
 
