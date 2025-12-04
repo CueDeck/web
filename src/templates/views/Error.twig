@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Error</title>
+</head>
+<body>
+    <h1>Error page!</h1>
+
+    {% if dVueError is not empty %}
+        <ul>
+        {% for value in dVueError %}
+            <li>{{value}}</li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+<p>{{value}}</p>
+
+</body>
+</html>
