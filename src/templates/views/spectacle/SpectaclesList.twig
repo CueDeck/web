@@ -1,0 +1,23 @@
+{% extends "Base.twig" %}
+
+{% block title %}Liste des spectacles{% endblock %}
+
+{% block body %}
+
+    <h1>Liste des spectacles</h1>
+
+    <a href="{{ path }}/user/spectacle/addSpectacleForm">Ajouter un spectacle</a>
+
+    {% if spectacles is not empty %}
+        {% for spectacle in spectacles %}
+            <div>
+                <p> {{ spectacle.getName() }} 
+                    <a href="{{ path }}/user/spectacle/change/deleteSpectacle/{{ spectacle.getId() }}"><button>🗑️</button></a>
+                    <a href="{{ path }}/user/spectacle/change/updateSpectacleForm/{{ spectacle.getId() }}"><button>📝</button></a>
+                </p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Aucun spectacle enregistré.</p>
+    {% endif %}
+{% endblock %}

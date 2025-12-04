@@ -1,0 +1,27 @@
+{% extends 'base.twig' %}
+
+{% block title %}Formulaire pour un spectacle{% endblock %}
+
+{% block body %}
+    <h1>Modifier un spectacle</h1>
+
+    {% if dvueError is defined and dvueError|length > 0 %}
+        <ul>
+            {% for err in dvueError %}
+                <li style="color:red">{{ err }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="post" action="{{ path }}/user/spectacle/change/updateSpectacle/{{ idSpectacle }}">
+        <input type="number" name="id" value="{{ spectacle.getId() }}" hidden>
+
+        <div>
+            <label for="name">Nom :</label>
+            <input type="text" id="name" name="name" value="{{ spectacle.getName() }}" required>
+        </div>
+        <div>
+            <button type="submit">modifier le spectacle</button>
+        </div>
+    </form>
+{% endblock %}

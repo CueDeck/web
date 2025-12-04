@@ -6,11 +6,12 @@
   },   
   "autoload": {
     "psr-4": {
-      "controller\\": "controllers/",
+      "controllers\\": "controllers/",
       "config\\": "config/",
-      "models\\": "models/",
       "entities\\": "entities/",
-      "gateways\\": "gateways/"
+      "factories\\": "factories/",
+      "gateways\\": "gateways/",
+      "managers\\": "managers/"
     }
   }
 }
