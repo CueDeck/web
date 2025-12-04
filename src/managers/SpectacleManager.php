@@ -5,31 +5,35 @@ namespace managers;
 use factories\SpectacleFactory;
 use factories\IFactory;
 use gateways\SpectacleGateway;
+use gateways\FixtureGateway;
 use config\Connection;
+use factories\FixtureFactory;
 
 class SpectacleManager {
     private SpectacleGateway $spectacleGateway;
-    private IFactory $spectacleFactory;
+    private FixtureGateway $fixtureGateway;
+    private IFactory $factory;
 
     public function __construct(){
         global $dsn, $user, $passwd;
-
+        
         $this->spectacleGateway = new SpectacleGateway(new Connection($dsn, $user, $passwd));
-        $this->spectacleFactory = new SpectacleFactory();
+        $this->fixtureGateway = new FixtureGateway(new Connection($dsn, $user, $passwd));
+        $this->factory = new SpectacleFactory();
     }
 
     public function getAllSpectacles(): array {
         $results = $this->spectacleGateway->getAllSpectacles($_SESSION['id']);
         $spectacles = [];
         foreach($results as $result){
-            $spectacles[] = $this->spectacleFactory->create($result);
+            $spectacles[] = $this->factory->create($result);
         }
         return $spectacles;
     }
 
     public function getSpectacleById(int $idSpectacle) {
         $result = $this->spectacleGateway->getSpectacleById($idSpectacle);
-        return $this->spectacleFactory->create($result[0]);
+        return $this->factory->create($result[0]);
     }
 
     public function postSpectacle(string $name): string|bool {
@@ -42,5 +46,15 @@ class SpectacleManager {
 
     public function putSpectacle(int $idSpectacle, string $name): void {
         $this->spectacleGateway->putSpectacle($idSpectacle, $name);
+    }
+
+    public function getFixturesBySpectacleId(int $idSpectacle): array {
+        $result =  $this->fixtureGateway->getFixturesBySpectacleId($_SESSION['id'], $idSpectacle);
+        var_dump($result);
+        $this->factory = new FixtureFactory();
+        $fixtures = [];
+        foreach($result as $res)
+            $fixtures[] = [$this->factory->create($res), $res['m.name']];
+        return $fixtures;
     }
 }

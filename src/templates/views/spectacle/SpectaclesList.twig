@@ -11,7 +11,8 @@
     {% if spectacles is not empty %}
         {% for spectacle in spectacles %}
             <div>
-                <p> {{ spectacle.getName() }} 
+                <p> 
+                    <a href="{{ path }}/user/spectacle/change/showFixtureSpectacle/{{ spectacle.getId() }}">{{ spectacle.getName() }}</a>
                     <a href="{{ path }}/user/spectacle/change/deleteSpectacle/{{ spectacle.getId() }}"><button>🗑️</button></a>
                     <a href="{{ path }}/user/spectacle/change/updateSpectacleForm/{{ spectacle.getId() }}"><button>📝</button></a>
                 </p>

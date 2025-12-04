@@ -1,0 +1,23 @@
+{% extends "Base.twig" %}
+
+{% block title %}Liste des fixtures{% endblock %}
+
+{% block body %}
+
+    <h1>Liste des fixtures du spectacle</h1>
+
+    <a href="{{ path }}/user/spectacle/change/addFixtureForm/{{ idSpectacle }}">Ajouter une fixture</a>
+
+    {% if fixtures is not empty %}
+        {% for fixture in fixtures %}
+            <div>
+                <p> {{ fixture[0].getName() }} {{ fixture[0].getAddress() }} {{ fixture['model'] }}
+                    <a href="{{ path }}/user/"><button>🗑️</button></a>
+                    <a href="{{ path }}/user/"><button>📝</button></a>
+                </p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Aucune fixture enregistrée pour ce spectacle.</p>
+    {% endif %}
+{% endblock %}

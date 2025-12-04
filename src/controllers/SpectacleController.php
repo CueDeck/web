@@ -3,6 +3,7 @@ namespace controllers;
 
 use config\Validation;
 use managers\SpectacleManager;
+use managers\FixtureManager;
 
 class SpectacleController {
     
@@ -83,5 +84,40 @@ class SpectacleController {
         $manager->putSpectacle($idSpectacle, $name);
 
         $this->showSpectacleList();
+    }
+
+    public function showFixtureSpectacle(array $params) {
+        global $twig;
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+
+        if (!Validation::valType($idSpectacle, 'int')) {
+            $this->showSpectacleList();
+            return;
+        }
+
+        $manager = new SpectacleManager();
+        $fixtures = $manager->getFixturesBySpectacleId($idSpectacle);
+
+        echo $twig->render('fixture/SpectacleFixturesList.twig', ['fixtures' => $fixtures]);
+    }
+
+    public function addFixtureForm(array $params) {
+        global $twig;
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+
+        if (!Validation::valType($idSpectacle, 'int')) {
+            $this->showSpectacleList();
+            return;
+        }
+        $fmanager = new FixtureManager();
+        $fixtures = $fmanager->getPaginated(0, PHP_INT_MAX);
+
+        foreach($fixtures as $fixture) {
+            $modes[$fixture->getId()] = $fmanager->getAllModes($fixture->getId());
+        }
+        
+        echo $twig->render('fixture/SpectacleFixtureAddForm.twig', ['idSpectacle' => $idSpectacle, 'fixtures' => $fixtures, 'modes' => $modes ]);
     }
 }

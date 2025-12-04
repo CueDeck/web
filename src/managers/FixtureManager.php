@@ -26,8 +26,7 @@ class FixtureManager {
         $fFactory = new FixtureFactory();
         $fixtures = [];
         foreach($result as $res){
-            $fixture = $fFactory->create($res);
-            $fixtures[] = $fixture;
+            $fixtures[] = $fFactory->create($res);
         }
         return $fixtures;
     }
@@ -52,6 +51,11 @@ class FixtureManager {
         }
         $fixture->setElements($modes);
         return $fixture;
+    }
+
+    //renvoit un tableau de donnée non tranformé en objet
+    public function getAllModes(int $idFixture): array {
+        return $this->mGateway->getAllModes($idFixture);
     }
 
     public function getCount(): int {

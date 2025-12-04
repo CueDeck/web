@@ -61,13 +61,14 @@ class FixtureController {
         }
 
         $manager = new FixtureManager();
-        var_dump($modes);
         $manager->postFixture([
             'name' => $name,
             'manufacturer' => $manufacturer,
             'reference' => $reference,
             'modes' => $modes
         ]);
+
+        $this->showPaginated([]);
     }
 
     public function deleteFixture(array $params) {
