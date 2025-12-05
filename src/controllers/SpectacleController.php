@@ -111,7 +111,6 @@ class SpectacleController {
             $this->showSpectacleList();
             return;
         }
-        var_dump($idSpectacle);
         $fmanager = new FixtureManager();
         $fixtures = $fmanager->getPaginated(0, PHP_INT_MAX);
 
@@ -122,11 +121,11 @@ class SpectacleController {
         echo $twig->render('fixture/SpectacleFixtureAddForm.twig', ['idSpectacle' => $idSpectacle, 'fixtures' => $fixtures, 'modes' => $modes ]);
     }
 
-    public function addFixture() {
+    public function addFixture(array $params) {
         global $twig;
         $dVueError = [];
 
-        $idSpectacle = $_POST['idSpectacle'] ?? null;
+        $idSpectacle = $params['idSpectacle'] ?? null;
         $idMode = $_POST['idMode'] ?? null;
         $address = $_POST['address'] ?? null;
 
@@ -141,6 +140,27 @@ class SpectacleController {
 
         $manager = new SpectacleManager();
         $manager->postFixtureToSpectacle($idSpectacle, $idMode, $address);
+
+        $this->showFixtureSpectacle(['idSpectacle' => $idSpectacle]);
+    }
+
+    public function deleteFixture(array $params) {
+        global $twig;
+        $dVueError = [];
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idFixture = $params['idFixture'] ?? null;
+
+        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = 'Identifiant de spectacle invalide.'; }
+        if (!Validation::valType($idFixture, 'int')) { $dVueError[] = 'Identifiant de mode invalide.'; }
+
+        if (!empty($dVueError)) {
+            echo $twig->render('fixture/SpectacleFixturesList.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
+            return;
+        }
+
+        $manager = new SpectacleManager();
+        $manager->deleteFixtureFromSpectacle($idFixture);
 
         $this->showFixtureSpectacle(['idSpectacle' => $idSpectacle]);
     }

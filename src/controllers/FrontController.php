@@ -30,9 +30,12 @@ class FrontController{
 
             $this->router->map('GET|POST', '/user/spectacle/[a:action]?', 'SpectacleController');
             $this->router->map('GET|POST', '/user/spectacle/change/[a:action]/[i:idSpectacle]?', 'SpectacleController');
+            $this->router->map('GET|POST', '/user/spectacle/fixture/[a:action]/[i:idSpectacle]/[i:idFixture]?', 'SpectacleController');
 
             $this->router->map('GET|POST', '/user/fixture/[a:action]?', 'FixtureController');
             $this->router->map('GET|POST', '/user/fixture/change/[a:action]/[i:idFixture]?', 'FixtureController');
+
+            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/scene/[a:action]', 'SceneController');
 
 
         } catch (\Exception $exception) {

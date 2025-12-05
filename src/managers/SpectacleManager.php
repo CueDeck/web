@@ -53,11 +53,15 @@ class SpectacleManager {
         $this->factory = new FixtureFactory();
         $fixtures = [];
         foreach($result as $res)
-            $fixtures[] = [$this->factory->create($res), $res['m.name']];
+            $fixtures[] = [$this->factory->create($res), 'model' => $res['mName']];
         return $fixtures;
     }
 
     public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): string|bool {
         return $this->fixtureGateway->postFixtureToSpectacle($idSpectacle, $idMode, $address);
+    }
+
+    public function deleteFixtureFromSpectacle(int $idFixture): void {
+        $this->fixtureGateway->deleteFixtureFromSpectacle($idFixture);
     }
 }

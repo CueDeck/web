@@ -1,4 +1,4 @@
-{% extends 'base.twig' %}
+{% extends 'Base.twig' %}
 
 {% block title %}Formulaire pour une fixture{% endblock %}
 
@@ -19,6 +19,7 @@
             {% endfor %}
         </ul>
     {% endif %}
+    <p>{{ idSpectacle }}</p>
 
     <form method="post" action="{{ path }}/user/spectacle/change/addFixture/{{ idSpectacle }}">
         <div>

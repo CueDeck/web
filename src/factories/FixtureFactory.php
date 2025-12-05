@@ -10,7 +10,7 @@ class FixtureFactory implements IFactory {
             $object['name'],
             $object['manufacturer'],
             $object['reference'],
-            $object['address'],
+            $object['address'] ?? null,
             $object['modes'] ?? []
         );
     }

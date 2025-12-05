@@ -6,13 +6,13 @@
 
     <h1>Liste des fixtures du spectacle</h1>
 
-    <a href="{{ path }}/user/spectacle/change/addFixtureForm/{{ idSpectacle }}">Ajouter une fixture</a>
+    <a href="{{ path }}/user/spectacle/fixture/addFixtureForm/{{ idSpectacle }}">Ajouter une fixture</a>
 
     {% if fixtures is not empty %}
         {% for fixture in fixtures %}
             <div>
                 <p> {{ fixture[0].getName() }} {{ fixture[0].getAddress() }} {{ fixture['model'] }}
-                    <a href="{{ path }}/user/"><button>🗑️</button></a>
+                    <a href="{{ path }}/user/spectacle/fixture/deleteFixture/{{ idSpectacle }}/{{ fixture[0].getId() }}"><button>🗑️</button></a>
                     <a href="{{ path }}/user/"><button>📝</button></a>
                 </p>
             </div>

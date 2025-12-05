@@ -1,0 +1,23 @@
+{% extends "Base.twig" %}
+
+{% block title %}Liste des scenes{% endblock %}
+
+{% block body %}
+
+    <h1>Liste des scenes</h1>
+
+    <a href="{{ path }}/user/spectacle/scene/">Ajouter une fixture</a>
+
+    {% if scenes is not empty %}
+        {% for scenes in fixtures %}
+            <div>
+                <p> {{ scene.getName() }}, durée : {{ scene.getTime() }}, date : {{ fixture.getReference() }}
+                    <a href="{{ path }}/user/"><button>🗑️</button></a>
+                    <a href="{{ path }}/user/"><button>📝</button></a>
+                </p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Aucune fixture enregistrée.</p>
+    {% endif %}
+{% endblock %}
