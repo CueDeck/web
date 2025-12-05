@@ -50,11 +50,14 @@ class SpectacleManager {
 
     public function getFixturesBySpectacleId(int $idSpectacle): array {
         $result =  $this->fixtureGateway->getFixturesBySpectacleId($_SESSION['id'], $idSpectacle);
-        var_dump($result);
         $this->factory = new FixtureFactory();
         $fixtures = [];
         foreach($result as $res)
             $fixtures[] = [$this->factory->create($res), $res['m.name']];
         return $fixtures;
+    }
+
+    public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): string|bool {
+        return $this->fixtureGateway->postFixtureToSpectacle($idSpectacle, $idMode, $address);
     }
 }

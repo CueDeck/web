@@ -69,4 +69,13 @@ class FixtureGateway extends Gateway {
         $query = "DELETE FROM Fixture WHERE id = :idFixture";
         $this->co->executeQuery($query, [':idFixture' => [$idFixture, PDO::PARAM_INT]]);
     }
+
+    public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): string|bool {
+        $query = "INSERT INTO SpectacleFixture VALUES (null, :idSpectacle, :idMode, :address)";
+        $this->co->executeQuery($query, 
+        [':idSpectacle' => [$idSpectacle, PDO::PARAM_INT],
+         ':idMode' => [$idMode, PDO::PARAM_INT],
+         ':address' => [$address, PDO::PARAM_INT]]);
+        return $this->getLastInsertedId();
+    }
 }
