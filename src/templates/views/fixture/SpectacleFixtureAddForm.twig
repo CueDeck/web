@@ -1,4 +1,4 @@
-{% extends 'Base.twig' %}
+{% extends 'Base2.twig' %}
 
 {% block title %}Formulaire pour une fixture{% endblock %}
 
@@ -19,9 +19,8 @@
             {% endfor %}
         </ul>
     {% endif %}
-    <p>{{ idSpectacle }}</p>
 
-    <form method="post" action="{{ path }}/user/spectacle/change/addFixture/{{ idSpectacle }}">
+    <form method="post" action="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/addFixture/">
         <div>
             <label for="idfixture">Fixture :</label>
             <select id="idfixture" name="idfixture" required>

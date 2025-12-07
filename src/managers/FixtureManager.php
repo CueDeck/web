@@ -62,8 +62,26 @@ class FixtureManager {
         return $this->fGateway->getCount($_SESSION['id']);
     }
 
+    public function getFixturesBySpectacleId(int $idSpectacle): array {
+        $result =  $this->fGateway->getFixturesBySpectacleId($idSpectacle);
+        $factory = new FixtureFactory();
+        $fixtures = [];
+        foreach($result as $res)
+            $fixtures[] = [$factory->create($res), 'model' => $res['mName']];
+        return $fixtures;
+    }
+
+    public function getFixtureNotInScene(int $idScene, int $idSpectacle): array {
+        $result =  $this->fGateway->getFixtureNotInScene($idScene, $idSpectacle);
+        $factory = new FixtureFactory();
+        $fixtures = [];
+        foreach($result as $res)
+            $fixtures[] = [$factory->create($res), 'model' => $res['mName']];
+        return $fixtures;
+    }
+
     public function postFixture(array $fixture): string|bool {
-        $fId = $this->fGateway->postFixture($_SESSION['id'], $fixture);
+        $fId = $this->fGateway->postFixture($fixture);
         if($fId != false){
             $fId = (int)$fId;
             foreach($fixture['modes'] as $mode){
@@ -79,6 +97,9 @@ class FixtureManager {
                 }
                 
             }
+        }
+        if($fId != false){
+            $this->fGateway->postUserFixture($_SESSION['id'], $fId);
         }
         return $fId;
     }

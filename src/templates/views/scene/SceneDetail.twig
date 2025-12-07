@@ -1,0 +1,56 @@
+{% extends 'Base2.twig' %}
+
+{% block title %} Configuration de la scene {% endblock %}
+
+{% block body %}
+
+    <h1>Configuration de la scène</h1>
+
+    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/addFixtureForm/{{ idScene }}">Ajouter une fixture à la scène</a>
+
+    {% if detailScene is not empty %}
+        <form method="POST" action="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/{{ idScene }}/configureScene">
+            
+            <div class="configurations-grid">
+                {% for channel in detailScene %}
+                
+                <div class="conf-card vertical-slider-card" data-device-id="{{ channel['fId'] }}" data-channel-num="{{ channel['numChannel'] }}">
+                    
+                    <div class="card-header">
+                        <h3>{{ channel['fName'] }} - {{ channel['type'] }} (Canal {{ channel['numChannel'] }})</h3>
+                    </div>
+
+                    <div class="slider-container">
+                        <input 
+                            type="range" 
+                            id="slider-{{ channel['numChannel'] }}" 
+                            min="0" 
+                            max="255"
+                            step="1" 
+                            value="{{ channel['value'] }}" 
+                            class="config-slider vertical-slider" 
+                            name="config[{{ channel['fId'] }}_{{ channel['numChannel'] }}]" 
+                            data-scene-id="{{ idScene }}"
+                            data-device-id="{{ channel['fId'] }}"
+                            data-channel-num="{{ channel['numChannel'] }}"
+                        >
+                    </div>
+                    
+                    <div class="footer-controls">
+                        <span id="value-display-{{ channel['numChannel'] }}" class="slider-value-display">
+                            {{ channel['value'] }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="global-actions" align="center" style="margin-top: 30px; margin-bottom: 20px;">
+                <button type="submit" class="btn-save">💾 Sauvegarder la scène</button>
+            </div>
+            
+        </form>
+    {% else %}
+        <p>La scene est vide, veillez ajouter des fixtures.</p>
+    {% endif %}
+{% endblock %}

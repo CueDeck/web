@@ -27,6 +27,13 @@ class SceneGateway extends Gateway {
         return (int) $result[0]['count'];
     }
 
+    public function getSceneById(int $idScene) {
+        $query = "SELECT * FROM Scene WHERE id = :idScene";
+        $this->co->executeQuery($query, [':idScene' => [$idScene, PDO::PARAM_INT]]);
+        $result = $this->co->getResults();
+        return $result ? $result[0] : null;
+    }
+
     public function postScene(int $idSpectacle, array $scene): string|bool {
         $query = "INSERT INTO Scene VALUES (null, :name, :time, :fadeIn, :fadeOut, :intensity, :date, :idSpectacle)";
         $this->co->executeQuery($query, 
@@ -55,5 +62,17 @@ class SceneGateway extends Gateway {
     public function deleteScene(int $idScene): void {
         $query = "DELETE FROM Scene WHERE id = :idScene";
         $this->co->executeQuery($query, [':idScene' => [$idScene, PDO::PARAM_INT]]);
+    }
+
+    public function getDetailScene(int $idScene): array {
+        $query = "SELECT conf.value, c.id, c.type, c.numChannel, m.name as mName, f.name as fName FROM Configuration conf
+        JOIN Scene s ON conf.idScene = s.id
+        JOIN Channel c ON conf.idChannel = c.id
+        JOIN Mode m ON c.idMode = m.id
+        JOIN Fixture f ON m.idFixture = f.id
+        WHERE conf.idScene = :idScene
+        order by f.id ASC, c.numChannel ASC";
+        $this->co->executeQuery($query, [':idScene' => [$idScene, PDO::PARAM_INT]]);
+        return $this->co->getResults();
     }
 }

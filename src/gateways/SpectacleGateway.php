@@ -11,7 +11,8 @@ class SpectacleGateway extends Gateway {
     }
 
     public function getAllSpectacles(int $idUser): array {
-        $query = "SELECT * FROM Spectacle where idUser = :idUser";
+        $query = "SELECT * FROM Spectacle s
+        JOIN UserSpectacle us ON s.id = us.idSpectacle and us.idUser = :idUser";
         $this->co->executeQuery($query, [':idUser' => [$idUser, PDO::PARAM_INT]]);
         return $this->co->getResults();
     }
@@ -22,12 +23,18 @@ class SpectacleGateway extends Gateway {
         return $this->co->getResults();
     }
 
-    public function postSpectacle(int $idUser, string $name): string|bool {
-        $query = "INSERT INTO Spectacle VALUES (null, :name, :idUser)";
+    public function postSpectacle(string $name): string|bool {
+        $query = "INSERT INTO Spectacle VALUES (null, :name)";
         $this->co->executeQuery($query, 
-        [':name' => [$name, PDO::PARAM_STR],
-         ':idUser' => [$idUser, PDO::PARAM_INT]]);
+        [':name' => [$name, PDO::PARAM_STR]]);
         return $this->getLastInsertedId();
+    }
+
+    public function postUserSpectacle(int $idUser, int $idSpectacle): void {
+        $query = "INSERT INTO UserSpectacle VALUES (:idUser, :idSpectacle)";
+        $this->co->executeQuery($query, 
+        [':idUser' => [$idUser, PDO::PARAM_INT],
+         ':idSpectacle' => [$idSpectacle, PDO::PARAM_INT]]);
     }
 
     public function deleteSpectacle(int $idSpectacle): void {

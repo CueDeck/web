@@ -1,4 +1,4 @@
-{% extends "Base.twig" %}
+{% extends "Base1.twig" %}
 
 {% block title %}Liste des spectacles{% endblock %}
 
@@ -12,7 +12,7 @@
         {% for spectacle in spectacles %}
             <div>
                 <p> 
-                    <a href="{{ path }}/user/spectacle/fixture/showFixtureSpectacle/{{ spectacle.getId() }}">{{ spectacle.getName() }}</a>
+                    <a href="{{ path }}/user/spectacle/{{ spectacle.getId() }}/fixture/showFixtureSpectacle/">{{ spectacle.getName() }}</a>
                     <a href="{{ path }}/user/spectacle/change/deleteSpectacle/{{ spectacle.getId() }}"><button>🗑️</button></a>
                     <a href="{{ path }}/user/spectacle/change/updateSpectacleForm/{{ spectacle.getId() }}"><button>📝</button></a>
                 </p>

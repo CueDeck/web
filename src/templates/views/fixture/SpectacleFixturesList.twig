@@ -1,4 +1,4 @@
-{% extends "Base.twig" %}
+{% extends "Base2.twig" %}
 
 {% block title %}Liste des fixtures{% endblock %}
 
@@ -6,14 +6,14 @@
 
     <h1>Liste des fixtures du spectacle</h1>
 
-    <a href="{{ path }}/user/spectacle/fixture/addFixtureForm/{{ idSpectacle }}">Ajouter une fixture</a>
+    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/addFixtureForm/">Ajouter une fixture</a>
 
     {% if fixtures is not empty %}
         {% for fixture in fixtures %}
             <div>
                 <p> {{ fixture[0].getName() }} {{ fixture[0].getAddress() }} {{ fixture['model'] }}
-                    <a href="{{ path }}/user/spectacle/fixture/deleteFixture/{{ idSpectacle }}/{{ fixture[0].getId() }}"><button>🗑️</button></a>
-                    <a href="{{ path }}/user/"><button>📝</button></a>
+                    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/change/deleteFixture/{{ fixture[0].getId() }}"><button>🗑️</button></a>
+                    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/change/updateFixtureForm/{{ fixture[0].getId() }}"><button>📝</button></a>
                 </p>
             </div>
         {% endfor %}

@@ -11,7 +11,8 @@ class FixtureGateway extends Gateway {
     }
 
     public function getPaginated(int $idUser, int $offset, int $limit): array{
-        $query = "SELECT * FROM Fixture WHERE idUser = :idUser
+        $query = "SELECT f.* FROM Fixture f 
+        JOIN UserFixture uf ON f.id = uf.idFixture and uf.idUser = :idUser
         LIMIT :limit OFFSET :offset ";
         $this->co->executeQuery($query, array(
             ':offset' => array($offset, PDO::PARAM_INT),
@@ -28,32 +29,50 @@ class FixtureGateway extends Gateway {
     }
 
     public function getCount(int $idUser): int {
-        $query = "SELECT COUNT(*) as count FROM Fixture WHERE idUser = :idUser";
+        $query = "SELECT COUNT(*) as count FROM Fixture f
+                  JOIN UserFixture uf ON f.id = uf.idFixture and uf.idUser = :idUser";
         $this->co->executeQuery($query, [':idUser' => [$idUser, PDO::PARAM_INT]]);
         $result = $this->co->getResults();
         return (int) $result[0]['count'];
     }
 
-    public function getFixturesBySpectacleId(int $idUser, int $idSpectacle): array {
+    public function getFixturesBySpectacleId(int $idSpectacle): array {
         $query = "SELECT sf.id, f.name, f.manufacturer, f.reference, m.name as mName, sf.address FROM Fixture f
                     JOIN Mode m ON f.id = m.idFixture
                     JOIN SpectacleFixture sf ON m.id = sf.idMode and sf.idSpectacle = :idSpectacle
-                    WHERE f.idUser = :idUser";
+                    JOIN UserFixture uf ON f.id = uf.idFixture";
         $this->co->executeQuery($query, [
-            ':idUser' => [$idUser, PDO::PARAM_INT],
             ':idSpectacle' => [$idSpectacle, PDO::PARAM_INT]
         ]);
         return $this->co->getResults();
-    } 
+    }
 
-    public function postFixture(int $idUser, array $fixture): string|bool {
-        $query = "INSERT INTO Fixture VALUES (null, :name, :manufacturer, :reference, :idUser)";
+    public function getFixtureNotInScene(int $idScene, int $idSpectacle): array {
+        $query = "SELECT sf.id, f.name, f.manufacturer, f.reference, m.name as mName, sf.address FROM Fixture f
+                  JOIN Mode m ON f.id = m.idFixture
+                  JOIN SpectacleFixture sf ON m.id = sf.idMode and sf.idSpectacle = :idSpectacle
+                  WHERE f.id NOT IN (SELECT sf2.idSpectacleFixture FROM Scene_SpectacleFixture sf2 WHERE sf2.idScene = :idScene)";
+        $this->co->executeQuery($query, [
+            ':idSpectacle' => [$idSpectacle, PDO::PARAM_INT],
+            ':idScene' => [$idScene, PDO::PARAM_INT]
+        ]);
+        return $this->co->getResults();
+    }
+
+    public function postFixture(array $fixture): string|bool {
+        $query = "INSERT INTO Fixture VALUES (null, :name, :manufacturer, :reference)";
         $this->co->executeQuery($query, 
         [':name' => [$fixture['name'], PDO::PARAM_STR],
          ':manufacturer' => [$fixture['manufacturer'], PDO::PARAM_STR],
-         ':reference' => [$fixture['reference'], PDO::PARAM_STR],
-         ':idUser' => [$idUser, PDO::PARAM_INT]]);
+         ':reference' => [$fixture['reference'], PDO::PARAM_STR]]);
         return $this->getLastInsertedId();
+    }
+
+    public function postUserFixture(int $idUser, int $idFixture): void {
+        $query = "INSERT INTO UserFixture VALUES (:idUser, :idFixture)";
+        $this->co->executeQuery($query, 
+        [':idUser' => [$idUser, PDO::PARAM_INT],
+         ':idFixture' => [$idFixture, PDO::PARAM_INT]]);
     }
 
     public function putFixture(int $idFixture, array $fixture): void {
@@ -84,5 +103,13 @@ class FixtureGateway extends Gateway {
                   WHERE id = :idFixture";
         $this->co->executeQuery($query, 
         [':idFixture' => [$idFixture, PDO::PARAM_INT]]);
+    }
+
+    public function postFixtureToScene(int $idScene, int $idFixture): string|bool {
+        $query = "INSERT INTO Scene_SpectacleFixture VALUES (:idFixture, :idScene)";
+        $this->co->executeQuery($query, 
+        [':idScene' => [$idScene, PDO::PARAM_INT],
+         ':idFixture' => [$idFixture, PDO::PARAM_INT]]);
+        return $this->getLastInsertedId();
     }
 }

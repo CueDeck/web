@@ -37,7 +37,11 @@ class SpectacleManager {
     }
 
     public function postSpectacle(string $name): string|bool {
-        return $this->spectacleGateway->postSpectacle($_SESSION['id'], $name);
+        $sId = $this->spectacleGateway->postSpectacle($name);
+        if($sId != false){
+            $this->spectacleGateway->postUserSpectacle($_SESSION['id'], (int)$sId);
+        }
+        return $sId;
     }
 
     public function deleteSpectacle(int $idSpectacle): void {
@@ -46,15 +50,6 @@ class SpectacleManager {
 
     public function putSpectacle(int $idSpectacle, string $name): void {
         $this->spectacleGateway->putSpectacle($idSpectacle, $name);
-    }
-
-    public function getFixturesBySpectacleId(int $idSpectacle): array {
-        $result =  $this->fixtureGateway->getFixturesBySpectacleId($_SESSION['id'], $idSpectacle);
-        $this->factory = new FixtureFactory();
-        $fixtures = [];
-        foreach($result as $res)
-            $fixtures[] = [$this->factory->create($res), 'model' => $res['mName']];
-        return $fixtures;
     }
 
     public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): string|bool {

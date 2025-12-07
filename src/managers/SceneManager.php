@@ -5,15 +5,18 @@ use config\Connection;
 use factories\IFactory;
 use factories\SceneFactory;
 use gateways\SceneGateway;
+use gateways\FixtureGateway;
 
 class SceneManager {
     private SceneGateway $sceneGateway;
+    private FixtureGateway $fixtureGateway;
     private IFactory $factory;
 
     public function __construct(){
         global $dsn, $user, $passwd;
         
         $this->sceneGateway = new SceneGateway(new Connection($dsn, $user, $passwd));
+        $this->fixtureGateway = new FixtureGateway(new Connection($dsn, $user, $passwd));
         $this->factory = new SceneFactory();
     }
 
@@ -24,6 +27,18 @@ class SceneManager {
             $scenes[] = $this->factory->create($result);
         }
         return $scenes;
+    }
+
+    public function getSceneById(int $idScene) {
+        $result = $this->sceneGateway->getSceneById($idScene);
+        if ($result) {
+            return $this->factory->create($result);
+        }
+        return null;
+    }
+
+    public function getDetailScene(int $idScene): array {
+        return $this->sceneGateway->getDetailScene($idScene);
     }
     
     public function getCount(int $idSpectacle): int {
@@ -40,5 +55,9 @@ class SceneManager {
 
     public function deleteScene(int $idScene): void {
         $this->sceneGateway->deleteScene($idScene);
+    }
+
+    public function postFixtureToScene(int $idScene, int $idFixture): string|bool {
+        return $this->fixtureGateway->postFixtureToScene($idScene, $idFixture);
     }
 }

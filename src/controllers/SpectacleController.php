@@ -96,7 +96,7 @@ class SpectacleController {
             return;
         }
 
-        $manager = new SpectacleManager();
+        $manager = new FixtureManager();
         $fixtures = $manager->getFixturesBySpectacleId($idSpectacle);
 
         echo $twig->render('fixture/SpectacleFixturesList.twig', ['fixtures' => $fixtures, 'idSpectacle' => $idSpectacle]);
