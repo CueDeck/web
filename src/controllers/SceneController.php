@@ -143,7 +143,12 @@ class SceneController {
 
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idScene = $params['idScene'] ?? null;
-        $idFixture = $_POST['idFixture'] ?? null;
+        $elem = $_POST['idFixture'] ?? null;
+        if ($elem !== null ) {
+            $elem = explode('-', $elem);
+            $idFixture = (int)$elem[0];
+            $idMode = (int)$elem[1];
+        }
 
         if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = 'Identifiant de spectacle invalide.'; }
         if (!Validation::valType($idScene, 'int')) { $dVueError[] = 'Identifiant de scène invalide.'; }
@@ -154,7 +159,8 @@ class SceneController {
             return;
         }
         $manager = new SceneManager();
-        $manager->postFixtureToScene($idScene, $idFixture);
+        $manager->postFixtureToScene($idScene, $idFixture, $idMode);
+
 
         $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }

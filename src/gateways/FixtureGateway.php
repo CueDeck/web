@@ -48,10 +48,10 @@ class FixtureGateway extends Gateway {
     }
 
     public function getFixtureNotInScene(int $idScene, int $idSpectacle): array {
-        $query = "SELECT sf.id, f.name, f.manufacturer, f.reference, m.name as mName, sf.address FROM Fixture f
+        $query = "SELECT sf.id, f.name, f.manufacturer, f.reference, m.id as mId, m.name as mName, sf.address FROM Fixture f
                   JOIN Mode m ON f.id = m.idFixture
                   JOIN SpectacleFixture sf ON m.id = sf.idMode and sf.idSpectacle = :idSpectacle
-                  WHERE f.id NOT IN (SELECT sf2.idSpectacleFixture FROM Scene_SpectacleFixture sf2 WHERE sf2.idScene = :idScene)";
+                  WHERE NOT EXISTS (SELECT sf2.idSpectacleFixture FROM Scene_SpectacleFixture sf2 WHERE sf2.idScene = :idScene and sf2.idSpectacleFixture = sf.id)";
         $this->co->executeQuery($query, [
             ':idSpectacle' => [$idSpectacle, PDO::PARAM_INT],
             ':idScene' => [$idScene, PDO::PARAM_INT]

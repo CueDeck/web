@@ -6,10 +6,12 @@ use factories\IFactory;
 use factories\SceneFactory;
 use gateways\SceneGateway;
 use gateways\FixtureGateway;
+use gateways\ChannelGateway;
 
 class SceneManager {
     private SceneGateway $sceneGateway;
     private FixtureGateway $fixtureGateway;
+    private ChannelGateway $channelGateway;
     private IFactory $factory;
 
     public function __construct(){
@@ -17,6 +19,7 @@ class SceneManager {
         
         $this->sceneGateway = new SceneGateway(new Connection($dsn, $user, $passwd));
         $this->fixtureGateway = new FixtureGateway(new Connection($dsn, $user, $passwd));
+        $this->channelGateway = new ChannelGateway(new Connection($dsn, $user, $passwd));
         $this->factory = new SceneFactory();
     }
 
@@ -57,7 +60,12 @@ class SceneManager {
         $this->sceneGateway->deleteScene($idScene);
     }
 
-    public function postFixtureToScene(int $idScene, int $idFixture): string|bool {
-        return $this->fixtureGateway->postFixtureToScene($idScene, $idFixture);
+    public function postFixtureToScene(int $idScene, int $idFixture, int $idMode): void {
+        $this->fixtureGateway->postFixtureToScene($idScene, $idFixture);
+        $channels = $this->channelGateway->getAllChannels($idMode);
+        foreach($channels as $channel){
+            $this->channelGateway->postConfig($idScene, $channel);
+        }
+
     }
 }

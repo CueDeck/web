@@ -20,7 +20,7 @@
             <label for="idFixture">Fixture :</label>
             <select id="idFixture" name="idFixture" required>
                 {% for fixture in fixtures %}
-                    <option value="{{ fixture[0].getId() }}">{{ fixture[0].getName() }} : {{ fixture['model'] }}</option>
+                    <option value="{{ fixture[0].getId() }}-{{ fixture['model']['id'] }}">{{ fixture[0].getName() }} : {{ fixture['model']['name'] }}</option>
                 {% endfor %}
             </select>
         </div>

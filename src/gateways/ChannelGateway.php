@@ -26,6 +26,13 @@ class ChannelGateway extends Gateway {
         return $this->getLastInsertedId();
     }
 
+    public function postConfig(int $idScene, array $channel): void {
+        $query = "INSERT INTO Configuration VALUES (:idScene, :idChannel, 0)";
+        $this->co->executeQuery($query, 
+        [':idScene' => [$idScene, PDO::PARAM_INT],
+         ':idChannel' => [$channel['id'], PDO::PARAM_INT]]);
+    }
+
     public function putChannel(int $idChannel, array $channel): void {
         $query = "UPDATE Channel SET type = :type, isTechnical = :isTechnical, numChannel = :numChannel
             WHERE id = :idChannel";
