@@ -47,4 +47,13 @@ class ChannelGateway extends Gateway {
         $query = "DELETE FROM Channel WHERE id = :idChannel";
         $this->co->executeQuery($query, [':idChannel' => [$idChannel, PDO::PARAM_INT]]);
     }
+
+    public function updateConfig(int $idScene, int $idChannel, int $value): void {
+        $query = "UPDATE Configuration SET value = :value WHERE idScene = :idScene AND idChannel = :idChannel";
+        $this->co->executeQuery($query, 
+        [':value' => [$value, PDO::PARAM_INT],
+                ':idScene' => [$idScene, PDO::PARAM_INT],
+                ':idChannel' => [$idChannel, PDO::PARAM_INT]]);
+    }
 }
+

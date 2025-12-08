@@ -165,4 +165,30 @@ class SceneController {
         $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }
 
+    public function saveConfig(array $params) {
+        global $twig;
+        $dVueError = [];
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idScene = $params['idScene'] ?? null;
+        $configs = $_POST['config'] ?? [];
+
+        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = 'Identifiant de spectacle invalide.'; }
+        if (!Validation::valType($idScene, 'int')) { $dVueError[] = 'Identifiant de scène invalide.'; }
+        if (empty($configs) || !is_array($configs)) {
+            $dVueError[] ='Aucune donnée valide reçue.';
+        }
+
+
+        if (!empty($dVueError)) {
+            echo $twig->render('scene/SceneDetail.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+            return;
+        }
+        $manager = new SceneManager();
+        $manager->updateConfig($idScene, $configs);
+        
+        
+        $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+    }
+
 }

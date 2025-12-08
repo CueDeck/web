@@ -51,7 +51,7 @@ class FixtureGateway extends Gateway {
         $query = "SELECT sf.id, f.name, f.manufacturer, f.reference, m.id as mId, m.name as mName, sf.address FROM Fixture f
                   JOIN Mode m ON f.id = m.idFixture
                   JOIN SpectacleFixture sf ON m.id = sf.idMode and sf.idSpectacle = :idSpectacle
-                  WHERE NOT EXISTS (SELECT sf2.idSpectacleFixture FROM Scene_SpectacleFixture sf2 WHERE sf2.idScene = :idScene and sf2.idSpectacleFixture = sf.id)";
+                  WHERE NOT EXISTS (SELECT sf2.idSpectacleFixture FROM Scene_spectacleFixture sf2 WHERE sf2.idScene = :idScene and sf2.idSpectacleFixture = sf.id)";
         $this->co->executeQuery($query, [
             ':idSpectacle' => [$idSpectacle, PDO::PARAM_INT],
             ':idScene' => [$idScene, PDO::PARAM_INT]
@@ -106,7 +106,7 @@ class FixtureGateway extends Gateway {
     }
 
     public function postFixtureToScene(int $idScene, int $idFixture): string|bool {
-        $query = "INSERT INTO Scene_SpectacleFixture VALUES (:idFixture, :idScene)";
+        $query = "INSERT INTO Scene_spectacleFixture VALUES (:idFixture, :idScene)";
         $this->co->executeQuery($query, 
         [':idScene' => [$idScene, PDO::PARAM_INT],
          ':idFixture' => [$idFixture, PDO::PARAM_INT]]);

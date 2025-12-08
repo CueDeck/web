@@ -11,7 +11,7 @@
     <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/addFixtureForm/{{ idScene }}">Ajouter une fixture à la scène</a>
 
     {% if detailScene is not empty %}
-        <form method="POST" action="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/{{ idScene }}/configureScene">
+        <form method="POST" action="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/saveConfig/{{ idScene }}">
             
             <div class="configurations-grid">
                 {% for channel in detailScene %}
@@ -31,7 +31,7 @@
                             step="1" 
                             value="{{ channel['value'] }}" 
                             class="config-slider vertical-slider" 
-                            name="config[{{ channel['fId'] }}_{{ channel['numChannel'] }}]" 
+                            name="config[{{ channel['id'] }}]" 
                             data-scene-id="{{ idScene }}"
                             data-device-id="{{ channel['fId'] }}"
                             data-channel-num="{{ channel['numChannel'] }}"

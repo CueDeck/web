@@ -68,4 +68,10 @@ class SceneManager {
         }
 
     }
+
+    public function updateConfig(int $idScene, array $configs): void {
+        foreach($configs as $idChannel => $value){
+            $this->channelGateway->updateConfig($idScene, $idChannel, $value);
+        }
+    }
 }
