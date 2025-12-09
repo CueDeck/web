@@ -1,16 +1,10 @@
-{% extends 'Base1.twig' %}
+{% extends 'base.twig' %}
 
-{% block title %}Formulaire pour une fixture{% endblock %}
+{% block title %}Modifier la fixture : {{ fixture.getName() }}{% endblock %}
 
 {% block body %}
-    <script>
-        const CHANNEL_TYPES = {{ channelTypes | json_encode | raw }};
-    </script>
-    <script src="{{ path }}/templates/js/fixture.js" defer></script>
+    <h1>Modifier la fixture : {{ fixture.getName() }}</h1>
 
-    <h1>Ajouter une fixture</h1>
-
-   
     {% if dvueError is defined and dvueError|length > 0 %}
         <ul>
             {% for err in dvueError %}
@@ -19,28 +13,34 @@
         </ul>
     {% endif %}
 
-    <form method="post" action="{{ path }}/user/fixture/addFixture">
+    <form method="post" action="{{ path }}/user/fixture/editFixture/{{ fixture.getId() }}">
         <div>
             <label for="name">Nom :</label>
-            <input type="text" id="name" name="name" required>
+            <input type="text" id="name" name="name" value="{{ fixture.getName() }}" required>
         </div>
         <div>
             <label for="manufacturer">Fabricant :</label>
-            <input type="text" id="manufacturer" name="manufacturer" required>
+            <input type="text" id="manufacturer" name="manufacturer" value="{{ fixture.getManufacturer() }}" required>
         </div>
         <div>
             <label for="reference">Référence :</label>
-            <input type="text" id="reference" name="reference" required>
+            <input type="text" id="reference" name="reference" value="{{ fixture.getReference() }}" required>
         </div>
+        
         <div>
             <label for="modeCount">Nombre de modes :</label>
-            <input type="number" id="modeCount" name="modeCount" min="1" required>
+            <input type="number" 
+                   id="modeCount" 
+                   name="modeCount" 
+                   min="1" 
+                   value="{{ initialModeCount }}" 
+                   required>
         </div>
         <div id="modeFieldsContainer">
-            </div>
+        </div>
+        
         <div>
-        <div>
-            <button type="submit">Ajouter la fixture</button>
+            <button type="submit">Enregistrer les modifications</button>
         </div>
     </form>
 {% endblock %}
