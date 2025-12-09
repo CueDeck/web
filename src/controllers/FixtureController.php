@@ -96,7 +96,9 @@ class FixtureController {
         $fixture = $manager->getById($idFixture);
 
         echo $twig->render('fixture/FixtureUpdateForm.twig', [
-            'fixture' => $fixture,
+            'fixture' => $fixture['fixture'],
+            'modesCount' => count($fixture['modes']),
+            'existingModes' => json_encode($fixture['modes']),
             'channelTypes' => $channelTypes
         ]);
     }

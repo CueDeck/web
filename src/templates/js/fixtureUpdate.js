@@ -16,19 +16,18 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         // Récupérer les données existantes de ce mode si elles existent
-        const existingChannels = existingModes[modeIndex] && existingModes[modeIndex].channels 
-            ? existingModes[modeIndex].channels 
-            : {};
+        const currentMode = existingModes[modeIndex] || {};
+        const existingChannels = Array.isArray(currentMode.channel) ? currentMode.channel : []
         
-        for (let j = 1; j <= count; j++) {
+        for (let j = 0; j <= count-1; j++) {
             const channelDiv = document.createElement('div');
             channelDiv.style.marginLeft = '20px';
             channelDiv.style.marginTop = '8px';
             
             // Récupérer le type existant du canal pour le pré-sélectionner
-            const existingType = existingChannels[j] ? existingChannels[j].type : '';
-            const isTechnicalChecked = existingChannels[j] && existingChannels[j].isTechnical === '1' ? 'checked' : '';
-
+            const existingChannelData = existingChannels[j] || {};
+            const existingType = existingChannelData.type || '';
+            const isTechnicalChecked = existingChannelData.IsTechnical === 1 ? 'checked' : '';
 
             let channelHtml = `
                 <label for="channel_type_${modeIndex}_${j}">Type Canal ${j} :</label>
@@ -77,11 +76,11 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        for (let i = 1; i <= count; i++) {
+        for (let i = 0; i <= count-1; i++) {
             // Récupérer les données existantes de ce mode si elles existent
-            const existingMode = existingModes[i] ? existingModes[i] : {};
+            const existingMode = existingModes[i] || {};
             const modeNameValue = existingMode.name || '';
-            const channelCountValue = existingMode.channel_count || 0;
+            const channelCountValue = existingMode.channelCount || 0;
 
             const modeGroup = document.createElement('fieldset');
             modeGroup.style.marginTop = '15px';
@@ -89,7 +88,7 @@ document.addEventListener('DOMContentLoaded', function() {
             modeGroup.style.padding = '10px';
             
             const legend = document.createElement('legend');
-            legend.textContent = `Détails du Mode ${i}:`;
+            legend.textContent = `Détails du Mode ${i+1}:`;
             modeGroup.appendChild(legend);
 
             // Champ pour le nom du mode (avec valeur existante)

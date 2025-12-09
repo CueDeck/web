@@ -31,26 +31,20 @@ class FixtureManager {
         return $fixtures;
     }
 
+    //retourne la fixture + ses model mappé en json pour le js
     public function getById(int $idFixture) {
         $result = $this->fGateway->getById($idFixture);
         $fFactory = new FixtureFactory();
         $fixture = $fFactory->create($result[0]);
         $modesData = $this->mGateway->getAllModes($fixture->getId());
-        $modes = [];
+        $i = 0;
         foreach($modesData as $mode){
-            $mFactory = new ModeFactory();
-            $mode = $mFactory->create($mode);
-            $channelsData = $this->cGateway->getAllChannels($mode->getId());
-            $cFactory = new ChannelFactory();
-            $channels = [];
-            foreach($channelsData as $channel){
-                $channels[] = $cFactory->create($channel);
-            }
-            $mode->setElements($channels);
-            $modes[] = $mode;
+            $channelsData = $this->cGateway->getAllChannels($mode['id']);
+            $modesData[$i]['channelCount'] = count($channelsData);
+            $modesData[$i]['channel'] = $channelsData;
+            $i++;
         }
-        $fixture->setElements($modes);
-        return $fixture;
+        return ['fixture' => $fixture, 'modes' => $modesData];
     }
 
     //renvoit un tableau de donnée non tranformé en objet
