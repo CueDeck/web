@@ -191,4 +191,46 @@ class SceneController {
         $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }
 
+    public function updateSceneForm(array $params){
+        global $twig;
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idScene = $params['idScene'] ?? null;
+
+        $manager = new SceneManager();
+        $oldScene = $manager->getSceneById($idScene);
+
+        echo $twig->render('scene/SceneUpdateForm.twig', ['idScene' => $idScene, 'idSpectacle' => $idSpectacle ,'oldScene' => $oldScene]);
+    }
+
+    public function updateScene(array $params){
+        global $twig;
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idScene = $params['idScene'] ?? null;
+        $name = $_POST['name'] ?? null;
+        $time = $_POST['time'] ?? null;
+        $fadeIn = $_POST['fadeIn'] ?? null;
+        $fadeOut = $_POST['fadeOut'] ?? null;
+        $intensity = $_POST['intensity'] ?? null;
+        $date = date('Y-m-d');
+
+        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = 'Identifiant de spectacle invalide.'; }
+        if (!Validation::valType($idScene, 'int')) { $dVueError[] = 'Identifiant de scene invalide'; }
+        if (!Validation::valType($name, 'string')) { $dVueError[] = 'Nom de scène invalide.'; }
+        if (!Validation::valType($time, 'string')) { $dVueError[] = 'Durée de scène invalide.'; }
+        if (!Validation::valType($fadeIn, 'int')) { $dVueError[] = 'Fade In invalide.'; }
+        if (!Validation::valType($fadeOut, 'int')) { $dVueError[] = 'Fade Out invalide.'; }
+        if (!Validation::valType($intensity, 'int')) { $dVueError[] = 'Intensité invalide.'; }
+
+        if (!empty($dVueError)) {
+            echo $twig->render('scene/SceneUpdateForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
+            return;
+        }
+
+        $manager = new SceneManager();
+        $manager->updateScene($idScene, ['name' => $name, 'time' => $time, 'fadeIn' => $fadeIn])      
+
+    }
+
 }

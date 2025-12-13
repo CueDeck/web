@@ -74,4 +74,8 @@ class SceneManager {
             $this->channelGateway->updateConfig($idScene, $idChannel, $value);
         }
     }
+
+    public function updateScene(int $idScene, array $scene){
+        $this->sceneGateway->putScene($idScene, $scene);
+    }
 }
