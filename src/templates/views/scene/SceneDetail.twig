@@ -11,7 +11,7 @@
     <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/addFixtureForm/{{ idScene }}">Add a fixture to the scene</a>
 
     {% if detailScene is not empty %}
-        <form method="POST" action="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/saveConfig/{{ idScene }}">
+        <form method="POST" action="">
             
             <div class="configurations-grid">
                 {% for channel in detailScene %}
@@ -48,7 +48,8 @@
             </div>
             
             <div class="global-actions" align="center" style="margin-top: 30px; margin-bottom: 20px;">
-                <button type="submit" class="btn-save">💾 Save the scene</button>
+                <button type="submit" class="btn-save" formaction="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/saveConfig/{{ idScene }}">💾 Save the scene</button>
+                <button type="submit" class="btn-test" formaction="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/runScene/{{ idScene }}">▶️ Test the scene</button>
             </div>
             
         </form>

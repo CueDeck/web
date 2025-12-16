@@ -93,5 +93,16 @@ class SceneGateway extends Gateway {
          ':place' => [$place, PDO::PARAM_INT]]);
     }
 
+    public function getValuesConfigScene(int $idScene): array {
+        $query = "SELECT sf.address, c.numChannel, conf.value FROM SpectacleFixture sf
+        JOIN Scene_SpectacleFixture ssf ON sf.id = ssf.idSpectacleFixture
+        JOIN Mode m on sf.idMode = m.id
+        JOIN Channel c on m.id = c.idMode
+        JOIN Configuration conf ON c.id = conf.idChannel
+        WHERE ssf.idScene = :idScene AND conf.idScene = :idScene";
+        $this->co->executeQuery($query, [':idScene' => [$idScene, PDO::PARAM_INT]]);
+        return $this->co->getResults();
+    }
+
 
 }
