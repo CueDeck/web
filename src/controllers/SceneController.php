@@ -235,4 +235,21 @@ class SceneController {
 
     }
 
+    public function runScene(array $params){
+        global $twig;
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idScene = $params['idScene'] ?? null;
+
+        if (!Validation::valType($idSpectacle, 'int') || !Validation::valType($idScene, 'int')) {
+            echo $twig->render('spectacle/SpectaclesList.twig', ['dVueError' => ['Identifiant de spectacle invalide ou identifiant de scène invalide.']]);
+            return;
+        }
+
+        $manager = new SceneManager();
+        $manager->executeScene($idScene);
+
+        $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+    }
+
 }
