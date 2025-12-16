@@ -1,12 +1,11 @@
 {% extends "Base1.twig" %}
 
-{% block title %}Liste des spectacles{% endblock %}
+{% block title %}List of shows{% endblock %}
 
 {% block body %}
 
-    <h1>Liste des spectacles</h1>
-
-    <a href="{{ path }}/user/spectacle/addSpectacleForm">Ajouter un spectacle</a>
+    <h1>List of shows</h1>
+    <a href="{{ path }}/user/spectacle/addSpectacleForm">Add a show</a>
 
     {% if spectacles is not empty %}
         {% for spectacle in spectacles %}
@@ -19,6 +18,6 @@
             </div>
         {% endfor %}
     {% else %}
-        <p>Aucun spectacle enregistré.</p>
+        <p>No shows recorded.</p>
     {% endif %}
 {% endblock %}

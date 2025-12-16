@@ -75,4 +75,23 @@ class SceneGateway extends Gateway {
         $this->co->executeQuery($query, [':idScene' => [$idScene, PDO::PARAM_INT]]);
         return $this->co->getResults();
     }
+
+    public function getSceneBySequenceId(int $idSequence): array {
+        $query = "SELECT s.* FROM Scene s
+                JOIN Sequence_Scene ss ON s.id = ss.idScene
+                WHERE ss.idSequence = :idSequence
+                ORDER BY ss.classify ASC";
+        $this->co->executeQuery($query, [':idSequence' => [$idSequence, PDO::PARAM_INT]]);
+        return $this->co->getResults();
+    }
+
+    public function postSceneToSequence(int $idSequence, int $idScene, int $place): void {
+        $query = "INSERT INTO Sequence_Scene VALUES (:idSequence, :idScene, :place)";
+        $this->co->executeQuery($query, 
+        [':idSequence' => [$idSequence, PDO::PARAM_INT],
+         ':idScene' => [$idScene, PDO::PARAM_INT],
+         ':place' => [$place, PDO::PARAM_INT]]);
+    }
+
+
 }

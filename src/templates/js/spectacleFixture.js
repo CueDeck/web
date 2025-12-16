@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const modesData = MODES_BY_FIXTURE;
 
     function updateModes(selectedFixtureId) {
-        modeSelect.innerHTML = '<option value="">-- Choisir un mode --</option>';
+        modeSelect.innerHTML = '<option value="">-- Select a mode --</option>';
 
         if (selectedFixtureId && modesData[selectedFixtureId]) {
             const modes = modesData[selectedFixtureId];

@@ -1,11 +1,10 @@
 {% extends 'Base2.twig' %}
 
-{% block title %}Formulaire pour une fixture{% endblock %}
+{% block title %}Form for a fixture{% endblock %}
 
 {% block body %}
 
-    <h1>Ajouter une fixture a la scene</h1>
-
+    <h1>Add a fixture to the scene</h1>
    
     {% if dvueError is defined and dvueError|length > 0 %}
         <ul>
@@ -26,7 +25,7 @@
         </div>
 
         <div>
-            <button type="submit">Ajouter la fixture</button>
+            <button type="submit">Add the fixture</button>
         </div>
     </form>
 {% endblock %}

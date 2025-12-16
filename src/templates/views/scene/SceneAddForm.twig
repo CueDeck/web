@@ -1,9 +1,9 @@
 {% extends 'Base2.twig' %}
 
-{% block title %}Formulaire pour une scène{% endblock %}
+{% block title %}Form for a scene{% endblock %}
 
 {% block body %}
-    <h1>Ajouter une scène</h1>
+    <h1>Add a scene</h1>
 
    
     {% if dvueError is defined and dvueError|length > 0 %}
@@ -18,11 +18,11 @@
 
     <form method="post" action="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/addScene">
         <div>
-            <label for="name">Nom :</label>
+            <label for="name">Name :</label>
             <input type="text" id="name" name="name" required>
         </div>
         <div>
-            <label for="time">Durée :</label>
+            <label for="time">Duration :</label>
             <input type="number" id="time" name="time" min="0" required>
         </div>
         <div>
@@ -34,11 +34,11 @@
             <input type="number" id="fadeOut" name="fadeOut" min="0" required>
         </div>
         <div>
-            <label for="intensity">Intensité :</label>
+            <label for="intensity">Intensity :</label>
             <input type="number" id="intensity" name="intensity" min="0" max="255" required>
         </div>
         <div>
-            <button type="submit">Ajouter la scène</button>
+            <button type="submit">Add the scene</button>
         </div>
     </form>
 {% endblock %}

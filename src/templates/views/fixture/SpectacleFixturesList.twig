@@ -1,12 +1,12 @@
 {% extends "Base2.twig" %}
 
-{% block title %}Liste des fixtures{% endblock %}
+{% block title %}List of fixtures{% endblock %}
 
 {% block body %}
 
-    <h1>Liste des fixtures du spectacle</h1>
+    <h1>List of fixtures for the show</h1>
 
-    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/addFixtureForm/">Ajouter une fixture</a>
+    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/addFixtureForm/">Add a fixture</a>
 
     {% if fixtures is not empty %}
         {% for fixture in fixtures %}
@@ -18,6 +18,6 @@
             </div>
         {% endfor %}
     {% else %}
-        <p>Aucune fixture enregistrée pour ce spectacle.</p>
+        <p>No fixtures recorded for this show.</p>
     {% endif %}
 {% endblock %}

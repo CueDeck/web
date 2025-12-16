@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <select id="channel_type_${modeIndex}_${j}"  
                         name="modes[${modeIndex}][channels][${j}][type]"  
                         required>
-                    <option value="">-- Choisir un type --</option>
+                    <option value="">-- Select a type --</option>
             `;
 
             for (const value in channelTypes) {
@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', function() {
                            name="modes[${modeIndex}][channels][${j}][isTechnical]" 
                            value="1" 
                            ${isTechnicalChecked}> 
-                    <label for="channel_technical_${modeIndex}_${j}">Canal Technique</label>
+                    <label for="channel_technical_${modeIndex}_${j}">Technical Channel</label>
                 </div>
             `;
             
@@ -88,13 +88,13 @@ document.addEventListener('DOMContentLoaded', function() {
             modeGroup.style.padding = '10px';
             
             const legend = document.createElement('legend');
-            legend.textContent = `Détails du Mode ${i+1}:`;
+            legend.textContent = `DDetails of Mode ${i+1}:`;
             modeGroup.appendChild(legend);
 
             // Champ pour le nom du mode (avec valeur existante)
             const nameDiv = document.createElement('div');
             nameDiv.innerHTML = `
-                <label for="mode_name_${i}">Nom du mode ${i} :</label>
+                <label for="mode_name_${i}">Name of mode ${i} :</label>
                 <input type="text" id="mode_name_${i}" name="modes[${i}][name]" value="${modeNameValue}" required>
             `;
             modeGroup.appendChild(nameDiv);
@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Champ pour le nombre de canaux du mode (avec valeur existante)
             const channelsDiv = document.createElement('div');
             channelsDiv.innerHTML = `
-                <label for="mode_channels_${i}">Nombre de canaux (Mode ${i}) :</label>
+                <label for="mode_channels_${i}">Number of channels (Mode ${i}) :</label>
                 <input type="number" 
                        id="mode_channels_${i}" 
                        name="modes[${i}][channel_count]" 

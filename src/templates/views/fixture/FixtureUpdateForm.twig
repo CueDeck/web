@@ -1,16 +1,17 @@
-{% extends 'Base1.twig' %}
+{% extends 'Base2.twig' %}
 
-{% block title %}Fixture form{% endblock %}
+{% block title %}Edit the fixture: {{ fixture.getName() }}{% endblock %}
 
 {% block body %}
     <script>
         const CHANNEL_TYPES = {{ channelTypes | json_encode | raw }};
-        const EXISTING_MODES = JSON.parse('{{ existingModes | raw | e('js') }}');    </script>
+        const EXISTING_MODES = JSON.parse('{{ existingModesJson | raw | e('js') }}');
+    </script>
     <script src="{{ path }}/templates/js/fixtureUpdate.js" defer></script>
 
-    <h1>Update fixture</h1>
 
-   
+    <h1>Edit the fixture: {{ fixture.getName() }}</h1>
+
     {% if dvueError is defined and dvueError|length > 0 %}
         <ul>
             {% for err in dvueError %}
@@ -19,28 +20,34 @@
         </ul>
     {% endif %}
 
-    <form method="post" action="{{ path }}/user/fixture/addFixture">
+    <form method="post" action="{{ path }}/user/fixture/editFixture/{{ fixture.getId() }}">
         <div>
-            <label for="name">Name :</label>
-            <input type="text" id="name" name="name" value="{{ fixture.getName() }}" placeholder="{{ fixture.getName() }}" required>
+            <label for="name">name :</label>
+            <input type="text" id="name" name="name" value="{{ fixture.getName() }}" required>
         </div>
         <div>
-            <label for="manufacturer">Manufacturer :</label>
-            <input type="text" id="manufacturer" name="manufacturer" placeholder="{{ fixture.getManufacturer}}" name="manufacturer" value="{{ fixture.getManufacturer}}"required>
+            <label for="manufacturer">manufacturer :</label>
+            <input type="text" id="manufacturer" name="manufacturer" value="{{ fixture.getManufacturer() }}" required>
         </div>
         <div>
-            <label for="reference">Reference :</label>
-            <input type="text" id="reference" name="reference" placeholder="{{ fixture.getReference }}"  value="{{ fixture.getReference }}" required>
+            <label for="reference">reference :</label>
+            <input type="text" id="reference" name="reference" value="{{ fixture.getReference() }}" required>
         </div>
+        
         <div>
-            <label for="modeCount">Nombre de modes :</label>
-            <input type="number" id="modeCount" name="modeCount" min="1"  value="{{ modesCount }}" placeholder="{{ modesCount }}" required>
+            <label for="modeCount">number of modes :</label>
+            <input type="number" 
+                   id="modeCount" 
+                   name="modeCount" 
+                   min="1" 
+                   value="{{ initialModeCount }}" 
+                   required>
         </div>
         <div id="modeFieldsContainer">
-            </div>
+        </div>
+        
         <div>
-        <div>
-            <button type="submit">Update</button>
+            <button type="submit">Save changes</button>
         </div>
     </form>
 {% endblock %}

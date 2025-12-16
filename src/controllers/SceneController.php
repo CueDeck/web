@@ -229,7 +229,9 @@ class SceneController {
         }
 
         $manager = new SceneManager();
-        $manager->updateScene($idScene, ['name' => $name, 'time' => $time, 'fadeIn' => $fadeIn])      
+        $manager->updateScene($idScene, ['name' => $name, 'time' => $time, 'fadeIn' => $fadeIn, 'fadeOut' => $fadeOut, 'intensity' => $intensity, 'date' => $date]);
+        
+        $this->showPaginatedScene(['idSpectacle' => $idSpectacle]);
 
     }
 

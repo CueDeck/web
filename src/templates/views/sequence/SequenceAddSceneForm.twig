@@ -1,0 +1,35 @@
+{% extends 'Base2.twig' %}
+
+{% block title %}Form for a scene{% endblock %}
+
+{% block body %}
+
+    <h1>Add a scene to the sequence</h1>
+   
+    {% if dvueError is defined and dvueError|length > 0 %}
+        <ul>
+            {% for err in dvueError %}
+                <li style="color:red">{{ err }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="post" action="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/addScene/{{ idSequence }}/">
+        <div>
+            <label for="idScene">Scene :</label>
+            <select id="idScene" name="idScene" required>
+                {% for scene in scenes %}
+                    <option value="{{ scene.getId() }}">{{ scene.getName() }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div >
+            <input type="text" id="place" name="place" value="{{ place }}" hidden>
+        </div>
+        <div>
+
+        <div>
+            <button type="submit">Add the scene</button>
+        </div>
+    </form>
+{% endblock %}

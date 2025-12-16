@@ -1,9 +1,9 @@
 {% extends 'Base1.twig' %}
 
-{% block title %}Formulaire pour un spectacle{% endblock %}
+{% block title %}Form for a show{% endblock %}
 
 {% block body %}
-    <h1>Ajouter un spectacle</h1>
+    <h1>Add a show</h1>
 
    
     {% if dvueError is defined and dvueError|length > 0 %}
@@ -18,11 +18,11 @@
 
     <form method="post" action="{{ path }}/user/spectacle/addSpectacle">
         <div>
-            <label for="name">Nom :</label>
+            <label for="name">Name :</label>
             <input type="text" id="name" name="name" required>
         </div>
         <div>
-            <button type="submit">Ajouter le spectacle</button>
+            <button type="submit">Add the show</button>
         </div>
     </form>
 {% endblock %}

@@ -34,10 +34,13 @@ class FrontController{
             $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/fixture/change/[a:action]/[i:idFixture]?', 'SpectacleController');
 
             $this->router->map('GET|POST', '/user/fixture/[a:action]?', 'FixtureController');
-            $this->router->map('GET|POST', '/user/fixture/change/[a:action]/[i:idFixture]?', 'FixtureController');
+            $this->router->map('GET|POST', '/user/fixture/change/[a:action]/[i:idFixture]', 'FixtureController');
 
             $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/scene/[a:action]/[i:page]?', 'SceneController');
-            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/scene/change/[a:action]/[i:idScene]?', 'SceneController');
+            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/scene/change/[a:action]/[i:idScene]', 'SceneController');
+
+            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/sequence/[a:action]/[i:place]?', 'SequenceController');
+            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/sequence/change/[a:action]/[i:idSequence]/[i:place]?', 'SequenceController');
 
 
         } catch (\Exception $exception) {
