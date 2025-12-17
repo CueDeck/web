@@ -247,7 +247,7 @@ class SceneController {
         }
 
         $manager = new SceneManager();
-        $manager->executeScene($idScene);
+        $manager->runScene($idScene);
 
         $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }

@@ -78,4 +78,31 @@ class SceneManager {
     public function updateScene(int $idScene, array $scene){
         $this->sceneGateway->putScene($idScene, $scene);
     }
+
+    public function runScene(int $idScene): void {
+        $host = "127.0.0.1";
+        $port = 6454;
+
+        $dmx_value = array_fill(0, 512, 0);
+        $configs = $this->sceneGateway->getValuesConfigScene($idScene);
+        foreach($configs as $config){
+            $dmx_value[$config['address'] + $config['numChannel']] = (int)$config['value'];
+        }
+
+        $data = "Art-Net\x00";                  // Header 8 octets
+        $data .= chr(0x00) . chr(0x50);         // Opcode 0x5000 ArtDMX (little endian)
+        $data .= chr(0x00) . chr(0x0e);         // Version 14 (high byte, low byte)
+        $data .= chr(0x00);                      // Sequence
+        $data .= chr(0x00);                      // Physical
+        $data .= chr(0x00) . chr(0x00);          // Universe 0 (little endian)
+        $data .= chr(count($dmx_value) >> 8) . chr(count($dmx_value) & 0xFF); // Longueur DMX (2 octets)
+
+        foreach ($dmx_value as $value) {
+            $data .= chr($value);
+        }
+        var_dump($data);
+        $sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
+        socket_sendto($sock, $data, strlen($data), 0, $host, $port);
+        socket_close($sock);
+    }
 }
