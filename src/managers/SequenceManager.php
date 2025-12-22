@@ -44,6 +44,8 @@ class SequenceManager {
     }
 
     public function postSequence(int $idSpectacle, array $sequence): string|bool {
+        $place = $this->sequenceGateway->getCount($idSpectacle);
+        $sequence['place'] = $place;
         return $this->sequenceGateway->postSequence($idSpectacle, $sequence);
     }
 

@@ -74,6 +74,15 @@ class FixtureManager {
         return $fixtures;
     }
 
+    public function getFixtureInScene(int $idScene): array {
+        $result =  $this->fGateway->getFixtureInScene($idScene);
+        $factory = new FixtureFactory();
+        $fixtures = [];
+        foreach($result as $res)
+            $fixtures[] = [$factory->create($res), 'model' => ['id' => $res['mId'], 'name' => $res['mName']]];
+        return $fixtures;
+    }
+
     public function postFixture(array $fixture): string|bool {
         $fId = $this->fGateway->postFixture($fixture);
         if($fId != false){
@@ -82,7 +91,7 @@ class FixtureManager {
                 $mId = $this->mGateway->postMode($fId, $mode['name']);
                 if ($mId != false) {
                     $mId = (int)$mId;
-                    $numChannel = 1;
+                    $numChannel = 0;
                     foreach($mode['channels'] as $channel){
                         $channel['numChannel'] = $numChannel;
                         $this->cGateway->postChannel($mId, $channel);

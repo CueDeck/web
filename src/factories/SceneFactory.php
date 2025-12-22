@@ -9,8 +9,8 @@ class SceneFactory implements IFactory {
             $object['id'],
             $object['name'],
             $object['time'] ?? 10,
-            $object['fadein'] ?? 0,
-            $object['fadeout'] ?? 0,
+            $object['fadeIn'] ?? 0,
+            $object['fadeOut'] ?? 0,
             $object['intensity'] ?? 255,
             $object['date'] ?? date('Y-m-d')
         );

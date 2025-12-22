@@ -252,4 +252,45 @@ class SceneController {
         $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }
 
+    public function removeFixtureForm(array $params) {
+        global $twig;
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idScene = $params['idScene'] ?? null;
+        if (!Validation::valType($idSpectacle, 'int') || !Validation::valType($idScene, 'int')) {
+            echo $twig->render('spectacle/SpectaclesList.twig', ['dVueError' => ['Identifiant de spectacle invalide ou identifiant de scène invalide.']]);
+            return;
+        }
+
+        $manager = new FixtureManager();
+        $fixture = $manager->getFixtureInScene($idScene, $idSpectacle);
+
+        echo $twig->render('scene/SceneAddFixtureForm.twig', ['fixtures' => $fixture, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+    }
+
+    public function removeFixture(array $params) {
+        global $twig;
+        $dVueError = [];
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idScene = $params['idScene'] ?? null;
+        $elem = $_POST['idFixture'] ?? null;
+        if ($elem !== null ) {
+            $elem = explode('-', $elem);
+            $idFixture = (int)$elem[0];
+            $idMode = (int)$elem[1];
+        }
+
+        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = 'Identifiant de spectacle invalide.'; }
+        if (!Validation::valType($idScene, 'int')) { $dVueError[] = 'Identifiant de scène invalide.'; }
+        if (!Validation::valType($idFixture, 'int')) { $dVueError[] = 'Identifiant de projecteur invalide.'; }
+
+        if (!empty($dVueError)) {
+            echo $twig->render('scene/SceneRemoveFixtureForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+            return;
+        }
+        $manager = new SceneManager();
+        $manager->removeFixtureFromScene($idScene, $idFixture, $idMode);
+    }
+
 }

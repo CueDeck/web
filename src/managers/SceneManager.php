@@ -69,6 +69,11 @@ class SceneManager {
 
     }
 
+    public function removeFixtureFromScene(int $idScene, int $idSpectacleFixture): void {
+        $this->fixtureGateway->removeFixtureFromScene($idScene, $idSpectacleFixture);
+        $this->channelGateway->deleteConfigBySpectacleFixture($idScene, $idSpectacleFixture);
+    }
+
     public function updateConfig(int $idScene, array $configs): void {
         foreach($configs as $idChannel => $value){
             $this->channelGateway->updateConfig($idScene, $idChannel, $value);
@@ -84,25 +89,40 @@ class SceneManager {
         $port = 6454;
 
         $dmx_value = array_fill(0, 512, 0);
+        $scene = $this->getSceneById($idScene);
         $configs = $this->sceneGateway->getValuesConfigScene($idScene);
         foreach($configs as $config){
             $dmx_value[$config['address'] + $config['numChannel']] = (int)$config['value'];
         }
 
-        $data = "Art-Net\x00";                  // Header 8 octets
-        $data .= chr(0x00) . chr(0x50);         // Opcode 0x5000 ArtDMX (little endian)
-        $data .= chr(0x00) . chr(0x0e);         // Version 14 (high byte, low byte)
-        $data .= chr(0x00);                      // Sequence
-        $data .= chr(0x00);                      // Physical
-        $data .= chr(0x00) . chr(0x00);          // Universe 0 (little endian)
-        $data .= chr(count($dmx_value) >> 8) . chr(count($dmx_value) & 0xFF); // Longueur DMX (2 octets)
-
-        foreach ($dmx_value as $value) {
-            $data .= chr($value);
-        }
-        var_dump($data);
+        $fade_dmx_value = array_fill(0, 512, 0);
+        $sleepTime = $scene->getFadeIn() > 0 ? ($scene->getFadeIn() / 10) * ($scene->getFadeIn() / 10) : 0;
         $sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
-        socket_sendto($sock, $data, strlen($data), 0, $host, $port);
+
+        for ($step = 1; $step <= $scene->getFadeIn(); $step+=10){
+            $frame_data = array_fill(0, 512, 0);
+            $ratio = $step / $scene->getFadeIn();
+
+            for ($i = 0; $i < 512; $i++){
+                $frame_data[$i] = (int)($fade_dmx_value[$i] + ($dmx_value[$i] - $fade_dmx_value[$i]) * $ratio);
+            }
+
+            $data = "Art-Net\x00";                  // Header 8 octets
+            $data .= chr(0x00) . chr(0x50);         // Opcode 0x5000 ArtDMX (little endian)
+            $data .= chr(0x00) . chr(0x0e);         // Version 14 (high byte, low byte)
+            $data .= chr(0x00);                      // Sequence
+            $data .= chr(0x00);                      // Physical
+            $data .= chr(0x00) . chr(0x00);          // Universe 0 (little endian)
+            $data .= chr(count($dmx_value) >> 8) . chr(count($dmx_value) & 0xFF); // Longueur DMX (2 octets)
+            
+            foreach ($frame_data as $value) {
+                $data .= chr($value);
+            }
+
+            socket_sendto($sock, $data, strlen($data), 0, $host, $port);
+            usleep($sleepTime);
+        }
+
         socket_close($sock);
     }
 }

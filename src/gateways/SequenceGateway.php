@@ -35,11 +35,12 @@ class SequenceGateway extends Gateway {
     }
 
     public function postSequence(int $idSpectacle, array $sequence): string|bool {
-        $query = "INSERT INTO Sequence VALUES (null, :name, :dateCreation, :dateLastModif, :idSpectacle)";
+        $query = "INSERT INTO Sequence VALUES (null, :name, :dateCreation, :dateLastModif, :place, :idSpectacle)";
         $this->co->executeQuery($query, 
         [':name' => [$sequence['name'], PDO::PARAM_STR],
             ':dateCreation' => [$sequence['dateCreation'], PDO::PARAM_STR],
             ':dateLastModif' => [$sequence['dateLastModif'], PDO::PARAM_STR],
+            ':place' => [$sequence['place'], PDO::PARAM_INT],
             ':idSpectacle' => [$idSpectacle, PDO::PARAM_INT]]);
         return $this->getLastInsertedId();
     }

@@ -8,8 +8,9 @@ class SequenceFactory implements IFactory {
         return new Sequence(
             $object['id'],
             $object['name'],
-            $object['dateCreation'] ,
-            $object['dateLastModif']
+            $object['dateCreation'],
+            $object['dateLastModif'],
+            $object['place']
         );
     }
 }

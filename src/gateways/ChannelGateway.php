@@ -33,6 +33,20 @@ class ChannelGateway extends Gateway {
          ':idChannel' => [$channel['id'], PDO::PARAM_INT]]);
     }
 
+
+    public function deleteConfigBySpectacleFixture(int $idScene, int $idSpectacleFixture): void {
+        $query = "DELETE FROM Configuration
+                  WHERE idScene = :idScene AND idChannel IN (
+                      SELECT c.id FROM Channel c
+                      JOIN Mode m ON c.idMode = m.id
+                      JOIN SpectacleFixture sf ON m.id = sf.idMode
+                      WHERE sf.id = :idSpectacleFixture
+                  )";
+        $this->co->executeQuery($query, 
+        [':idScene' => [$idScene, PDO::PARAM_INT],
+         ':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT]]);
+    }
+
     public function putChannel(int $idChannel, array $channel): void {
         $query = "UPDATE Channel SET type = :type, isTechnical = :isTechnical, numChannel = :numChannel
             WHERE id = :idChannel";
