@@ -8,7 +8,7 @@ class ModeFactory implements IFactory {
         return new Mode(
             $object['id'],
             $object['name'],
-            $object['Channels']
+            $object['Channels'] ?? []
         );
     }
 }

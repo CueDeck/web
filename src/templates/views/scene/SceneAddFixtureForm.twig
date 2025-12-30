@@ -1,0 +1,31 @@
+{% extends 'Base2.twig' %}
+
+{% block title %}Form for a fixture{% endblock %}
+
+{% block body %}
+
+    <h1>Add a fixture to the scene</h1>
+   
+    {% if dvueError is defined and dvueError|length > 0 %}
+        <ul>
+            {% for err in dvueError %}
+                <li style="color:red">{{ err }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="post" action="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/addFixture/{{ idScene }}">
+        <div>
+            <label for="idFixture">Fixture :</label>
+            <select id="idFixture" name="idFixture" required>
+                {% for fixture in fixtures %}
+                    <option value="{{ fixture[0].getId() }}-{{ fixture['model']['id'] }}">{{ fixture[0].getName() }} : {{ fixture['model']['name'] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <button type="submit">Add the fixture</button>
+        </div>
+    </form>
+{% endblock %}

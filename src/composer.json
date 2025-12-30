@@ -11,7 +11,8 @@
       "entities\\": "entities/",
       "factories\\": "factories/",
       "gateways\\": "gateways/",
-      "managers\\": "managers/"
+      "managers\\": "managers/",
+      "threads\\": "threads/"
     }
   }
 }

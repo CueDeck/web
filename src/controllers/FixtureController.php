@@ -61,13 +61,14 @@ class FixtureController {
         }
 
         $manager = new FixtureManager();
-        var_dump($modes);
         $manager->postFixture([
             'name' => $name,
             'manufacturer' => $manufacturer,
             'reference' => $reference,
             'modes' => $modes
         ]);
+
+        $this->showPaginated([]);
     }
 
     public function deleteFixture(array $params) {
@@ -95,7 +96,9 @@ class FixtureController {
         $fixture = $manager->getById($idFixture);
 
         echo $twig->render('fixture/FixtureUpdateForm.twig', [
-            'fixture' => $fixture,
+            'fixture' => $fixture['fixture'],
+            'modesCount' => count($fixture['modes']),
+            'existingModes' => json_encode($fixture['modes']),
             'channelTypes' => $channelTypes
         ]);
     }

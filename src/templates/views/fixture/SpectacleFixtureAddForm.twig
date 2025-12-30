@@ -1,0 +1,48 @@
+{% extends 'Base2.twig' %}
+
+{% block title %}Form for a fixture{% endblock %}
+
+{% block body %}
+    <script>
+        const MODES_BY_FIXTURE = {{ modes | json_encode | raw }}; 
+    </script>
+    <script src="{{ path }}/templates/js/spectacleFixture.js" defer></script>
+
+
+    <h1>Add a fixture to the show</h1>
+
+   
+    {% if dvueError is defined and dvueError|length > 0 %}
+        <ul>
+            {% for err in dvueError %}
+                <li style="color:red">{{ err }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="post" action="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/addFixture/">
+        <div>
+            <label for="idfixture">Fixture :</label>
+            <select id="idfixture" name="idfixture" required>
+                {% for fixture in fixtures %}
+                    <option value="{{ fixture.getId() }}">{{ fixture.getName() }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div id="modeContainer" style="display:none;">
+            <label for="idMode">Mode :</label>
+            <select id="idMode" name="idMode" required>
+                <option value="">-- Choose a mode --</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="address">Address :</label>
+            <input type="text" id="address" name="address" required>
+        </div>
+        <div>
+            <button type="submit">Add the fixture</button>
+        </div>
+    </form>
+{% endblock %}

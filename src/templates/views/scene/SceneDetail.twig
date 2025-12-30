@@ -1,0 +1,61 @@
+{% extends 'Base2.twig' %}
+
+{% block title %} Scene configuration {% endblock %}
+
+{% block body %}
+    <script src="{{ path }}/templates/js/sceneDetail.js" defer></script>
+
+
+    <h1>Scene configuration</h1>
+
+    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/addFixtureForm/{{ idScene }}">Add a fixture to the scene</a>
+     <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/removeFixtureForm/{{ idScene }}">Remove a fixture from the scene</a>
+
+
+    {% if detailScene is not empty %}
+        <form method="POST" action="">
+            
+            <div class="configurations-grid">
+                {% for channel in detailScene %}
+                
+                <div class="conf-card vertical-slider-card" data-device-id="{{ channel['fId'] }}" data-channel-num="{{ channel['numChannel'] }}">
+                    
+                    <div class="card-header">
+                        <h3>{{ channel['fName'] }} - {{ channel['type'] }} (Channel {{ channel['numChannel'] }})</h3>
+                    </div>
+
+                    <div class="slider-container">
+                        <input 
+                            type="range" 
+                            id="slider-{{ channel['numChannel'] }}" 
+                            min="0" 
+                            max="255"
+                            step="1" 
+                            value="{{ channel['value'] }}" 
+                            class="config-slider vertical-slider" 
+                            name="config[{{ channel['id'] }}]" 
+                            data-scene-id="{{ idScene }}"
+                            data-device-id="{{ channel['fId'] }}"
+                            data-channel-num="{{ channel['numChannel'] }}"
+                        >
+                    </div>
+                    
+                    <div class="footer-controls">
+                        <span id="value-display-{{ channel['numChannel'] }}" class="slider-value-display">
+                            {{ channel['value'] }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="global-actions" align="center" style="margin-top: 30px; margin-bottom: 20px;">
+                <button type="submit" class="btn-save" formaction="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/saveConfig/{{ idScene }}">💾 Save the scene</button>
+                <button type="submit" class="btn-test" formaction="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/runScene/{{ idScene }}">▶️ Test the scene</button>
+            </div>
+            
+        </form>
+    {% else %}
+        <p>The scene is empty, please add fixtures.</p>
+    {% endif %}
+{% endblock %}

@@ -26,6 +26,27 @@ class ChannelGateway extends Gateway {
         return $this->getLastInsertedId();
     }
 
+    public function postConfig(int $idScene, array $channel): void {
+        $query = "INSERT INTO Configuration VALUES (:idScene, :idChannel, 0)";
+        $this->co->executeQuery($query, 
+        [':idScene' => [$idScene, PDO::PARAM_INT],
+         ':idChannel' => [$channel['id'], PDO::PARAM_INT]]);
+    }
+
+
+    public function deleteConfigBySpectacleFixture(int $idScene, int $idSpectacleFixture): void {
+        $query = "DELETE FROM Configuration
+                  WHERE idScene = :idScene AND idChannel IN (
+                      SELECT c.id FROM Channel c
+                      JOIN Mode m ON c.idMode = m.id
+                      JOIN SpectacleFixture sf ON m.id = sf.idMode
+                      WHERE sf.id = :idSpectacleFixture
+                  )";
+        $this->co->executeQuery($query, 
+        [':idScene' => [$idScene, PDO::PARAM_INT],
+         ':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT]]);
+    }
+
     public function putChannel(int $idChannel, array $channel): void {
         $query = "UPDATE Channel SET type = :type, isTechnical = :isTechnical, numChannel = :numChannel
             WHERE id = :idChannel";
@@ -40,4 +61,13 @@ class ChannelGateway extends Gateway {
         $query = "DELETE FROM Channel WHERE id = :idChannel";
         $this->co->executeQuery($query, [':idChannel' => [$idChannel, PDO::PARAM_INT]]);
     }
+
+    public function updateConfig(int $idScene, int $idChannel, int $value): void {
+        $query = "UPDATE Configuration SET value = :value WHERE idScene = :idScene AND idChannel = :idChannel";
+        $this->co->executeQuery($query, 
+        [':value' => [$value, PDO::PARAM_INT],
+                ':idScene' => [$idScene, PDO::PARAM_INT],
+                ':idChannel' => [$idChannel, PDO::PARAM_INT]]);
+    }
 }
+

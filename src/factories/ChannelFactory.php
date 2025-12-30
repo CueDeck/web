@@ -9,7 +9,7 @@ class ChannelFactory implements IFactory {
         return new Channel(
             $object['id'],
             $object['numChannel'],
-            $object['value'],
+            $object['value'] ?? 0,
             ChannelType::from($object['type']),
             $object['isTechnical'] ?? 0
         );

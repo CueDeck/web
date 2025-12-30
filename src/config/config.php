@@ -17,6 +17,9 @@ $dsn = "mysql:host=127.0.0.1;port=8889;dbname=regiemaster;charset=utf8";
 $user="root";
 $passwd="root";
 
+// $dsn = "mysql:host=127.0.0.1;dbname=regiemastertest;charset=utf8";
+// $user="root";
+// $passwd="root";
 
 
 //Gabriel

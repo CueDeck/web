@@ -26,47 +26,72 @@ class FixtureManager {
         $fFactory = new FixtureFactory();
         $fixtures = [];
         foreach($result as $res){
-            $fixture = $fFactory->create($res);
-            $fixtures[] = $fixture;
+            $fixtures[] = $fFactory->create($res);
         }
         return $fixtures;
     }
 
+    //retourne la fixture + ses model mappé en json pour le js
     public function getById(int $idFixture) {
         $result = $this->fGateway->getById($idFixture);
         $fFactory = new FixtureFactory();
         $fixture = $fFactory->create($result[0]);
         $modesData = $this->mGateway->getAllModes($fixture->getId());
-        $modes = [];
+        $i = 0;
         foreach($modesData as $mode){
-            $mFactory = new ModeFactory();
-            $mode = $mFactory->create($mode);
-            $channelsData = $this->cGateway->getAllChannels($mode->getId());
-            $cFactory = new ChannelFactory();
-            $channels = [];
-            foreach($channelsData as $channel){
-                $channels[] = $cFactory->create($channel);
-            }
-            $mode->setElements($channels);
-            $modes[] = $mode;
+            $channelsData = $this->cGateway->getAllChannels($mode['id']);
+            $modesData[$i]['channelCount'] = count($channelsData);
+            $modesData[$i]['channel'] = $channelsData;
+            $i++;
         }
-        $fixture->setElements($modes);
-        return $fixture;
+        return ['fixture' => $fixture, 'modes' => $modesData];
+    }
+
+    //renvoit un tableau de donnée non tranformé en objet
+    public function getAllModes(int $idFixture): array {
+        return $this->mGateway->getAllModes($idFixture);
     }
 
     public function getCount(): int {
         return $this->fGateway->getCount($_SESSION['id']);
     }
 
+    public function getFixturesBySpectacleId(int $idSpectacle): array {
+        $result =  $this->fGateway->getFixturesBySpectacleId($idSpectacle);
+        $factory = new FixtureFactory();
+        $fixtures = [];
+        foreach($result as $res)
+            $fixtures[] = [$factory->create($res), 'model' => $res['mName']];
+        return $fixtures;
+    }
+
+    public function getFixtureNotInScene(int $idScene, int $idSpectacle): array {
+        $result =  $this->fGateway->getFixtureNotInScene($idScene, $idSpectacle);
+        $factory = new FixtureFactory();
+        $fixtures = [];
+        foreach($result as $res)
+            $fixtures[] = [$factory->create($res), 'model' => ['id' => $res['mId'], 'name' => $res['mName']]];
+        return $fixtures;
+    }
+
+    public function getFixtureInScene(int $idScene): array {
+        $result =  $this->fGateway->getFixtureInScene($idScene);
+        $factory = new FixtureFactory();
+        $fixtures = [];
+        foreach($result as $res)
+            $fixtures[] = [$factory->create($res), 'model' => ['id' => $res['mId'], 'name' => $res['mName']]];
+        return $fixtures;
+    }
+
     public function postFixture(array $fixture): string|bool {
-        $fId = $this->fGateway->postFixture($_SESSION['id'], $fixture);
+        $fId = $this->fGateway->postFixture($fixture);
         if($fId != false){
             $fId = (int)$fId;
             foreach($fixture['modes'] as $mode){
                 $mId = $this->mGateway->postMode($fId, $mode['name']);
                 if ($mId != false) {
                     $mId = (int)$mId;
-                    $numChannel = 1;
+                    $numChannel = 0;
                     foreach($mode['channels'] as $channel){
                         $channel['numChannel'] = $numChannel;
                         $this->cGateway->postChannel($mId, $channel);
@@ -75,6 +100,9 @@ class FixtureManager {
                 }
                 
             }
+        }
+        if($fId != false){
+            $this->fGateway->postUserFixture($_SESSION['id'], $fId);
         }
         return $fId;
     }

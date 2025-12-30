@@ -1,0 +1,28 @@
+{% extends 'Base2.twig' %}
+
+{% block title %}Form for a sequence{% endblock %}
+
+{% block body %}
+    <h1>Add a sequence</h1>
+
+   
+    {% if dvueError is defined and dvueError|length > 0 %}
+        <ul>
+            {% for err in dvueError %}
+                <li style="color:red">{{ err }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+
+
+    <form method="post" action="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/addSequence">
+        <div>
+            <label for="name">Name :</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        <div>
+            <button type="submit">Add the sequence</button>
+        </div>
+    </form>
+{% endblock %}

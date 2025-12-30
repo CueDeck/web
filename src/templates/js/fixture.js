@@ -14,18 +14,18 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        for (let j = 1; j <= count; j++) {
+        for (let j = 0; j <= count - 1; j++) {
             const channelDiv = document.createElement('div');
             channelDiv.style.marginLeft = '20px';
             channelDiv.style.marginTop = '8px';
             
             // 💡 CORRECTION : Utiliser une seule variable pour construire le HTML
             let channelHtml = `
-                <label for="channel_type_${modeIndex}_${j}">Type Canal ${j} :</label>
+                <label for="channel_type_${modeIndex}_${j}">Type Canal ${j+1} :</label>
                 <select id="channel_type_${modeIndex}_${j}"  
                         name="modes[${modeIndex}][channels][${j}][type]"  
                         required>
-                    <option value="">-- Choisir un type --</option>
+                    <option value="">-- Select a type --</option>
             `;
 
             // Ajouter les options de l'énumération
@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', function() {
                            id="channel_technical_${modeIndex}_${j}" 
                            name="modes[${modeIndex}][channels][${j}][isTechnical]" 
                            value="1"> 
-                    <label for="channel_technical_${modeIndex}_${j}">Canal Technique</label>
+                    <label for="channel_technical_${modeIndex}_${j}">Technical Channel</label>
                 </div>
             `;
             
@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        for (let i = 1; i <= count; i++) {
+        for (let i = 0; i <= count - 1; i++) {
             // Création du groupe de mode
             const modeGroup = document.createElement('fieldset');
             modeGroup.style.marginTop = '15px';
@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Champ pour le nom du mode
             const nameDiv = document.createElement('div');
             nameDiv.innerHTML = `
-                <label for="mode_name_${i}">Nom du mode ${i} :</label>
+                <label for="mode_name_${i}">Name of mode ${i+1} :</label>
                 <input type="text" id="mode_name_${i}" name="modes[${i}][name]" required>
             `;
             modeGroup.appendChild(nameDiv);
@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Champ pour le nombre de canaux du mode
             const channelsDiv = document.createElement('div');
             channelsDiv.innerHTML = `
-                <label for="mode_channels_${i}">Nombre de canaux (Mode ${i}) :</label>
+                <label for="mode_channels_${i}">Number of channels (Mode ${i}) :</label>
                 <input type="number" id="mode_channels_${i}" name="modes[${i}][channel_count]" min="1" required>
             `;
             modeGroup.appendChild(channelsDiv);

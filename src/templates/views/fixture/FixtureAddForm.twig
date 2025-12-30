@@ -1,6 +1,6 @@
-{% extends 'base.twig' %}
+{% extends 'Base1.twig' %}
 
-{% block title %}Formulaire pour une fixture{% endblock %}
+{% block title %}Form for a fixture{% endblock %}
 
 {% block body %}
     <script>
@@ -8,7 +8,7 @@
     </script>
     <script src="{{ path }}/templates/js/fixture.js" defer></script>
 
-    <h1>Ajouter une fixture</h1>
+    <h1>Add a fixture</h1>
 
    
     {% if dvueError is defined and dvueError|length > 0 %}
@@ -21,26 +21,26 @@
 
     <form method="post" action="{{ path }}/user/fixture/addFixture">
         <div>
-            <label for="name">Nom :</label>
+            <label for="name">Name :</label>
             <input type="text" id="name" name="name" required>
         </div>
         <div>
-            <label for="manufacturer">Fabricant :</label>
+            <label for="manufacturer">Manufacturer :</label>
             <input type="text" id="manufacturer" name="manufacturer" required>
         </div>
         <div>
-            <label for="reference">Référence :</label>
+            <label for="reference">Reference :</label>
             <input type="text" id="reference" name="reference" required>
         </div>
         <div>
-            <label for="modeCount">Nombre de modes :</label>
+            <label for="modeCount">Number of modes :</label>
             <input type="number" id="modeCount" name="modeCount" min="1" required>
         </div>
         <div id="modeFieldsContainer">
             </div>
         <div>
         <div>
-            <button type="submit">Ajouter la fixture</button>
+            <button type="submit">Add the fixture</button>
         </div>
     </form>
 {% endblock %}
