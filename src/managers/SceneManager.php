@@ -66,7 +66,6 @@ class SceneManager {
         foreach($channels as $channel){
             $this->channelGateway->postConfig($idScene, $channel);
         }
-
     }
 
     public function removeFixtureFromScene(int $idScene, int $idSpectacleFixture): void {
@@ -122,7 +121,7 @@ class SceneManager {
             socket_sendto($sock, $data, strlen($data), 0, $host, $port);
             usleep($sleepTime);
         }
-
+        usleep($scene->getTime() * 1000000);
         socket_close($sock);
     }
 }

@@ -86,7 +86,7 @@ class SceneGateway extends Gateway {
     }
 
     public function postSceneToSequence(int $idSequence, int $idScene, int $place): void {
-        $query = "INSERT INTO Sequence_Scene VALUES (:idSequence, :idScene, :place)";
+        $query = "INSERT INTO Sequence_Scene VALUES (null, :idSequence, :idScene, :place)";
         $this->co->executeQuery($query, 
         [':idSequence' => [$idSequence, PDO::PARAM_INT],
          ':idScene' => [$idScene, PDO::PARAM_INT],

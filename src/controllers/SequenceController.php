@@ -4,6 +4,7 @@ namespace controllers;
 use config\Validation;
 use managers\SequenceManager;
 use managers\SceneManager;
+use managers\ProcessManager;
 
 class SequenceController {
     
@@ -177,5 +178,48 @@ class SequenceController {
         $manager->addSceneToSequence($idSequence, $idScene, $place);
 
         $this->showDetailSequence(['idSpectacle' => $idSpectacle, 'idSequence' => $idSequence]);
+    }
+
+    public function runSequence($params) {
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idSequence = $params['idSequence'] ?? null;
+
+        $pidFile = __DIR__ . '/../thread/sequence.pid';
+        $force = isset($_POST['force']) && $_POST['force'] === 'true';
+        $processManager = new ProcessManager();
+
+        $currentPid = file_exists($pidFile) ? file_get_contents($pidFile) : null;
+        $isRunning = $currentPid;
+
+        
+
+        if ($isRunning && !$force) {
+            echo json_encode(['status' => 'conflict']);
+            exit;
+        }
+
+        if ($isRunning && $force) {
+            $processManager->kill($currentPid);
+            // On attend un court instant pour libérer le port socket si nécessaire
+            usleep(100000);
+        }
+
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+            $phpPath = str_replace(['httpd.exe', 'php-cgi.exe'], 'php.exe', PHP_BINARY);
+            if (!file_exists($phpPath)) {
+                $phpPath = 'php'; 
+            }
+        } else {
+            $phpPath = PHP_BINARY;
+        }
+        $workerPath = realpath(__DIR__ . "/../thread/RunSequences.php");
+        $logPath = dirname($workerPath) . DIRECTORY_SEPARATOR . "error.log";
+
+        $command = escapeshellarg($phpPath) . " -d extension=pdo_mysql " . escapeshellarg($workerPath) . " " . escapeshellarg($idSequence) . " > " . escapeshellarg($logPath) . " 2>&1";
+        $processManager->runInBackground($command);
+        header('Content-Type: application/json');
+        echo json_encode(['status' => 'success']);
+        exit;
     }
 }

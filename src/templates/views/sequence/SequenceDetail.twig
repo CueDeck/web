@@ -3,15 +3,22 @@
 {% block title %}Detail of sequence{% endblock %}
 
 {% block body %}
+    <script src="{{ path }}/templates/js/sequenceDetail.js"></script>
 
     <h1>Detail of sequence</h1>
     <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/addSceneForm/{{ idSequence }}/{{ nbScenes }}">Add a scene</a>
+
+    <button id="btn-play-sequence"
+         data-sequence-id="{{ idSequence }}"
+         data-url="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/runSequence/{{ idSequence }}"> 
+            ▶️ Start the sequence
+    </button>
 
     {% if scenes is not empty %}
         {% for scene in scenes %}
             <div>
                 <p> 
-                    Name : {{ scene.getName() }}, time : {{ scene.getTime() }}ms
+                    Name : {{ scene.getName() }}, time : {{ scene.getTime() }}s
                     <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change//{{ scene.getId() }}"><button>🗑️</button></a>
                     <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/showDetailSequence/{{ scene.getId() }}"><button>📝</button></a>
                 </p>
