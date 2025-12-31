@@ -16,6 +16,10 @@ class ComposerStaticInita6287a55fe354aae4af95d1e4395c915
         array (
             'threads\\' => 8,
         ),
+        's' => 
+        array (
+            'services\\' => 9,
+        ),
         'm' => 
         array (
             'managers\\' => 9,
@@ -52,6 +56,10 @@ class ComposerStaticInita6287a55fe354aae4af95d1e4395c915
         'threads\\' => 
         array (
             0 => __DIR__ . '/../..' . '/threads',
+        ),
+        'services\\' => 
+        array (
+            0 => __DIR__ . '/../..' . '/services',
         ),
         'managers\\' => 
         array (

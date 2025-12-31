@@ -2,16 +2,21 @@
 namespace controllers;
 
 use config\Validation;
-use managers\SpectacleManager;
-use managers\FixtureManager;
+use services\IService;
+use services\ServiceSql;
 
 class SpectacleController {
     
+    private IService $service;
+
+    public function __construct() {
+        $this->service = new ServiceSql();
+    }
+
     public function showSpectacleList() {
         global $twig;
 
-        $manager = new SpectacleManager();
-        $spectacles = $manager->getAllSpectacles();
+        $spectacles = $this->service->getAllSpectacles();
 
         echo $twig->render('spectacle/SpectaclesList.twig', ['spectacles' => $spectacles]);
     }
@@ -33,8 +38,7 @@ class SpectacleController {
             return;
         }
 
-        $manager = new SpectacleManager();
-        $manager->postSpectacle($name);
+        $this->service->postSpectacle($name);
 
         $this->showSpectacleList();
     }
@@ -43,8 +47,7 @@ class SpectacleController {
         $idSpectacle = $params['idSpectacle'] ?? null;
 
         if (Validation::valType($idSpectacle, 'int')) {
-            $manager = new SpectacleManager();
-            $manager->deleteSpectacle($idSpectacle);
+            $this->service->deleteSpectacle($idSpectacle);
         }
 
         $this->showSpectacleList();
@@ -59,8 +62,7 @@ class SpectacleController {
             $this->showSpectacleList();
             return;
         }
-        $manager = new SpectacleManager();
-        $spectacle = $manager->getSpectacleById($idSpectacle);
+        $spectacle = $this->service->getSpectacleById($idSpectacle);
 
         echo $twig->render('spectacle/SpectacleUpdateForm.twig', ['spectacle' => $spectacle]);
     }
@@ -74,14 +76,12 @@ class SpectacleController {
 
         if (!Validation::valType($name, 'string')) { $dVueError[] = 'Nom de spectacle invalide.'; }
         if (!empty($dVueError)) {
-            $manager = new SpectacleManager();
-            $spectacle = $manager->getSpectacleById($idSpectacle);
+            $spectacle = $this->service->getSpectacleById($idSpectacle);
             echo $twig->render('spectacle/SpectacleUpdateForm.twig', ['dVueError' => $dVueError, 'spectacle' => $spectacle]);
             return;
         }
 
-        $manager = new SpectacleManager();
-        $manager->putSpectacle($idSpectacle, $name);
+        $this->service->putSpectacle($idSpectacle, $name);
 
         $this->showSpectacleList();
     }
@@ -96,8 +96,7 @@ class SpectacleController {
             return;
         }
 
-        $manager = new FixtureManager();
-        $fixtures = $manager->getFixturesBySpectacleId($idSpectacle);
+        $fixtures = $this->service->getFixturesBySpectacle($idSpectacle);
 
         echo $twig->render('fixture/SpectacleFixturesList.twig', ['fixtures' => $fixtures, 'idSpectacle' => $idSpectacle]);
     }
@@ -111,11 +110,10 @@ class SpectacleController {
             $this->showSpectacleList();
             return;
         }
-        $fmanager = new FixtureManager();
-        $fixtures = $fmanager->getPaginated(0, PHP_INT_MAX);
+        $fixtures = $this->service->getFixturePaginated(0, PHP_INT_MAX);
 
         foreach($fixtures as $fixture) {
-            $modes[$fixture->getId()] = $fmanager->getAllModes($fixture->getId());
+            $modes[$fixture->getId()] = $this->service->getAllModesByFixture($fixture->getId());
         }
         
         echo $twig->render('fixture/SpectacleFixtureAddForm.twig', ['idSpectacle' => $idSpectacle, 'fixtures' => $fixtures, 'modes' => $modes ]);
@@ -138,8 +136,7 @@ class SpectacleController {
             return;
         }
 
-        $manager = new SpectacleManager();
-        $manager->postFixtureToSpectacle($idSpectacle, $idMode, $address);
+        $this->service->postFixtureToSpectacle($idSpectacle, $idMode, $address);
 
         $this->showFixtureSpectacle(['idSpectacle' => $idSpectacle]);
     }
@@ -159,8 +156,7 @@ class SpectacleController {
             return;
         }
 
-        $manager = new SpectacleManager();
-        $manager->deleteFixtureFromSpectacle($idFixture);
+        $this->service->deleteFixtureFromSpectacle($idFixture);
 
         $this->showFixtureSpectacle(['idSpectacle' => $idSpectacle]);
     }

@@ -2,11 +2,17 @@
 namespace controllers;
 
 use config\Validation;
-use managers\SequenceManager;
-use managers\SceneManager;
+use services\IService;
+use services\ServiceSql;
 use managers\ProcessManager;
 
 class SequenceController {
+
+    private IService $service;
+
+    public function __construct() {
+        $this->service = new ServiceSql();
+    }
     
     public function showPaginatedSequence($params) {
         global $twig;
@@ -22,9 +28,8 @@ class SequenceController {
         }
         
 
-        $manager = new SequenceManager();
-        $sequences = $manager->getPaginated($idSpectacle, $offset, $limit);
-        $totalSequences = $manager->getCount($idSpectacle);
+        $sequences = $this->service->getSequencesPaginated($idSpectacle, $offset, $limit);
+        $totalSequences = $this->service->getCountSequences($idSpectacle);
         $totalPages = ceil($totalSequences / $limit);
 
 
@@ -61,8 +66,7 @@ class SequenceController {
             return;
         }
 
-        $manager = new SequenceManager();
-        $manager->postSequence($idSpectacle, ['name' => $name, 'dateCreation' => $date, 'dateLastModif' => $date]);
+        $this->service->postSequence($idSpectacle, ['name' => $name, 'dateCreation' => $date, 'dateLastModif' => $date]);
         $this->showPaginatedSequence(['idSpectacle' => $idSpectacle]);
     }
 
@@ -72,8 +76,7 @@ class SequenceController {
         $idSequence = $params['idSequence'] ?? null;
 
         if (Validation::valType($idSequence, 'int')) {
-            $manager = new SequenceManager();
-            $manager->deleteSequence($idSequence);
+            $this->service->deleteSequence($idSequence);
         }
 
         $this->showPaginatedSequence(['idSpectacle' => $idSpectacle]);
@@ -89,8 +92,7 @@ class SequenceController {
             $this->showPaginatedSequence(['idSpectacle' => $idSpectacle]);
             return;
         }
-        $manager = new SequenceManager();
-        $sequence = $manager->getSequenceById($idSequence);
+        $sequence = $this->service->getSequenceById($idSequence);
 
         echo $twig->render('sequence/SequenceUpdateForm.twig', ['sequence' => $sequence, 'idSpectacle' => $idSpectacle]);
 
@@ -111,8 +113,7 @@ class SequenceController {
             return;
         }
 
-        $manager = new SequenceManager();
-        $manager->putSequence($idSequence, ['name' => $name, 'dateLastModif' => $dateLastModif]);
+        $this->service->putSequence($idSequence, ['name' => $name, 'dateLastModif' => $dateLastModif]);
         $this->showPaginatedSequence(['idSpectacle' => $idSpectacle]);
     }
 
@@ -128,8 +129,7 @@ class SequenceController {
             return;
         }
 
-        $manager = new SequenceManager();
-        $scenes = $manager->getBySequenceId($idSequence);
+        $scenes = $this->service->getScenesBySequence($idSequence);
         $nbScenes = count($scenes);
 
         echo $twig->render('sequence/SequenceDetail.twig', ['scenes' => $scenes, 'idSpectacle' => $idSpectacle, 'idSequence' => $idSequence, 'nbScenes' => $nbScenes]);
@@ -147,8 +147,7 @@ class SequenceController {
             return;
         }
 
-        $manager = new SceneManager();
-        $scenes = $manager->getPaginated($idSpectacle, 0, PHP_INT_MAX);
+        $scenes = $this->service->getScenesPaginated($idSpectacle, 0, PHP_INT_MAX);
 
         echo $twig->render('sequence/SequenceAddSceneForm.twig', ['idSpectacle' => $idSpectacle, 'idSequence' => $idSequence, 'scenes' => $scenes, 'place' => $place]);
     }
@@ -174,8 +173,7 @@ class SequenceController {
             return;
         }
 
-        $manager = new SequenceManager();
-        $manager->addSceneToSequence($idSequence, $idScene, $place);
+        $this->service->addSceneToSequence($idSequence, $idScene, $place);
 
         $this->showDetailSequence(['idSpectacle' => $idSpectacle, 'idSequence' => $idSequence]);
     }

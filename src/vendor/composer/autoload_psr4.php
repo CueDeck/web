@@ -7,6 +7,7 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'threads\\' => array($baseDir . '/threads'),
+    'services\\' => array($baseDir . '/services'),
     'managers\\' => array($baseDir . '/managers'),
     'gateways\\' => array($baseDir . '/gateways'),
     'factories\\' => array($baseDir . '/factories'),

@@ -2,10 +2,17 @@
 namespace controllers;
 
 use entities\ChannelType;
-use managers\FixtureManager;
+use services\IService;
+use services\ServiceSql;
 use config\Validation;
 
 class FixtureController {
+
+    private IService $service;
+
+    public function __construct() {
+        $this->service = new ServiceSql();
+    }
     
     public function showPaginated(array $params) {
         global $twig;
@@ -14,9 +21,8 @@ class FixtureController {
         $page = $params['page'] ?? 1;
         $offset = ($page - 1) * $limit;
 
-        $manager = new FixtureManager();
-        $fixtures = $manager->getPaginated($offset, $limit);
-        $totalFixtures = $manager->getCount();
+        $fixtures = $this->service->getFixturePaginated($offset, $limit);
+        $totalFixtures = $this->service->getCountFixtures();
         $totalPages = ceil($totalFixtures / $limit);
 
         echo $twig->render('fixture/FixturesList.twig', [
@@ -60,8 +66,7 @@ class FixtureController {
             return;
         }
 
-        $manager = new FixtureManager();
-        $manager->postFixture([
+        $this->service->postFixture([
             'name' => $name,
             'manufacturer' => $manufacturer,
             'reference' => $reference,
@@ -74,8 +79,7 @@ class FixtureController {
     public function deleteFixture(array $params) {
         $idFixture = $params['idFixture'];
 
-        $manager = new FixtureManager();
-        $manager->deleteFixture($idFixture);
+        $this->service->deleteFixture($idFixture);
 
         $this->showPaginated([]);
     }
@@ -92,8 +96,7 @@ class FixtureController {
 
         $idFixture = $params['idFixture'];
 
-        $manager = new FixtureManager();
-        $fixture = $manager->getById($idFixture);
+        $fixture = $this->service->getFixtureById($idFixture);
 
         echo $twig->render('fixture/FixtureUpdateForm.twig', [
             'fixture' => $fixture['fixture'],

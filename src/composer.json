@@ -12,7 +12,8 @@
       "factories\\": "factories/",
       "gateways\\": "gateways/",
       "managers\\": "managers/",
-      "threads\\": "threads/"
+      "threads\\": "threads/",
+      "services\\": "services/"
     }
   }
 }

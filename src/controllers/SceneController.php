@@ -2,10 +2,16 @@
 namespace controllers;
 
 use config\Validation;
-use managers\SceneManager;
-use managers\FixtureManager;
+use services\IService;
+use services\ServiceSql;
 
 class SceneController {
+
+    private IService $service;
+
+    public function __construct() {
+        $this->service = new ServiceSql();
+    }
     
     public function showPaginatedScene(array $params) {
         global $twig;
@@ -20,9 +26,8 @@ class SceneController {
             return;
         }
 
-        $manager = new SceneManager();
-        $scenes = $manager->getPaginated($idSpectacle, $offset, $limit);
-        $totalScenes = $manager->getCount($idSpectacle);
+        $scenes = $this->service->getScenesPaginated($idSpectacle, $offset, $limit);
+        $totalScenes = $this->service->getCountScenes($idSpectacle);
         $totalPages = ceil($totalScenes / $limit);
 
 
@@ -72,8 +77,7 @@ class SceneController {
             return;
         }
 
-        $manager = new SceneManager();
-        $manager->postScene($idSpectacle, [
+        $this->service->postScene($idSpectacle, [
             'name' => $name,
             'time' => $time,
             'fadeIn' => $fadeIn,
@@ -99,8 +103,7 @@ class SceneController {
             echo $twig->render('scene/SceneList.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
             return;
         }
-        $manager = new SceneManager();
-        $manager->deleteScene($idScene);
+        $this->service->deleteScene($idScene);
 
         $this->showPaginatedScene(['idSpectacle' => $idSpectacle, 'page' => 1]);
     }
@@ -116,8 +119,7 @@ class SceneController {
             return;
         }
 
-        $manager = new SceneManager();
-        $detailScene = $manager->getDetailScene($idScene);
+        $detailScene = $this->service->getDetailScene($idScene);
         echo $twig->render('scene/SceneDetail.twig', ['detailScene' => $detailScene, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }
 
@@ -131,8 +133,7 @@ class SceneController {
             return;
         }
 
-        $manager = new FixtureManager();
-        $fixture = $manager->getFixtureNotInScene($idScene, $idSpectacle);
+        $fixture = $this->service->getFixtureNotInScene($idScene, $idSpectacle);
 
         echo $twig->render('scene/SceneAddFixtureForm.twig', ['fixtures' => $fixture, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }
@@ -158,8 +159,7 @@ class SceneController {
             echo $twig->render('scene/SceneAddFixtureForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
             return;
         }
-        $manager = new SceneManager();
-        $manager->postFixtureToScene($idScene, $idFixture, $idMode);
+        $this->service->postFixtureToScene($idScene, $idFixture, $idMode);
 
 
         $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
@@ -184,8 +184,7 @@ class SceneController {
             echo $twig->render('scene/SceneDetail.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
             return;
         }
-        $manager = new SceneManager();
-        $manager->updateConfig($idScene, $configs);
+        $this->service->updateConfig($idScene, $configs);
         
         
         $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
@@ -197,8 +196,7 @@ class SceneController {
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idScene = $params['idScene'] ?? null;
 
-        $manager = new SceneManager();
-        $oldScene = $manager->getSceneById($idScene);
+        $oldScene = $this->service->getSceneById($idScene);
 
         echo $twig->render('scene/SceneUpdateForm.twig', ['idScene' => $idScene, 'idSpectacle' => $idSpectacle ,'oldScene' => $oldScene]);
     }
@@ -228,8 +226,7 @@ class SceneController {
             return;
         }
 
-        $manager = new SceneManager();
-        $manager->updateScene($idScene, ['name' => $name, 'time' => $time, 'fadeIn' => $fadeIn, 'fadeOut' => $fadeOut, 'intensity' => $intensity, 'date' => $date]);
+        $this->service->updateScene($idScene, ['name' => $name, 'time' => $time, 'fadeIn' => $fadeIn, 'fadeOut' => $fadeOut, 'intensity' => $intensity, 'date' => $date]);
         
         $this->showPaginatedScene(['idSpectacle' => $idSpectacle]);
 
@@ -246,8 +243,7 @@ class SceneController {
             return;
         }
 
-        $manager = new SceneManager();
-        $manager->runScene($idScene);
+        $this->service->runScene($idScene);
 
         $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }
@@ -262,8 +258,7 @@ class SceneController {
             return;
         }
 
-        $manager = new FixtureManager();
-        $fixture = $manager->getFixtureInScene($idScene, $idSpectacle);
+        $fixture = $this->service->getFixtureInScene($idScene);
 
         echo $twig->render('scene/SceneAddFixtureForm.twig', ['fixtures' => $fixture, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }
@@ -289,8 +284,7 @@ class SceneController {
             echo $twig->render('scene/SceneRemoveFixtureForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
             return;
         }
-        $manager = new SceneManager();
-        $manager->removeFixtureFromScene($idScene, $idFixture, $idMode);
+        $this->service->removeFixtureFromScene($idScene, $idFixture, $idMode);
     }
 
 }
