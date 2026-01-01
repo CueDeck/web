@@ -260,7 +260,7 @@ class SceneController {
 
         $fixture = $this->service->getFixtureInScene($idScene);
 
-        echo $twig->render('scene/SceneAddFixtureForm.twig', ['fixtures' => $fixture, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+        echo $twig->render('scene/SceneRemoveFixtureForm.twig', ['fixtures' => $fixture, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }
 
     public function removeFixture(array $params) {
@@ -285,6 +285,8 @@ class SceneController {
             return;
         }
         $this->service->removeFixtureFromScene($idScene, $idFixture, $idMode);
+        $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+
     }
 
 }

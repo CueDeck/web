@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', function() {
             modeGroup.style.padding = '10px';
             
             const legend = document.createElement('legend');
-            legend.textContent = `Détails du Mode ${i}:`;
+            legend.textContent = `Détails du Mode ${i+1}:`;
             modeGroup.appendChild(legend);
 
             // Champ pour le nom du mode
@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Champ pour le nombre de canaux du mode
             const channelsDiv = document.createElement('div');
             channelsDiv.innerHTML = `
-                <label for="mode_channels_${i}">Number of channels (Mode ${i}) :</label>
+                <label for="mode_channels_${i}">Number of channels (Mode ${i+1}) :</label>
                 <input type="number" id="mode_channels_${i}" name="modes[${i}][channel_count]" min="1" required>
             `;
             modeGroup.appendChild(channelsDiv);
