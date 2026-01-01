@@ -62,12 +62,20 @@ class SequenceManager {
         $scenes = [];
         $factory = new SceneFactory();
         foreach($result as $res){
-            $scenes[] = $factory->create($res);
+            $scenes[$res['sequenceSceneId']] = $factory->create($res);
         }   
         return $scenes;
     }   
 
     public function addSceneToSequence(int $idSequence, int $idScene, int $place): void {
         $this->sceneGateway->postSceneToSequence($idSequence, $idScene, $place);
+    }
+
+    public function removeSceneFromSequence(int $idScene): void {
+        $this->sceneGateway->deleteSceneFromSequence($idScene);
+    }
+
+    public function updateScenePlaceInSequence(int $idScene, int $place): void {
+        $this->sceneGateway->updateScenePlaceInSequence($idScene, $place);
     }
 }

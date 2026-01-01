@@ -77,7 +77,7 @@ class SceneGateway extends Gateway {
     }
 
     public function getSceneBySequenceId(int $idSequence): array {
-        $query = "SELECT s.* FROM Scene s
+        $query = "SELECT ss.id as sequenceSceneId, s.* FROM Scene s
                 JOIN Sequence_Scene ss ON s.id = ss.idScene
                 WHERE ss.idSequence = :idSequence
                 ORDER BY ss.classify ASC";
@@ -91,6 +91,19 @@ class SceneGateway extends Gateway {
         [':idSequence' => [$idSequence, PDO::PARAM_INT],
          ':idScene' => [$idScene, PDO::PARAM_INT],
          ':place' => [$place, PDO::PARAM_INT]]);
+    }
+
+    public function deleteSceneFromSequence(int $idScene): void {
+        $query = "DELETE FROM Sequence_Scene WHERE id = :idScene";
+        $this->co->executeQuery($query, 
+        [':idScene' => [$idScene, PDO::PARAM_INT]]);
+    }
+
+    public function updateScenePlaceInSequence(int $idScene, int $place): void {
+        $query = "UPDATE Sequence_Scene SET classify = :place WHERE id = :idScene";
+        $this->co->executeQuery($query, 
+        [':place' => [$place, PDO::PARAM_INT],
+         ':idScene' => [$idScene, PDO::PARAM_INT]]);
     }
 
     public function getValuesConfigScene(int $idScene): array {

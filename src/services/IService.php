@@ -31,6 +31,8 @@ interface IService {
     public function putSequence(int $idSequence, array $sequenceData): void;
     public function deleteSequence(int $idSequence): void;
     public function addSceneToSequence(int $idSequence, int $idScene, int $place): void;
+    public function removeSceneFromSequence(int $idScene): void;
+    public function updateSequenceOrder(int $idSequence, array $orderedIds): void;
 
 
     public function runSequence(int $idSequence, bool $force = false): array;

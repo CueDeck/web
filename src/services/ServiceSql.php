@@ -157,6 +157,19 @@ class ServiceSql implements IService {
         $sequenceManager->addSceneToSequence($idSequence, $idScene, $place);
     }
 
+    public function removeSceneFromSequence(int $idScene): void
+    {
+        $sequenceManager = new SequenceManager();
+        $sequenceManager->removeSceneFromSequence($idScene);
+    }
+
+    public function updateSequenceOrder(int $idSequence, array $orderedIds): void {
+        $sequenceManager = new SequenceManager();
+        foreach ($orderedIds as $place => $idScene) {
+            $sequenceManager->updateScenePlaceInSequence((int)$idScene, $place);
+        }
+    }
+
     public function runSequence(int $idSequence, bool $force = false): array
     {
         throw new \Exception("Not implemented yet");

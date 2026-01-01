@@ -178,6 +178,43 @@ class SequenceController {
         $this->showDetailSequence(['idSpectacle' => $idSpectacle, 'idSequence' => $idSequence]);
     }
 
+    public function removeScene($params) {
+        global $twig;
+        $dVueError = [];
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idSequence = $params['idSequence'] ?? null;
+        $idScene = $params['place'] ?? null;
+
+        
+        if (!Validation::valType($idSequence, 'int')) {
+            $this->showPaginatedSequence(['idSpectacle' => $idSpectacle]);
+            return;
+        }
+        if (!Validation::valType($idScene, 'int')) { $dVueError[] = 'ID de scène invalide.'; }
+        if (!empty($dVueError)) {
+            echo $twig->render('Error.twig', ['dVueError' => $dVueError]);
+            return;
+        }
+
+        $this->service->removeSceneFromSequence($idScene);
+
+        $this->showDetailSequence(['idSpectacle' => $idSpectacle, 'idSequence' => $idSequence]);
+    }
+
+    public function updateOrder($params) {
+        $idSequence = $params['idSequence'];
+        $orderedIds = json_decode($_POST['orderedIds'], true);
+
+        if ($orderedIds) {
+            $this->service->updateSequenceOrder((int)$idSequence, $orderedIds);
+            echo json_encode(['status' => 'success']);
+        } else {
+            echo json_encode(['status' => 'error']);
+        }
+        exit;
+    }
+
     public function runSequence($params) {
 
         $idSpectacle = $params['idSpectacle'] ?? null;
