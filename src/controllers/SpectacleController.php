@@ -160,4 +160,24 @@ class SpectacleController {
 
         $this->showFixtureSpectacle(['idSpectacle' => $idSpectacle]);
     }
+
+    public function showSpectacleFixtureConfig(array $params) {
+        global $twig;
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idFixture = $params['idFixture'] ?? null;
+
+        if (!Validation::valType($idSpectacle, 'int')) {
+            $this->showSpectacleList();
+            return;
+        }
+        if (!Validation::valType($idFixture, 'int')) {
+            $this->showFixtureSpectacle(['idSpectacle' => $idSpectacle]);
+            return;
+        }
+
+        $fixtureConfig = $this->service->getFixtureConfig($idFixture);
+
+        echo $twig->render('fixture/SpectacleFixtureConfig.twig', ['fixtureConfig' => $fixtureConfig, 'idSpectacle' => $idSpectacle, 'idFixture' => $idFixture]);
+    }
 }

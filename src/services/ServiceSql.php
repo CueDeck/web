@@ -41,10 +41,10 @@ class ServiceSql implements IService {
         $spectacleManager->deleteSpectacle($id);
     }
 
-    public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): string|bool
+    public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): void
     {
         $spectacleManager = new SpectacleManager();
-        return $spectacleManager->postFixtureToSpectacle($idSpectacle, $idMode, $address);
+        $spectacleManager->postFixtureToSpectacle($idSpectacle, $idMode, $address);
     }
 
     public function deleteFixtureFromSpectacle(int $idFixture): void

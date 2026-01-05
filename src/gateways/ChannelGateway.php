@@ -69,5 +69,23 @@ class ChannelGateway extends Gateway {
                 ':idScene' => [$idScene, PDO::PARAM_INT],
                 ':idChannel' => [$idChannel, PDO::PARAM_INT]]);
     }
+
+    public function getSpectacleFixtureConfig(int $idSpectacleFixture): array {
+        $query = "SELECT c.*, sfc.value FROM Channel c
+                  JOIN Mode m ON c.idMode = m.id
+                  JOIN SpectacleFixtureConfiguration sfc ON c.id = sfc.idChannel
+                  WHERE sfc.idSpectacleFixture = :idSpectacleFixture";
+        $this->co->executeQuery($query, 
+        [':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT]]);
+        return $this->co->getResults();
+    }
+
+    public function postConfigSpectacleFixture(int $idSpectacleFixture, int $idChannel, int $value): void {
+        $query = "INSERT INTO SpectacleFixtureConfiguration VALUES (:idSpectacleFixture, :idChannel, :value)";
+        $this->co->executeQuery($query, 
+        [':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT],
+         ':idChannel' => [$idChannel, PDO::PARAM_INT],
+         ':value' => [$value, PDO::PARAM_INT]]);
+    }
 }
 

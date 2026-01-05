@@ -8,7 +8,7 @@ interface IService {
     public function postSpectacle(string $name): string|bool;
     public function putSpectacle(int $id, string $name): void;
     public function deleteSpectacle(int $id): void;
-    public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): string|bool;
+    public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): void;
     public function deleteFixtureFromSpectacle(int $idFixture): void;
 
     // --- Fixtures ---

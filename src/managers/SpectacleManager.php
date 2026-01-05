@@ -6,12 +6,14 @@ use factories\SpectacleFactory;
 use factories\IFactory;
 use gateways\SpectacleGateway;
 use gateways\FixtureGateway;
+use gateways\ChannelGateway;
 use config\Connection;
 use factories\FixtureFactory;
 
 class SpectacleManager {
     private SpectacleGateway $spectacleGateway;
     private FixtureGateway $fixtureGateway;
+    private ChannelGateway $channelGateway;
     private IFactory $factory;
 
     public function __construct(){
@@ -19,6 +21,7 @@ class SpectacleManager {
         
         $this->spectacleGateway = new SpectacleGateway(new Connection($dsn, $user, $passwd));
         $this->fixtureGateway = new FixtureGateway(new Connection($dsn, $user, $passwd));
+        $this->channelGateway = new ChannelGateway(new Connection($dsn, $user, $passwd));
         $this->factory = new SpectacleFactory();
     }
 
@@ -52,8 +55,14 @@ class SpectacleManager {
         $this->spectacleGateway->putSpectacle($idSpectacle, $name);
     }
 
-    public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): string|bool {
-        return $this->fixtureGateway->postFixtureToSpectacle($idSpectacle, $idMode, $address);
+    public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): void {
+        $idSpectacleFixture = $this->fixtureGateway->postFixtureToSpectacle($idSpectacle, $idMode, $address);
+        if ($idSpectacleFixture != false) {
+            $channels = $this->channelGateway->getAllChannels($idMode);
+            foreach($channels as $channel){
+                $this->channelGateway->postConfigSpectacleFixture($idSpectacleFixture, $channel['id'], 0);
+            }
+        }
     }
 
     public function deleteFixtureFromSpectacle(int $idFixture): void {

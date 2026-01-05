@@ -105,4 +105,6 @@ class FixtureController {
             'channelTypes' => $channelTypes
         ]);
     }
+
+    
 }
