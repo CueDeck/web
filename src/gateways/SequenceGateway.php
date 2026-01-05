@@ -10,7 +10,9 @@ class SequenceGateway extends Gateway {
     }
 
     public function getPaginated(int $idSpectacle, int $offset, int $limit): array {
-        $query = "SELECT * FROM Sequence WHERE idSpectacle = :idSpectacle
+        $query = "SELECT s.*, ss.place, ss.id as ssId FROM Sequence s
+        JOIN Sequence_spectacle ss ON s.id = ss.idSequence
+        WHERE ss.idSpectacle = :idSpectacle
         LIMIT :limit OFFSET :offset ";
         $this->co->executeQuery($query, array(
             ':offset' => array($offset, PDO::PARAM_INT),
@@ -21,7 +23,7 @@ class SequenceGateway extends Gateway {
     }
 
     public function getCount(int $idSpectacle): int {
-        $query = "SELECT COUNT(*) as count FROM Sequence WHERE idSpectacle = :idSpectacle";
+        $query = "SELECT COUNT(*) as count FROM Sequence_spectacle WHERE idSpectacle = :idSpectacle";
         $this->co->executeQuery($query, [':idSpectacle' => [$idSpectacle, PDO::PARAM_INT]]);
         $result = $this->co->getResults();
         return (int) $result[0]['count'];
@@ -35,13 +37,11 @@ class SequenceGateway extends Gateway {
     }
 
     public function postSequence(int $idSpectacle, array $sequence): string|bool {
-        $query = "INSERT INTO Sequence VALUES (null, :name, :dateCreation, :dateLastModif, :place, :idSpectacle)";
+        $query = "INSERT INTO Sequence VALUES (null, :name, :dateCreation, :dateLastModif)";
         $this->co->executeQuery($query, 
         [':name' => [$sequence['name'], PDO::PARAM_STR],
             ':dateCreation' => [$sequence['dateCreation'], PDO::PARAM_STR],
-            ':dateLastModif' => [$sequence['dateLastModif'], PDO::PARAM_STR],
-            ':place' => [$sequence['place'], PDO::PARAM_INT],
-            ':idSpectacle' => [$idSpectacle, PDO::PARAM_INT]]);
+            ':dateLastModif' => [$sequence['dateLastModif'], PDO::PARAM_STR]]);
         return $this->getLastInsertedId();
     }
 
@@ -57,6 +57,14 @@ class SequenceGateway extends Gateway {
         $query = "DELETE FROM Sequence WHERE id = :idSequence";
         $this->co->executeQuery($query, 
         [':idSequence' => [$idSequence, PDO::PARAM_INT]]);
+    }
+
+    public function postSpectacleSequence(int $idSpectacle, int $idSequence, int $place): void {
+        $query = "INSERT INTO Sequence_spectacle VALUES (null, :place, :idSequence, :idSpectacle)";
+        $this->co->executeQuery($query, 
+        [':idSpectacle' => [$idSpectacle, PDO::PARAM_INT],
+            ':idSequence' => [$idSequence, PDO::PARAM_INT],
+            ':place' => [$place, PDO::PARAM_INT]]);
     }
 
 }

@@ -109,14 +109,51 @@ class FixtureManager {
 
     public function putFixture(int $idFixture, array $fixture): void {
         $this->fGateway->putFixture($idFixture, $fixture);
+
+
+        $existingModes = $this->mGateway->getAllModes($idFixture); // Récupère les modes actuels en base
+        $existingModeIds = array_column($existingModes, 'id');
+        $postedModeIds = array_filter(array_column($fixture['modes'], 'id'));
+
+        // Supprimer les modes qui ne sont plus dans le formulaire
+        foreach ($existingModeIds as $existingId) {
+            if (!in_array($existingId, $postedModeIds)) {
+                $this->mGateway->deleteMode($existingId); 
+            }
+        }
+
         foreach($fixture['modes'] as $mode){
-            $this->mGateway->putMode($mode['id'], $mode['name']);
-            foreach($mode['channels'] as $channel){
-                if(isset($channel['id'])){
-                    $this->cGateway->putChannel($channel['id'], $channel);
-                } else {
-                    $this->cGateway->postChannel($mode['id'], $channel);
-                }
+            if(isset($mode['id'])) {
+                $this->mGateway->putMode($mode['id'], $mode['name']);
+                $idMode = $mode['id'];
+            } else {
+                $idMode = $this->mGateway->postMode($idFixture, $mode['name']);
+            }
+            
+            // Gérer les CANAUX du mode
+            $this->handleChannelsUpdate($idMode, $mode['channels'] ?? []);
+        }
+    }
+
+    private function handleChannelsUpdate(int $idMode, array $postedChannels) {
+        $existingChannels = $this->cGateway->getAllChannels($idMode); //Récupère les channels actuels en base
+        $existingChannelIds = array_column($existingChannels, 'id');
+        $postedChannelIds = array_filter(array_column($postedChannels, 'id'));
+
+        // Supprimer les canaux retirés
+        foreach ($existingChannelIds as $existingId) {
+            if (!in_array($existingId, $postedChannelIds)) {
+                $this->cGateway->deleteChannel($existingId);
+            }
+        }
+
+        // Update ou Insert des canaux restants
+        foreach ($postedChannels as $index => $channel) {
+            $channel['numChannel'] = $index;
+            if (isset($channel['id'])) {
+                $this->cGateway->putChannel($channel['id'], $channel);
+            } else {
+                $this->cGateway->postChannel($idMode, $channel);
             }
         }
     }
@@ -126,7 +163,7 @@ class FixtureManager {
     }
 
     public function getSpectacleFixtureCongig(int $idSpectacleFixture) : array {
-        $result = $this->fGateway->getSpectacleFixtureConfig($idSpectacleFixture);
+        $result = $this->cGateway->getSpectacleFixtureConfig($idSpectacleFixture);
         $channelFactory = new ChannelFactory();
         $config = [];
         foreach($result as $channel){

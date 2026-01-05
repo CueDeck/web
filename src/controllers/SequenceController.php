@@ -220,7 +220,7 @@ class SequenceController {
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idSequence = $params['idSequence'] ?? null;
 
-        $pidFile = __DIR__ . '/../thread/sequence.pid';
+        $pidFile = __DIR__ . '/../threads/thread.pid';
         $force = isset($_POST['force']) && $_POST['force'] === 'true';
         $processManager = new ProcessManager();
 
@@ -248,7 +248,7 @@ class SequenceController {
         } else {
             $phpPath = PHP_BINARY;
         }
-        $workerPath = realpath(__DIR__ . "/../thread/RunSequences.php");
+        $workerPath = realpath(__DIR__ . "/../threads/RunSequences.php");
         $logPath = dirname($workerPath) . DIRECTORY_SEPARATOR . "error.log";
 
         $command = escapeshellarg($phpPath) . " -d extension=pdo_mysql " . escapeshellarg($workerPath) . " " . escapeshellarg($idSequence) . " > " . escapeshellarg($logPath) . " 2>&1";

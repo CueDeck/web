@@ -30,4 +30,19 @@ class ProcessManager {
             return exec($command . " > /dev/null 2>&1 & echo $!");
         }
     }
+
+    public function buildArtNetPacket(array $dmx_values): string {
+    $data = "Art-Net\x00";
+    $data .= chr(0x00) . chr(0x50); // Opcode ArtDMX
+    $data .= chr(0x00) . chr(0x0e); // Protocol Version
+    $data .= chr(0x00);             // Sequence
+    $data .= chr(0x00);             // Physical
+    $data .= chr(0x00) . chr(0x00); // Universe
+    $data .= chr(count($dmx_values) >> 8) . chr(count($dmx_values) & 0xFF);
+
+    foreach ($dmx_values as $value) {
+        $data .= chr($value);
+    }
+    return $data;
+}
 }

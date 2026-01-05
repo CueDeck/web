@@ -20,7 +20,7 @@
         </ul>
     {% endif %}
 
-    <form method="post" action="{{ path }}/user/fixture/editFixture/{{ fixture.getId() }}">
+    <form method="post" action="{{ path }}/user/fixture/change/updateFixture/{{ fixture.getId() }}">
         <div>
             <label for="name">name :</label>
             <input type="text" id="name" name="name" value="{{ fixture.getName() }}" required>

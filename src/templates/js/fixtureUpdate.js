@@ -27,10 +27,19 @@ document.addEventListener('DOMContentLoaded', function() {
             // Récupérer le type existant du canal pour le pré-sélectionner
             const existingChannelData = existingChannels[j] || {};
             const existingType = existingChannelData.type || '';
-            const isTechnicalChecked = existingChannelData.IsTechnical === 1 ? 'checked' : '';
+            const isTechnicalChecked = existingChannelData.isTechnical === 1 ? 'checked' : '';
 
-            let channelHtml = `
-                <label for="channel_type_${modeIndex}_${j}">Type Canal ${j} :</label>
+            let channelHtml = '';
+            if (existingChannelData.id) {
+                channelHtml += `
+                    <input type="hidden" 
+                        name="modes[${modeIndex}][channels][${j}][id]" 
+                        value="${existingChannelData.id}">
+                `;
+            }
+
+            channelHtml += `
+                <label for="channel_type_${modeIndex}_${j}">Type Canal ${j+1} :</label>
                 <select id="channel_type_${modeIndex}_${j}"  
                         name="modes[${modeIndex}][channels][${j}][type]"  
                         required>
@@ -86,15 +95,22 @@ document.addEventListener('DOMContentLoaded', function() {
             modeGroup.style.marginTop = '15px';
             modeGroup.style.border = '1px solid #ccc';
             modeGroup.style.padding = '10px';
+            if (existingMode.id) {
+                const idModeInput = document.createElement('input');
+                idModeInput.type = 'hidden';
+                idModeInput.name = `modes[${i}][id]`;
+                idModeInput.value = existingMode.id;
+                modeGroup.appendChild(idModeInput);
+            }
             
             const legend = document.createElement('legend');
-            legend.textContent = `DDetails of Mode ${i+1}:`;
+            legend.textContent = `Details of Mode ${i+1}:`;
             modeGroup.appendChild(legend);
 
             // Champ pour le nom du mode (avec valeur existante)
             const nameDiv = document.createElement('div');
             nameDiv.innerHTML = `
-                <label for="mode_name_${i}">Name of mode ${i} :</label>
+                <label for="mode_name_${i}">Name of mode ${i+1} :</label>
                 <input type="text" id="mode_name_${i}" name="modes[${i}][name]" value="${modeNameValue}" required>
             `;
             modeGroup.appendChild(nameDiv);
@@ -102,7 +118,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Champ pour le nombre de canaux du mode (avec valeur existante)
             const channelsDiv = document.createElement('div');
             channelsDiv.innerHTML = `
-                <label for="mode_channels_${i}">Number of channels (Mode ${i}) :</label>
+                <label for="mode_channels_${i}">Number of channels (Mode ${i+1}) :</label>
                 <input type="number" 
                        id="mode_channels_${i}" 
                        name="modes[${i}][channel_count]" 

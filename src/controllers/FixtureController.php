@@ -100,10 +100,57 @@ class FixtureController {
 
         echo $twig->render('fixture/FixtureUpdateForm.twig', [
             'fixture' => $fixture['fixture'],
-            'modesCount' => count($fixture['modes']),
-            'existingModes' => json_encode($fixture['modes']),
+            'initialModeCount' => count($fixture['modes']),
+            'existingModesJson' => json_encode($fixture['modes']),
             'channelTypes' => $channelTypes
         ]);
+    }
+
+    public function updateFixture(array $params) {
+        global $twig;
+        $dvueError = [];
+
+        $idFixture = $params['idFixture'];
+
+        $name = $_POST['name'];
+        $manufacturer = $_POST['manufacturer'];
+        $reference = $_POST['reference'];
+        $modes = $_POST['modes'] ?? [];
+
+        if (!Validation::valType($name, 'string')) {$dvueError[] = "Nom invalide.";}
+        if (!Validation::valType($manufacturer, 'string')) {$dvueError[] = "Manufacturer invalide.";}
+        if (!Validation::valType($reference, 'string')) {$dvueError[] = "Référence invalide.";}
+        
+        if (empty($modes)) {
+            $dvueError[] = "La fixture doit avoir au moins un mode.";
+        }
+
+        if (!empty($dvueError)) {
+            // En cas d'erreur, il faut recharger le formulaire
+            $channelCases = ChannelType::cases();
+            $channelTypes = [];
+            foreach ($channelCases as $case) {
+                $channelTypes[$case->value] = $case->value;
+            }
+
+            echo $twig->render('fixture/FixtureUpdateForm.twig', [
+                'dvueError' => $dvueError, 
+                'fixture' => $this->service->getFixtureById($idFixture)['fixture'],
+                'initialModeCount' => $_POST['modeCount'] ?? 1,
+                'existingModesJson' => json_encode($modes), // On renvoie ce qui a été posté
+                'channelTypes' => $channelTypes
+            ]);
+            return;
+        }
+
+        $this->service->putFixture($idFixture, [
+            'name' => $name,
+            'manufacturer' => $manufacturer,
+            'reference' => $reference,
+            'modes' => $modes
+        ]);
+
+        $this->showPaginated([]);
     }
 
     

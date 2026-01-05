@@ -86,42 +86,59 @@ class SceneManager {
     public function runScene(int $idScene): void {
         $host = "127.0.0.1";
         $port = 6454;
+        $sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
+        $numberOfStep = 50;
+
+        $processManager = new ProcessManager();
 
         $dmx_value = array_fill(0, 512, 0);
         $scene = $this->getSceneById($idScene);
         $configs = $this->sceneGateway->getValuesConfigScene($idScene);
         foreach($configs as $config){
-            $dmx_value[$config['address'] + $config['numChannel']] = (int)$config['value'];
+            $dmx_value[$config['address'] + $config['numChannel']] = [(int)$config['value'], (bool)$config['isTechnical']];
         }
 
-        $fade_dmx_value = array_fill(0, 512, 0);
-        $sleepTime = $scene->getFadeIn() > 0 ? ($scene->getFadeIn() / 10) * ($scene->getFadeIn() / 10) : 0;
-        $sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
-
-        for ($step = 1; $step <= $scene->getFadeIn(); $step+=10){
-            $frame_data = array_fill(0, 512, 0);
-            $ratio = $step / $scene->getFadeIn();
+        $sleepTime = $scene->getFadeIn() > 0 ? (($scene->getFadeIn() / $numberOfStep) * 1000) : 0;
+        for ($step = 1; $step <= $numberOfStep; $step+=1){
+            $frame_data = array_fill(0, 512, [0, false]);
+            $ratio = $step /$numberOfStep;
 
             for ($i = 0; $i < 512; $i++){
-                $frame_data[$i] = (int)($fade_dmx_value[$i] + ($dmx_value[$i] - $fade_dmx_value[$i]) * $ratio);
+                if ($dmx_value[$i][1]) {
+                    $frame_data[$i] = $dmx_value[$i][0];
+                } else {
+                    $frame_data[$i] = $dmx_value[$i][0]  * $ratio;
+                }
+                
             }
 
-            $data = "Art-Net\x00";                  // Header 8 octets
-            $data .= chr(0x00) . chr(0x50);         // Opcode 0x5000 ArtDMX (little endian)
-            $data .= chr(0x00) . chr(0x0e);         // Version 14 (high byte, low byte)
-            $data .= chr(0x00);                      // Sequence
-            $data .= chr(0x00);                      // Physical
-            $data .= chr(0x00) . chr(0x00);          // Universe 0 (little endian)
-            $data .= chr(count($dmx_value) >> 8) . chr(count($dmx_value) & 0xFF); // Longueur DMX (2 octets)
-            
-            foreach ($frame_data as $value) {
-                $data .= chr($value);
-            }
+            $data = $processManager->buildArtNetPacket($frame_data);
 
             socket_sendto($sock, $data, strlen($data), 0, $host, $port);
             usleep($sleepTime);
         }
         usleep($scene->getTime() * 1000000);
+
+
+        $sleepTime = $scene->getFadeOut() > 0 ? (($scene->getFadeOut() / $numberOfStep) * 1000) : 0;
+        for ($step = $numberOfStep; $step >= 0; $step-=1){
+            $frame_data = array_fill(0, 512, 0);
+            $ratio = $step / $numberOfStep;
+
+            for ($i = 0; $i < 512; $i++){
+                if ($dmx_value[$i][1]) {
+                    $frame_data[$i] = ($step == 0) ? 0 : $dmx_value[$i][0];
+                } else {
+                    $frame_data[$i] = $dmx_value[$i][0]  * $ratio;
+                }
+            }
+
+            $data = $processManager->buildArtNetPacket($frame_data);
+            socket_sendto($sock, $data, strlen($data), 0, $host, $port);
+            usleep($sleepTime);
+        }
+
         socket_close($sock);
     }
+
 }

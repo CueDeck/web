@@ -133,10 +133,10 @@ class ServiceSql implements IService {
         return $sequenceManager->getSequenceById($idSequence);
     }
 
-    public function postSequence(int $idSpectacle, array $sequenceData): string|bool
+    public function postSequence(int $idSpectacle, array $sequenceData): void
     {
         $sequenceManager = new SequenceManager();
-        return $sequenceManager->postSequence($idSpectacle, $sequenceData);
+        $sequenceManager->postSequence($idSpectacle, $sequenceData);
     }
 
     public function putSequence(int $idSequence, array $sequenceData): void

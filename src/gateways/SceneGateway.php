@@ -107,7 +107,7 @@ class SceneGateway extends Gateway {
     }
 
     public function getValuesConfigScene(int $idScene): array {
-        $query = "SELECT sf.address, c.numChannel, conf.value FROM SpectacleFixture sf
+        $query = "SELECT sf.address, c.numChannel, conf.value, c.isTechnical FROM SpectacleFixture sf
         JOIN Scene_spectacleFixture ssf ON sf.id = ssf.idSpectacleFixture
         JOIN Mode m on sf.idMode = m.id
         JOIN Channel c on m.id = c.idMode
