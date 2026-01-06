@@ -10,6 +10,7 @@ interface IService {
     public function deleteSpectacle(int $id): void;
     public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): void;
     public function deleteFixtureFromSpectacle(int $idFixture): void;
+    public function updateSpectacleOrder(int $idSpectacle, array $orderedIds): void;
 
     // --- Fixtures ---
     public function getFixturePaginated(int $offset, int $limit): array;
@@ -22,6 +23,9 @@ interface IService {
     public function postFixture(array $fixtureData): string|bool;
     public function putFixture(int $idFixture, array $fixtureData): void;
     public function deleteFixture(int $idFixture): void;
+    public function getFixtureSpectacleConfig(int $idSpectacleFixture): array;
+    public function putFixtureConfig(int $idSpectacleFixture, array $configs): void;
+    public function runFixtureTest(int $idSpectacleFixture): void;
 
     // --- Séquences ---
     public function getSequencesPaginated(int $idSpectacle, int $offset, int $limit): array;
@@ -32,11 +36,7 @@ interface IService {
     public function deleteSequence(int $idSequence): void;
     public function addSceneToSequence(int $idSequence, int $idScene, int $place): void;
     public function removeSceneFromSequence(int $idScene): void;
-    public function updateSequenceOrder(int $idSequence, array $orderedIds): void;
-
-
-    public function runSequence(int $idSequence, bool $force = false): array;
-    
+    public function updateSequenceOrder(int $idSequence, array $orderedIds): void;    
 
     // --- Scènes ---
     public function getScenesPaginated(int $idSpectacle, int $offset, int $limit): array;

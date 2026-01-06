@@ -3,22 +3,38 @@
 {% block title %}List of sequences{% endblock %}
 
 {% block body %}
+<script src="{{ path }}/templates/js/sequenceList.js"></script>
 
     <h1>List of sequences</h1>
     <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/addSequenceForm/">Add a sequence</a>
 
-    {% if sequences is not empty %}
-        {% for sequence in sequences %}
-            <div>
-                <p> 
-                    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/showDetailSequence/{{ sequence.getId() }}">{{ sequence.getName() }}</a>
-                    Name : {{ sequence.getName() }}, dateLastModified : {{ sequence.getDateLastModif() }}
-                    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/deleteSequence/{{ sequence.getId() }}"><button>🗑️</button></a>
-                    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/updateSequenceForm/{{ sequence.getId() }}"><button>📝</button></a>
-                </p>
-            </div>
-        {% endfor %}
-    {% else %}
-        <p>No sequences recorded.</p>
-    {% endif %}
+    <button id="btn-play-spectacle"
+         data-spectacle-id="{{ idSpectacle }}"
+         data-url="{{ path }}/user/spectacle/change/runSpectacle/{{ idSpectacle }}"> 
+            ▶️ Start the show
+    </button>
+
+    <button id="btn-save-order" 
+                data-url="{{ path }}/user/spectacle/change/updateOrder/{{ idSpectacle }}">
+            💾 Save New Order
+    </button>
+
+    <div id="spectacles-container">
+        {% if sequences is not empty %}
+            {% for id, sequence in sequences %}
+                <div class="sequence-item" data-sequence-id="{{ id }}">
+                    <p> 
+                        <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/showDetailSequence/{{ sequence.getId() }}">{{ sequence.getName() }}</a>
+                        Name : {{ sequence.getName() }}, dateLastModified : {{ sequence.getDateLastModif() }}
+                        <button type="button" class="btn-move-up">↑</button>
+                        <button type="button" class="btn-move-down">↓</button>
+                        <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/deleteSequence/{{ sequence.getId() }}"><button>🗑️</button></a>
+                        <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/updateSequenceForm/{{ sequence.getId() }}"><button>📝</button></a>
+                    </p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No sequences recorded.</p>
+        {% endif %}
+    </div>
 {% endblock %}

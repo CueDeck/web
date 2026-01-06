@@ -6,7 +6,6 @@ use gateways\ChannelGateway;
 use gateways\ModeGateway;
 use config\Connection;
 use factories\FixtureFactory;
-use factories\ModeFactory;
 use factories\ChannelFactory;
 
 class FixtureManager {
@@ -170,6 +169,28 @@ class FixtureManager {
             $config[] = $channelFactory->create($channel);
         }
         return $config;
+    }
+
+    public function putSpectacleFixtureConfig(int $idSpectacleFixture, array $configs): void {
+        foreach($configs as $idChannel => $value){
+            $this->cGateway->updateConfigSpectacleFixture($idSpectacleFixture, (int)$idChannel, (int)$value);
+        }
+    }
+
+    public function runFixture(int $idFixture): void {
+        $host = "127.0.0.1";
+        $port = 6454;
+        $sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
+
+        $processManager = new ProcessManager();
+        $dmx_value = array_fill(0, 512, 0);
+        $configs = $this->fGateway->getValuesConfigSpectacleFixture($idFixture);
+        foreach($configs as $config){
+            $dmx_value[$config['address'] + $config['numChannel']] = (int)$config['value'];
+        }
+        $data = $processManager->buildArtNetPacket($dmx_value);
+        socket_sendto($sock, $data, strlen($data), 0, $host, $port);
+        socket_close($sock);
     }
 }
             

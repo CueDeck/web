@@ -7,13 +7,14 @@ use factories\IFactory;
 use gateways\SpectacleGateway;
 use gateways\FixtureGateway;
 use gateways\ChannelGateway;
+use gateways\SequenceGateway;
 use config\Connection;
-use factories\FixtureFactory;
 
 class SpectacleManager {
     private SpectacleGateway $spectacleGateway;
     private FixtureGateway $fixtureGateway;
     private ChannelGateway $channelGateway;
+    private SequenceGateway $sequenceGateway;
     private IFactory $factory;
 
     public function __construct(){
@@ -22,6 +23,7 @@ class SpectacleManager {
         $this->spectacleGateway = new SpectacleGateway(new Connection($dsn, $user, $passwd));
         $this->fixtureGateway = new FixtureGateway(new Connection($dsn, $user, $passwd));
         $this->channelGateway = new ChannelGateway(new Connection($dsn, $user, $passwd));
+        $this->sequenceGateway = new SequenceGateway(new Connection($dsn, $user, $passwd));
         $this->factory = new SpectacleFactory();
     }
 
@@ -67,5 +69,9 @@ class SpectacleManager {
 
     public function deleteFixtureFromSpectacle(int $idFixture): void {
         $this->fixtureGateway->deleteFixtureFromSpectacle($idFixture);
+    }
+
+    public function updateSequencePlaceInSpectacle(int $idSpectacle, int $place): void {
+        $this->sequenceGateway->updateSequencePlaceInSpectacle($idSpectacle, $place);
     }
 }

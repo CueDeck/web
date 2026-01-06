@@ -26,7 +26,7 @@ class SequenceManager {
         $results = $this->sequenceGateway->getPaginated($idSpectacle, $offset, $limit);
         $sequences = [];
         foreach($results as $result){
-            $sequences[] = $this->factory->create($result);
+            $sequences[$result['id']] = $this->factory->create($result);
         }
         return $sequences;
     }

@@ -4,6 +4,7 @@ namespace controllers;
 use config\Validation;
 use services\IService;
 use services\ServiceSql;
+use managers\ProcessManager;
 
 class SpectacleController {
     
@@ -161,6 +162,52 @@ class SpectacleController {
         $this->showFixtureSpectacle(['idSpectacle' => $idSpectacle]);
     }
 
+    public function runSpectacle(array $params) {
+        $idSpectacle = $params['idSpectacle'] ?? null;
+
+        if (!Validation::valType($idSpectacle, 'int')) {
+            $this->showSpectacleList();
+            return;
+        }
+
+        $pidFile = __DIR__ . '/../threads/thread.pid';
+        $force = isset($_POST['force']) && $_POST['force'] === 'true';
+        $processManager = new ProcessManager();
+
+        $currentPid = file_exists($pidFile) ? file_get_contents($pidFile) : null;
+        $isRunning = $currentPid;
+
+        if ($isRunning && !$force) {
+            echo json_encode(['status' => 'conflict']);
+            exit;
+        }
+
+        if ($isRunning && $force) {
+            $processManager->kill($currentPid);
+            // On attend un court instant pour libérer le port socket si nécessaire
+            usleep(100000);
+        }
+
+            $processManager->luch('RunSpectacle.php', $idSpectacle);
+            
+        header('Content-Type: application/json');
+        echo json_encode(['status' => 'success']);
+        exit;
+    }
+
+    public function updateOrder($params) {
+        $idSpectacle = $params['idSpectacle'];
+        $orderedIds = json_decode($_POST['orderedIds'], true);
+
+        if ($orderedIds) {
+            $this->service->updateSpectacleOrder((int)$idSpectacle, $orderedIds);
+            echo json_encode(['status' => 'success']);
+        } else {
+            echo json_encode(['status' => 'error']);
+        }
+        exit;
+    }
+
     public function showSpectacleFixtureConfig(array $params) {
         global $twig;
 
@@ -176,8 +223,60 @@ class SpectacleController {
             return;
         }
 
-        $fixtureConfig = $this->service->getFixtureConfig($idFixture);
+        $fixtureConfig = $this->service->getFixtureSpectacleConfig($idFixture);
 
         echo $twig->render('fixture/SpectacleFixtureConfig.twig', ['fixtureConfig' => $fixtureConfig, 'idSpectacle' => $idSpectacle, 'idFixture' => $idFixture]);
+    }
+
+    public function updateSpectacleFixtureConfig(array $params) {
+        global $twig;
+        $dVueError = [];
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idSpectacleFixture = $params['idFixture'] ?? null;
+        $configs = $_POST['config'] ?? null;
+
+        if (!Validation::valType($idSpectacleFixture, 'int')) { $dVueError[] = 'Identifiant de fixture invalide.'; }
+        if (!is_array($configs)) { $dVueError[] = 'Configurations invalides.'; }
+
+        if (!empty($dVueError)) {
+            $fixtureConfig = $this->service->getFixtureSpectacleConfig($idSpectacleFixture);
+            echo $twig->render('fixture/SpectacleFixtureConfig.twig', ['dVueError' => $dVueError, 'fixtureConfig' => $fixtureConfig, 'idFixture' => $idSpectacleFixture]);
+            return;
+        }
+
+        $this->service->putFixtureConfig($idSpectacleFixture, $configs);
+
+        $this->showSpectacleFixtureConfig(['idSpectacle' => $idSpectacle, 'idFixture' => $idSpectacleFixture]);
+    }
+
+    public function runFixtureTest(array $params) {
+        $idSpectacleFixture = $params['idFixture'] ?? null;
+
+        $pidFile = __DIR__ . '/../threads/thread.pid';
+        $force = isset($_POST['force']) && $_POST['force'] === 'true';
+        $processManager = new ProcessManager();
+
+        $currentPid = file_exists($pidFile) ? file_get_contents($pidFile) : null;
+        $isRunning = $currentPid;
+
+        if ($isRunning && !$force) {
+            echo json_encode(['status' => 'conflict']);
+            exit;
+        }
+
+        if ($isRunning && $force) {
+            $processManager->kill($currentPid);
+            unlink($pidFile);
+            // On attend un court instant pour libérer le port socket si nécessaire
+            usleep(100000);
+        }
+
+        $this->service->runFixtureTest($idSpectacleFixture);
+        
+        header('Content-Type: application/json');
+        echo json_encode(['status' => 'success']);
+        exit;
+        
     }
 }

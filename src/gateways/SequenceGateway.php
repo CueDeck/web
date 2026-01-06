@@ -67,4 +67,11 @@ class SequenceGateway extends Gateway {
             ':place' => [$place, PDO::PARAM_INT]]);
     }
 
+    public function updateSequencePlaceInSpectacle(int $idSequence, int $place): void {
+        $query = "UPDATE Sequence_spectacle SET place = :place WHERE id = :idSequence";
+        $this->co->executeQuery($query, 
+        [':place' => [$place, PDO::PARAM_INT],
+         ':idSequence' => [$idSequence, PDO::PARAM_INT]]);
+    }
+
 }

@@ -87,5 +87,14 @@ class ChannelGateway extends Gateway {
          ':idChannel' => [$idChannel, PDO::PARAM_INT],
          ':value' => [$value, PDO::PARAM_INT]]);
     }
+
+    public function updateConfigSpectacleFixture(int $idSpectacleFixture, int $idChannel, int $value): void {
+        $query = "UPDATE SpectacleFixtureConfiguration SET value = :value 
+                  WHERE idSpectacleFixture = :idSpectacleFixture AND idChannel = :idChannel";
+        $this->co->executeQuery($query, 
+        [':value' => [$value, PDO::PARAM_INT],
+         ':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT],
+         ':idChannel' => [$idChannel, PDO::PARAM_INT]]);
+    }
 }
 

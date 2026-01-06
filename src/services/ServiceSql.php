@@ -53,6 +53,14 @@ class ServiceSql implements IService {
         $spectacleManager->deleteFixtureFromSpectacle($idFixture);
     }
 
+    public function updateSpectacleOrder(int $idSpectacle, array $orderedIds): void
+    {
+        $spectacleManager = new SpectacleManager();
+        foreach ($orderedIds as $place => $idSequence) {
+            $spectacleManager->updateSequencePlaceInSpectacle((int)$idSequence, $place);
+        }
+    }
+
     // --- Fixtures ---
     public function getFixturePaginated(int $offset, int $limit): array
     {
@@ -114,6 +122,24 @@ class ServiceSql implements IService {
         $fixtureManager->deleteFixture($idFixture);
     }
 
+    public function getFixtureSpectacleConfig(int $idSpectacleFixture): array
+    {
+        $fixtureManager = new FixtureManager();
+        return $fixtureManager->getSpectacleFixtureCongig($idSpectacleFixture);
+    }
+
+    public function putFixtureConfig(int $idSpectacleFixture, array $configs): void
+    {
+        $fixtureManager = new FixtureManager();
+        $fixtureManager->putSpectacleFixtureConfig($idSpectacleFixture, $configs);
+    }
+
+    public function runFixtureTest(int $idSpectacleFixture): void
+    {
+        $fixtureManager = new FixtureManager();
+        $fixtureManager->runFixture($idSpectacleFixture);
+    }
+
     // --- Séquences ---
     public function getSequencesPaginated(int $idSpectacle, int $offset, int $limit): array
     {
@@ -168,11 +194,6 @@ class ServiceSql implements IService {
         foreach ($orderedIds as $place => $idScene) {
             $sequenceManager->updateScenePlaceInSequence((int)$idScene, $place);
         }
-    }
-
-    public function runSequence(int $idSequence, bool $force = false): array
-    {
-        throw new \Exception("Not implemented yet");
     }
 
     // --- Scènes ---

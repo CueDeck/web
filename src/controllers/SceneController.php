@@ -4,6 +4,7 @@ namespace controllers;
 use config\Validation;
 use services\IService;
 use services\ServiceSql;
+use managers\ProcessManager;
 
 class SceneController {
 
@@ -233,19 +234,32 @@ class SceneController {
     }
 
     public function runScene(array $params){
-        global $twig;
-
-        $idSpectacle = $params['idSpectacle'] ?? null;
         $idScene = $params['idScene'] ?? null;
 
-        if (!Validation::valType($idSpectacle, 'int') || !Validation::valType($idScene, 'int')) {
-            echo $twig->render('spectacle/SpectaclesList.twig', ['dVueError' => ['Identifiant de spectacle invalide ou identifiant de scène invalide.']]);
-            return;
+        $pidFile = __DIR__ . '/../threads/thread.pid';
+        $force = isset($_POST['force']) && $_POST['force'] === 'true';
+        $processManager = new ProcessManager();
+
+        $currentPid = file_exists($pidFile) ? file_get_contents($pidFile) : null;
+        $isRunning = $currentPid;
+
+        if ($isRunning && !$force) {
+            echo json_encode(['status' => 'conflict']);
+            exit;
         }
 
-        $this->service->runScene($idScene);
+        if ($isRunning && $force) {
+            $processManager->kill($currentPid);
+            unlink($pidFile);
+            // On attend un court instant pour libérer le port socket si nécessaire
+            usleep(100000);
+        }
 
-        $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+        $processManager->luch('RunScene.php', $idScene);
+        
+        header('Content-Type: application/json');
+        echo json_encode(['status' => 'success']);
+        exit;
     }
 
     public function removeFixtureForm(array $params) {

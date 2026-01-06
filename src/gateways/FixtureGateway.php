@@ -131,4 +131,13 @@ class FixtureGateway extends Gateway {
         [':idScene' => [$idScene, PDO::PARAM_INT],
          ':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT]]);
     }
+
+    public function getValuesConfigSpectacleFixture(int $idSpectacleFixture): array {
+        $query = "SELECT sf.address, c.numChannel, sfc.value FROM SpectacleFixture sf
+        JOIN SpectacleFixtureConfiguration sfc ON sf.id = sfc.idSpectacleFixture
+        JOIN Channel c on c.id = sfc.idChannel
+        WHERE sf.id = :idSpectacleFixture";
+        $this->co->executeQuery($query, [':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT]]);
+        return $this->co->getResults();
+    }
 }

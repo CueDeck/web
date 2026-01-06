@@ -1,0 +1,1 @@
+C:\MAMP\bin\php\php8.1.0\php.exe -d extension_dir="C:\MAMP\bin\php\php8.1.0\ext" -d extension=pdo_mysql "C:\MAMP\htdocs\php\src\threads\RunSequences.php" "8" > "C:\MAMP\htdocs\php\src\threads\error.log" 2>&1

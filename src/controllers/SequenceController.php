@@ -32,7 +32,6 @@ class SequenceController {
         $totalSequences = $this->service->getCountSequences($idSpectacle);
         $totalPages = ceil($totalSequences / $limit);
 
-
         echo $twig->render('sequence/SequenceList.twig', ['sequences' => $sequences,
                             'idSpectacle' => $idSpectacle,
                             'currentPage' => $page,
@@ -227,8 +226,6 @@ class SequenceController {
         $currentPid = file_exists($pidFile) ? file_get_contents($pidFile) : null;
         $isRunning = $currentPid;
 
-        
-
         if ($isRunning && !$force) {
             echo json_encode(['status' => 'conflict']);
             exit;
@@ -236,23 +233,13 @@ class SequenceController {
 
         if ($isRunning && $force) {
             $processManager->kill($currentPid);
+            unlink($pidFile);
             // On attend un court instant pour libérer le port socket si nécessaire
             usleep(100000);
         }
 
-        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
-            $phpPath = str_replace(['httpd.exe', 'php-cgi.exe'], 'php.exe', PHP_BINARY);
-            if (!file_exists($phpPath)) {
-                $phpPath = 'php'; 
-            }
-        } else {
-            $phpPath = PHP_BINARY;
-        }
-        $workerPath = realpath(__DIR__ . "/../threads/RunSequences.php");
-        $logPath = dirname($workerPath) . DIRECTORY_SEPARATOR . "error.log";
-
-        $command = escapeshellarg($phpPath) . " -d extension=pdo_mysql " . escapeshellarg($workerPath) . " " . escapeshellarg($idSequence) . " > " . escapeshellarg($logPath) . " 2>&1";
-        $processManager->runInBackground($command);
+        $processManager->luch('RunSequence.php', $idSequence);
+        
         header('Content-Type: application/json');
         echo json_encode(['status' => 'success']);
         exit;
