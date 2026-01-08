@@ -5,6 +5,7 @@ use managers\SpectacleManager;
 use managers\SequenceManager;
 use managers\SceneManager;
 use managers\FixtureManager;
+use managers\AuthManager;
 use managers\ProcessManager;
 
 class ServiceSql implements IService {
@@ -275,5 +276,27 @@ class ServiceSql implements IService {
         $sceneManager->runScene($idScene);
     }
 
+
+    // --- Authentification ---
+    public function logInByEmail(string $email, string $password): bool
+    {
+        $authManager = new AuthManager();
+        return $authManager->logInByEmail($email, $password);
+    }
+
+    public function logInByUsername(string $username, string $password): bool {
+        $authManager = new AuthManager();
+        return $authManager->logInByUsername($username, $password);
+    }
+
+    public function register(string $username, string $password, string $email): bool {
+        $authManager = new AuthManager();
+        return $authManager->register($username, $password, $email);
+    }
+
+    public function logout(): void {
+        $authManager = new AuthManager();
+        $authManager->logout();
+    }
 
 }

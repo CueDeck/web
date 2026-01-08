@@ -26,7 +26,7 @@ class FrontController{
         try {
             $this->router->setBasePath($path);
             $this->router->map('GET', '/index.php', 'AuthController');
-            $this->router->map('GET', '/[a:action]?', 'AuthController');
+            $this->router->map('GET|POST', '/[a:action]?', 'AuthController');
 
             $this->router->map('GET|POST', '/user/spectacle/[a:action]?', 'SpectacleController');
             $this->router->map('GET|POST', '/user/spectacle/change/[a:action]/[i:idSpectacle]?', 'SpectacleController');
