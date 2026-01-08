@@ -1,4 +1,5 @@
 .git
+src/vendor/
 composer.phar
-vendor/
+Dockerfile
 .gitlab-ci.yml
