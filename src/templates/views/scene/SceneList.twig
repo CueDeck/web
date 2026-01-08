@@ -1,0 +1,25 @@
+{% extends "Base2.twig" %}
+
+{% block title %}Liste des scenes{% endblock %}
+
+{% block body %}
+
+    <h1>Liste des scenes</h1>
+
+    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/addSceneForm/">Ajouter une scene</a>
+
+    {% if scenes is not empty %}
+        {% for scene in scenes %}
+            <div>
+                <p> 
+                    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/showDetailScene/{{ scene.getId() }}">{{ scene.getName() }}</a>
+                    , durée : {{ scene.getTime() }}s, date : {{ scene.getDate() }}
+                    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/deleteScene/{{ scene.getId() }}"><button>🗑️</button></a>
+                    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/updateSceneForm/{{ scene.getId() }}"><button>📝</button></a>
+                </p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No scenes recorded.</p>
+    {% endif %}
+{% endblock %}

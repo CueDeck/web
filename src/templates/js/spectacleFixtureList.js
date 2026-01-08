@@ -1,0 +1,34 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const btnPlay = document.getElementById('btn-play-fixture');
+
+    // Gestion du lancement du spectacle
+    if (btnPlay) {
+        btnPlay.addEventListener('click', () => {
+            const fixtureId = btnPlay.getAttribute('data-fixture-id');
+            const url = btnPlay.getAttribute('data-url');
+            executeSpectacle(fixtureId, url, false);
+        });
+    }
+});
+
+
+
+function executeSpectacle(id, url, force = false) {
+    const formData = new FormData();
+    formData.append('idFixture', id);
+    formData.append('force', force);
+
+    fetch(url, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'conflict') {
+            if (confirm("A spectacle is already in progress. Do you want to stop it to start this one?")) {
+                executeSpectacle(id, url, true);
+            }
+        }
+    })
+    .catch(err => console.error("AJAX error:", err));
+}

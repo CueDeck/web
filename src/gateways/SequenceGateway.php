@@ -1,65 +1,77 @@
 <?php
-
 namespace gateways;
 
 use config\Connection;
 use PDO;
 
-/**
- * @author Gabriel Chataigner
- */
-class SequenceGateway
-{
-    private Connection $con;
-
-    public function __construct(Connection $con) {
-        $this->con = $con;
+class SequenceGateway extends Gateway {
+    public function __construct(Connection $co){
+        parent::__construct($co);
     }
 
-    /**
-     * Retrieves all sequence records from the database.
-     *
-     * This method executes a SQL query to select the `id` and `nom`
-     * fields from the `Sequence` table. The query results are then
-     * returned as an associative array.
-     *
-     * @return array The list of sequences retrieved from the database, each represented as an associative array.
-     */
-    public function selectAllSequence() : array
-    {
-        $query = "SELECT id, nom FROM Sequence";
-        $this->con->executeQuery($query);
-        return $this->con->getResults();
+    public function getPaginated(int $idSpectacle, int $offset, int $limit): array {
+        $query = "SELECT s.*, ss.place, ss.id as ssId FROM Sequence s
+        JOIN Sequence_spectacle ss ON s.id = ss.idSequence
+        WHERE ss.idSpectacle = :idSpectacle
+        LIMIT :limit OFFSET :offset ";
+        $this->co->executeQuery($query, array(
+            ':offset' => array($offset, PDO::PARAM_INT),
+            ':limit' => array($limit, PDO::PARAM_INT),
+            ':idSpectacle' => [$idSpectacle, PDO::PARAM_INT]
+        ));
+        return $this->co->getResults();
     }
 
-
-    /**
-     * Inserts a new sequence record into the database.
-     *
-     * This method prepares and executes an SQL `INSERT` query to add
-     * a new entry to the `Sequence` table. It securely binds parameters
-     * for the sequence's name, creation date, and last modification date.
-     * If an exception occurs during execution, the error message is displayed.
-     *
-     * @param string $name          The name of the sequence to insert.
-     * @param string $dateCreation  The creation date of the sequence (format: Y-m-d).
-     * @param string $dateLastModif The last modification date of the sequence (format: Y-m-d).
-     *
-     * @return void
-     */
-    public function addSequence(string $name, string $dateCreation, string $dateLastModif): void{
-        try {
-            $query = "INSERT INTO Sequence (id, nom, dateCreation, dateLastModif) VALUES (NULL, :nom, :dateCreation, :dateLastModif)";
-            $this->con->executeQuery($query, array(
-                ':nom' => array($name, PDO::PARAM_STR),
-                ':dateCreation' => array($dateCreation, PDO::PARAM_STR),
-                ':dateLastModif' => array($dateLastModif, PDO::PARAM_STR)
-            ));
-        }
-        catch (\Exception  $e) {
-            echo 'Error: ' . $e->getMessage();
-        }
+    public function getCount(int $idSpectacle): int {
+        $query = "SELECT COUNT(*) as count FROM Sequence_spectacle WHERE idSpectacle = :idSpectacle";
+        $this->co->executeQuery($query, [':idSpectacle' => [$idSpectacle, PDO::PARAM_INT]]);
+        $result = $this->co->getResults();
+        return (int) $result[0]['count'];
     }
+
+    public function getSequenceById(int $idSequence) {
+        $query = "SELECT * FROM Sequence WHERE id = :idSequence";
+        $this->co->executeQuery($query, [':idSequence' => [$idSequence, PDO::PARAM_INT]]);
+        $result = $this->co->getResults();
+        return $result ? $result[0] : null;
+    }
+
+    public function postSequence(int $idSpectacle, array $sequence): string|bool {
+        $query = "INSERT INTO Sequence VALUES (null, :name, :dateCreation, :dateLastModif)";
+        $this->co->executeQuery($query, 
+        [':name' => [$sequence['name'], PDO::PARAM_STR],
+            ':dateCreation' => [$sequence['dateCreation'], PDO::PARAM_STR],
+            ':dateLastModif' => [$sequence['dateLastModif'], PDO::PARAM_STR]]);
+        return $this->getLastInsertedId();
+    }
+
+    public function putSequence(int $idSequence, array $sequence): void {
+        $query = "UPDATE Sequence SET name = :name, dateLastModif = :dateLastModif WHERE id = :idSequence";
+        $this->co->executeQuery($query, 
+        [':name' => [$sequence['name'], PDO::PARAM_STR],
+            ':dateLastModif' => [$sequence['dateLastModif'], PDO::PARAM_STR],
+            ':idSequence' => [$idSequence, PDO::PARAM_INT]]);
+    }
+
+    public function deleteSequence(int $idSequence): void {
+        $query = "DELETE FROM Sequence WHERE id = :idSequence";
+        $this->co->executeQuery($query, 
+        [':idSequence' => [$idSequence, PDO::PARAM_INT]]);
+    }
+
+    public function postSpectacleSequence(int $idSpectacle, int $idSequence, int $place): void {
+        $query = "INSERT INTO Sequence_spectacle VALUES (null, :place, :idSequence, :idSpectacle)";
+        $this->co->executeQuery($query, 
+        [':idSpectacle' => [$idSpectacle, PDO::PARAM_INT],
+            ':idSequence' => [$idSequence, PDO::PARAM_INT],
+            ':place' => [$place, PDO::PARAM_INT]]);
+    }
+
+    public function updateSequencePlaceInSpectacle(int $idSequence, int $place): void {
+        $query = "UPDATE Sequence_spectacle SET place = :place WHERE id = :idSequence";
+        $this->co->executeQuery($query, 
+        [':place' => [$place, PDO::PARAM_INT],
+         ':idSequence' => [$idSequence, PDO::PARAM_INT]]);
+    }
+
 }
-
-?>

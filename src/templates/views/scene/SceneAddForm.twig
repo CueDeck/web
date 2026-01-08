@@ -1,0 +1,44 @@
+{% extends 'Base2.twig' %}
+
+{% block title %}Form for a scene{% endblock %}
+
+{% block body %}
+    <h1>Add a scene</h1>
+
+   
+    {% if dvueError is defined and dvueError|length > 0 %}
+        <ul>
+            {% for err in dvueError %}
+                <li style="color:red">{{ err }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+
+
+    <form method="post" action="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/addScene">
+        <div>
+            <label for="name">Name :</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        <div>
+            <label for="time">Duration :</label>
+            <input type="number" id="time" name="time" min="0" required>
+        </div>
+        <div>
+            <label for="fadeIn">FadeIn :</label>
+            <input type="number" id="fadeIn" name="fadeIn" min="0" required>
+        </div>
+        <div>
+            <label for="fadeOut">FadeOut :</label>
+            <input type="number" id="fadeOut" name="fadeOut" min="0" required>
+        </div>
+        <div>
+            <label for="intensity">Intensity :</label>
+            <input type="number" id="intensity" name="intensity" min="0" max="255" required>
+        </div>
+        <div>
+            <button type="submit">Add the scene</button>
+        </div>
+    </form>
+{% endblock %}

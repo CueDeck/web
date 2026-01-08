@@ -1,0 +1,52 @@
+{% extends 'Base2.twig' %}
+
+{% block title %} Fixture configuration {% endblock %}
+
+{% block body %}
+    <script src="{{ path }}/templates/js/spectacleFixtureConfig.js" defer></script>
+
+
+    <h1>Fixture configuration</h1>
+
+
+    <form method="POST" action="">
+        
+        <div class="configurations-grid">
+            {% for channel in fixtureConfig %}
+            
+            <div class="conf-card vertical-slider-card" data-channel-num="{{ channel.getNumChannel() }}">
+                
+                <div class="card-header">
+                    <h3>{{ channel.getType() }}</h3>
+                </div>
+
+                <div class="slider-container">
+                    <input 
+                        type="range" 
+                        id="slider-{{ channel.getNumChannel() }}" 
+                        min="0" 
+                        max="255"
+                        step="1" 
+                        value="{{ channel.getValue() }}" 
+                        class="config-slider vertical-slider" 
+                        name="config[{{ channel.getId() }}]" 
+                        data-fixture-id="{{ idFixture }}"
+                        data-channel-num="{{ channel.getNumChannel() }}"
+                    >
+                </div>
+                
+                <div class="footer-controls">
+                    <span id="value-display-{{ channel.getNumChannel() }}" class="slider-value-display">
+                        {{ channel.getValue() }}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="global-actions" align="center" style="margin-top: 30px; margin-bottom: 20px;">
+            <button type="submit" class="btn-save" formaction="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/change/updateSpectacleFixtureConfig/{{ idFixture }}">💾 Save the fixture configuration</button>
+        </div>
+        
+    </form>
+{% endblock %}

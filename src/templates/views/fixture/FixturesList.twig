@@ -1,0 +1,23 @@
+{% extends "Base1.twig" %}
+
+{% block title %}Liste des fixtures{% endblock %}
+
+{% block body %}
+
+    <h1>Liste des fixtures</h1>
+
+    <a href="{{ path }}/user/fixture/addFixtureForm">Ajouter une fixture</a>
+
+    {% if fixtures is not empty %}
+        {% for fixture in fixtures %}
+            <div>
+                <p> {{ fixture.getName() }} {{ fixture.getManufacturer() }} {{ fixture.getReference() }}
+                    <a href="{{ path }}/user/fixture/change/deleteFixture/{{ fixture.getId() }}"><button>🗑️</button></a>
+                    <a href="{{ path }}/user/fixture/change/updateFixtureForm/{{ fixture.getId() }}"><button>📝</button></a>
+                </p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No fixtures recorded.</p>
+    {% endif %}
+{% endblock %}

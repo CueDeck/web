@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>{% block title %}RegieMaster{% endblock %}</title>
+</head>
+<body>
+<header class="app-header">
+    <div class="header-left">
+        <div class="circle"></div>
+    </div>
+    <nav class="header-nav">
+        <a href="{{ path }}/user/fixture/showPaginated">Fixture</a>
+        <a href="{{ path }}/user/spectacle/showSpectacleList">Show</a>
+    </nav>
+    <div class="header-right">
+        <a href="{{ path }}/logout" class="logout-link">Logout</a>
+        <div class="circle">
+            <span class="profile-icon">👤</span>
+        </div>
+    </div>
+</header>
+
+<main>
+    {% block body %}
+    {% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{% extends "Base2.twig" %}
+
+{% block title %}Detail of sequence{% endblock %}
+
+{% block body %}
+    <script src="{{ path }}/templates/js/sequenceDetail.js"></script>
+
+    <h1>Detail of sequence</h1>
+    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/addSceneForm/{{ idSequence }}/{{ nbScenes }}">Add a scene</a>
+
+    <button id="btn-play-sequence"
+         data-sequence-id="{{ idSequence }}"
+         data-url="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/runSequence/{{ idSequence }}"> 
+            ▶️ Start the sequence
+    </button>
+
+    <button id="btn-save-order" 
+                data-url="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/updateOrder/{{ idSequence }}">
+            💾 Save New Order
+    </button>
+
+    <div id="scenes-container">
+        {% if scenes is not empty %}
+            {% for id, scene in scenes %}
+                <div class="scene-item" data-scene-id="{{ id }}">
+                    <p> 
+                        Name : {{ scene.getName() }}, time : {{ scene.getTime() }}s
+                        <button type="button" class="btn-move-up">↑</button>
+                        <button type="button" class="btn-move-down">↓</button>
+                        <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/removeScene/{{ idSequence }}/{{ id }}"><button>🗑️</button></a>
+                        <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/showDetailScene/{{ scene.getId() }}"><button>📝</button></a>
+                    </p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No scenes recorded.</p>
+        {% endif %}
+    </div>
+{% endblock %}

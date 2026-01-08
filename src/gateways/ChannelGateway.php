@@ -1,108 +1,100 @@
 <?php
-
 namespace gateways;
 
 use config\Connection;
 use PDO;
 
-class ChannelGateway {
+class ChannelGateway extends Gateway {
 
-    private Connection $con;
-
-    public function __construct(Connection $con) { $this->con = $con; }
-
-    /**
-     * @return array An array of all the channels present in the DB
-     */
-    public function selectAll(): array {
-        $query = "SELECT * FROM `Channel`";
-        $this->con->executeQuery($query);
-        return $this->con->getResults();
+    public function __construct(Connection $co){
+        parent::__construct($co);
     }
 
-    /**
-     * Check if the channel id's present in the DB prior to calling this function
-     * @param int $id the channel id
-     * @return array returns all the infos of a specific channel
-     */
-    public function selectById(int $id): array {
-        $query = "SELECT * FROM `Channel` WHERE id = :id";
-        $parameters = [':id' => [$id, PDO::PARAM_INT]];
-
-        $this->con->executeQuery($query, $parameters);
-        return $this->con->getResults();
+    public function getAllChannels(int $idMode): array {
+        $query = "SELECT * FROM Channel where idMode = :idMode";
+        $this->co->executeQuery($query, [':idMode' => [$idMode, PDO::PARAM_INT]]);
+        return $this->co->getResults();
     }
 
-    /**
-     * Updates an existing channel record in the database.
-     *
-     * This method modifies the channel type and technical flag
-     * for the specified channel identified by its ID and channel number.
-     *
-     * @param int    $id           The ID of the related entity (e.g., fixture or device).
-     * @param int    $num          The channel number to update.
-     * @param string $channelType  The new type of the channel.
-     * @param bool   $isTechnical  Whether the channel is technical (true) or functional (false).
-     * @return bool  True if the query was executed successfully, false otherwise.
-     */
-    public function updateChannel(int $id, int $num, string $channelType, bool $isTechnical): bool {
-        $query = "UPDATE `Channel` SET type = :type, isTechnical = :isTechnical WHERE id = :id AND numChannel = :numChannel";
-        $parameters = [
-            ':id' => [$id, PDO::PARAM_INT],
-            ':numChannel' => [$num, PDO::PARAM_INT],
-            ':type' => [$channelType, PDO::PARAM_STR],
-            ':isTechnical' => [$isTechnical, PDO::PARAM_BOOL],
-        ];
-
-        return $this->con->executeQuery($query, $parameters);
+    public function postChannel(int $idMode, array $channel): string|bool {
+        $query = "INSERT INTO Channel VALUES (null, :type, :isTechnical, :numChannel, :idMode)";
+        $this->co->executeQuery($query, 
+        [':type' => [$channel['type'], PDO::PARAM_STR],
+         ':isTechnical' => [$channel['isTechnical'] ?? 0, PDO::PARAM_BOOL],
+         ':numChannel' => [$channel['numChannel'], PDO::PARAM_INT],
+         ':idMode' => [$idMode, PDO::PARAM_INT]]);
+        return $this->getLastInsertedId();
     }
 
-    /**
-     * Inserts a new channel record into the database.
-     *
-     * This method assumes that the input parameters have been validated beforehand.
-     * It adds a new channel associated with a given entity and returns its generated ID.
-     *
-     * @param int    $id           The ID of the related entity (e.g., fixture or device).
-     * @param int    $num          The channel number.
-     * @param string $channelType  The type of the channel.
-     * @param bool   $isTechnical  Whether the channel is technical (true) or functional (false).
-     * @return int   The ID of the newly inserted channel.
-     */
-    public function insertChannel(int $id, int $num, string $channelType, bool $isTechnical): int {
-        $query = "INSERT INTO `Channel`(`id`, `numChannel`, `type`, `isTechnical`) VALUES (:id, :numChannel, :type, :isTechnical)";
-        $parameters = [
-            ':id' => [$id, PDO::PARAM_INT],
-            ':numChannel' => [$num, PDO::PARAM_INT],
-            ':type' => [$channelType, PDO::PARAM_STR],
-            ':isTechnical' => [$isTechnical, PDO::PARAM_BOOL],
-        ];
-
-        $this->con->executeQuery($query, $parameters);
-        return $this->con->lastInsertId();
+    public function postConfig(int $idScene, array $channel): void {
+        $query = "INSERT INTO Configuration VALUES (:idScene, :idChannel, 0)";
+        $this->co->executeQuery($query, 
+        [':idScene' => [$idScene, PDO::PARAM_INT],
+         ':idChannel' => [$channel['id'], PDO::PARAM_INT]]);
     }
 
-    /**
-     * @param int $channelId The ID of the channel to delete
-     * @return bool if the delete was successfully done or not
-     */
-    public function deleteChannels(int $channelId): bool {
-        $query = "DELETE FROM `Channel` WHERE id = :id";
-        $parameters = [
-            ':id' => [$channelId, PDO::PARAM_INT]
-        ];
 
-        return $this->con->executeQuery($query, $parameters);
+    public function deleteConfigBySpectacleFixture(int $idScene, int $idSpectacleFixture): void {
+        $query = "DELETE FROM Configuration
+                  WHERE idScene = :idScene AND idChannel IN (
+                      SELECT c.id FROM Channel c
+                      JOIN Mode m ON c.idMode = m.id
+                      JOIN SpectacleFixture sf ON m.id = sf.idMode
+                      WHERE sf.id = :idSpectacleFixture
+                  )";
+        $this->co->executeQuery($query, 
+        [':idScene' => [$idScene, PDO::PARAM_INT],
+         ':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT]]);
     }
 
-    public function deleteChannelByNum(int $channelId, int $num): bool {
-        $query = "DELETE FROM `Channel` WHERE id = :channelId AND numChannel = :num";
-        $parameters = [
-            ':channelId' => [$channelId, PDO::PARAM_INT],
-            ':num' => [$num, PDO::PARAM_INT]
-        ];
-
-        return $this->con->executeQuery($query, $parameters);
+    public function putChannel(int $idChannel, array $channel): void {
+        $query = "UPDATE Channel SET type = :type, isTechnical = :isTechnical, numChannel = :numChannel
+            WHERE id = :idChannel";
+        $this->co->executeQuery($query, 
+        [':type' => [$channel['type'], PDO::PARAM_STR],
+         ':isTechnical' => [$channel['isTechnical'], PDO::PARAM_BOOL],
+         ':numChannel' => [$channel['numChannel'], PDO::PARAM_INT],
+         ':idChannel' => [$idChannel, PDO::PARAM_INT]]);
     }
 
+    public function deleteChannel(int $idChannel): void {
+        $query = "DELETE FROM Channel WHERE id = :idChannel";
+        $this->co->executeQuery($query, [':idChannel' => [$idChannel, PDO::PARAM_INT]]);
+    }
+
+    public function updateConfig(int $idScene, int $idChannel, int $value): void {
+        $query = "UPDATE Configuration SET value = :value WHERE idScene = :idScene AND idChannel = :idChannel";
+        $this->co->executeQuery($query, 
+        [':value' => [$value, PDO::PARAM_INT],
+                ':idScene' => [$idScene, PDO::PARAM_INT],
+                ':idChannel' => [$idChannel, PDO::PARAM_INT]]);
+    }
+
+    public function getSpectacleFixtureConfig(int $idSpectacleFixture): array {
+        $query = "SELECT c.*, sfc.value FROM Channel c
+                  JOIN Mode m ON c.idMode = m.id
+                  JOIN SpectacleFixtureConfiguration sfc ON c.id = sfc.idChannel
+                  WHERE sfc.idSpectacleFixture = :idSpectacleFixture";
+        $this->co->executeQuery($query, 
+        [':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT]]);
+        return $this->co->getResults();
+    }
+
+    public function postConfigSpectacleFixture(int $idSpectacleFixture, int $idChannel, int $value): void {
+        $query = "INSERT INTO SpectacleFixtureConfiguration VALUES (:idSpectacleFixture, :idChannel, :value)";
+        $this->co->executeQuery($query, 
+        [':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT],
+         ':idChannel' => [$idChannel, PDO::PARAM_INT],
+         ':value' => [$value, PDO::PARAM_INT]]);
+    }
+
+    public function updateConfigSpectacleFixture(int $idSpectacleFixture, int $idChannel, int $value): void {
+        $query = "UPDATE SpectacleFixtureConfiguration SET value = :value 
+                  WHERE idSpectacleFixture = :idSpectacleFixture AND idChannel = :idChannel";
+        $this->co->executeQuery($query, 
+        [':value' => [$value, PDO::PARAM_INT],
+         ':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT],
+         ':idChannel' => [$idChannel, PDO::PARAM_INT]]);
+    }
 }
+

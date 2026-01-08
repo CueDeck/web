@@ -1,166 +1,69 @@
-<?php 
+<?php
 namespace entities;
 
-/**
- * @author Eliot CHIEZE
- */
-class Scene{
-    private ?int $id;
-    private string $nom;
-    private int $durée;
-    private int $fadeOut;
+class Scene extends Contener {
+    private int $time;
     private int $fadeIn;
-    private int $intensité;
+    private int $fadeOut;
+    private int $intensity;
     private string $date;
-    
-    public function __construct(?int $id, string $nom, string $date, int $durée = 0, int $fadeIn=0, int $fadeOut = 0, int $intensité = 255){
-        $this->id = $id;
-        $this->setNom($nom);
-        $this->setDurée($durée);
+
+    public function __construct(int $id, string $name, int $time, int $fadeIn, int $fadeOut, int $intensity, string $date, array $elements = [])
+    {
+        parent::__construct($id, $name, $elements);
+        $this->setTime($time);
         $this->setFadeIn($fadeIn);
         $this->setFadeOut($fadeOut);
-        $this->setIntensité($intensité);
+        $this->setIntensity($intensity);
         $this->setDate($date);
     }
 
-    /**
-     * Get the value of id
-     */ 
-    public function getId()
+    public function setElements(array $elements): void
     {
-        return $this->id;
+        foreach ($elements as $element) {
+            if ($element instanceof Fixture) {
+                $this->elements[] = $element;
+            }
+        }
     }
 
-    /**
-     * Set the value of id
-     *
-     * @return  self
-     */ 
-    public function setId($id)
-    {
-        $this->id = $id;
-
-        return $this;
+    public function getTime(): int {
+        return $this->time;
     }
 
-    /**
-     * Get the value of date
-     */ 
-    public function getDate()
-    {
-        return $this->date;
+    public function setTime(int $time): void {
+        $this->time = $time;
     }
 
-    /**
-     * Set the value of date
-     *
-     * @return  self
-     */ 
-    public function setDate($date)
-    {
-        $this->date = $date;
-
-        return $this;
-    }
-
-    /**
-     * Get the value of intensité
-     */ 
-    public function getIntensité()
-    {
-        return $this->intensité;
-    }
-
-    /**
-     * Set the value of intensité
-     *
-     * @return  self
-     */ 
-    public function setIntensité($intensité)
-    {
-        $this->intensité = $intensité;
-
-        return $this;
-    }
-
-    /**
-     * Get the value of fadeIn
-     */ 
-    public function getFadeIn()
-    {
+    public function getFadeIn(): int {
         return $this->fadeIn;
     }
 
-    /**
-     * Set the value of fadeIn
-     *
-     * @return  self
-     */ 
-    public function setFadeIn($fadeIn)
-    {
+    public function setFadeIn(int $fadeIn): void {
         $this->fadeIn = $fadeIn;
-
-        return $this;
     }
 
-    /**
-     * Get the value of fadeOut
-     */ 
-    public function getFadeOut()
-    {
+    public function getFadeOut(): int {
         return $this->fadeOut;
     }
 
-    /**
-     * Set the value of fadeOut
-     *
-     * @return  self
-     */ 
-    public function setFadeOut($fadeOut)
-    {
+    public function setFadeOut(int $fadeOut): void {
         $this->fadeOut = $fadeOut;
-
-        return $this;
     }
 
-    /**
-     * Get the value of durée
-     */ 
-    public function getDurée()
-    {
-        return $this->durée;
+    public function getIntensity(): int {
+        return $this->intensity;
     }
 
-    /**
-     * Set the value of durée
-     *
-     * @return  self
-     */ 
-    public function setDurée($durée)
-    {
-        $this->durée = $durée;
-
-        return $this;
+    public function setIntensity(int $intensity): void {
+        $this->intensity = $intensity;
     }
 
-    /**
-     * Get the value of nom
-     */ 
-    public function getNom()
-    {
-        return $this->nom;
+    public function getDate(): string {
+        return $this->date;
     }
 
-    /**
-     * Set the value of nom
-     *
-     * @return  self
-     */ 
-    public function setNom($nom)
-    {
-        $this->nom = $nom;
-
-        return $this;
+    public function setDate(string $date): void {
+        $this->date = $date;
     }
 }
-?>

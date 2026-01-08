@@ -1,155 +1,121 @@
-<?php 
+<?php
 namespace gateways;
 
 use config\Connection;
 use PDO;
 
-/**
- * Data access layer for the "Scene" table.
- *
- * This gateway handles all database operations related to scenes,
- * including creation, retrieval, update, deletion, and pagination.
- * It communicates with the database through the Connection class.
- *
- * @author Eliot CHIEZE
- */
-class SceneGateway{
-    private Connection $co;
-
-
-     /**
-     * Initializes a new SceneGateway instance.
-     *
-     * @param string $dsn      Data Source Name for the database connection.
-     * @param string $username Database username.
-     * @param string $password Database password.
-     */
-    public function __construct(string $dsn, string $username, string $password){
-        $this->co = new Connection($dsn, $username, $password);
+class SceneGateway extends Gateway {
+    public function __construct(Connection $co){
+        parent::__construct($co);
+    }
+    
+    public function getPaginated(int $idSpectacle, int $offset, int $limit): array {
+        $query = "SELECT * FROM Scene WHERE idSpectacle = :idSpectacle
+        LIMIT :limit OFFSET :offset ";
+        $this->co->executeQuery($query, array(
+            ':offset' => array($offset, PDO::PARAM_INT),
+            ':limit' => array($limit, PDO::PARAM_INT),
+            ':idSpectacle' => [$idSpectacle, PDO::PARAM_INT]
+        ));
+        return $this->co->getResults();
     }
 
-
-    /**
-     * Inserts a new scene into the database.
-     *
-     * @param string $nom        Scene name.
-     * @param string $date       Creation or modification date.
-     * @param int    $duree      Duration of the scene.
-     * @param int    $fadeIn     Fade-in duration.
-     * @param int    $fadeOut    Fade-out duration.
-     * @param int    $intensite  Light intensity value.
-     * @return bool  True on success, false otherwise.
-     */
-    public function insert(string $nom, string $date, int $duree, int $fadeIn, int $fadeOut, int $intensite): bool{
-        $query = "INSERT INTO Scene values(NULL,:nom, :duree, :fadeIn, :fadeOut, :intensite, :date)";
-        return $this->co->executeQuery($query, array(
-            ':nom' => array($nom,PDO::PARAM_STR),
-            ':duree' => array($duree,PDO::PARAM_INT),
-            ':fadeIn' => array($fadeIn,PDO::PARAM_INT),
-            ':fadeOut' => array($fadeOut,PDO::PARAM_INT),
-            ':intensite' => array($intensite,PDO::PARAM_INT),
-            ':date' => array($date,PDO::PARAM_STR)));
+    public function getCount(int $idSpectacle): int {
+        $query = "SELECT COUNT(*) as count FROM Scene WHERE idSpectacle = :idSpectacle";
+        $this->co->executeQuery($query, [':idSpectacle' => [$idSpectacle, PDO::PARAM_INT]]);
+        $result = $this->co->getResults();
+        return (int) $result[0]['count'];
     }
 
+    public function getSceneById(int $idScene) {
+        $query = "SELECT * FROM Scene WHERE id = :idScene";
+        $this->co->executeQuery($query, [':idScene' => [$idScene, PDO::PARAM_INT]]);
+        $result = $this->co->getResults();
+        return $result ? $result[0] : null;
+    }
 
-    /**
-     * Finds scenes by name.
-     *
-     * @param string $nom Scene name to search for.
-     * @return array Array of matching scene records.
-     */
-    public function findByName(string $nom): array {
-        $query = "SELECT * FROM Scene WHERE nom = :nom";
-        $this->co->executeQuery($query, [':nom' => [$nom, PDO::PARAM_STR]]);
+    public function postScene(int $idSpectacle, array $scene): string|bool {
+        $query = "INSERT INTO Scene VALUES (null, :name, :time, :fadeIn, :fadeOut, :intensity, :date, :idSpectacle)";
+        $this->co->executeQuery($query, 
+        [':name' => [$scene['name'], PDO::PARAM_STR],
+            ':time' => [$scene['time'], PDO::PARAM_INT],
+            ':fadeIn' => [$scene['fadeIn'], PDO::PARAM_INT],
+            ':fadeOut' => [$scene['fadeOut'], PDO::PARAM_INT],
+            ':intensity' => [$scene['intensity'], PDO::PARAM_INT],
+            ':date' => [$scene['date'], PDO::PARAM_STR],
+            ':idSpectacle' => [$idSpectacle, PDO::PARAM_INT]]);
+        return $this->getLastInsertedId();
+    }
+
+    public function putScene(int $idScene, array $scene): void {
+        $query = "UPDATE Scene SET name = :name, time = :time, fadeIn = :fadeIn, fadeOut = :fadeOut, intensity = :intensity, date = :date WHERE id = :idScene";
+        $this->co->executeQuery($query, 
+        [':name' => [$scene['name'], PDO::PARAM_STR],
+            ':time' => [$scene['time'], PDO::PARAM_INT],
+            ':fadeIn' => [$scene['fadeIn'], PDO::PARAM_INT],
+            ':fadeOut' => [$scene['fadeOut'], PDO::PARAM_INT],
+            ':intensity' => [$scene['intensity'], PDO::PARAM_INT],
+            ':date' => [$scene['date'], PDO::PARAM_STR],
+            ':idScene' => [$idScene, PDO::PARAM_INT]]);
+    }
+
+    public function deleteScene(int $idScene): void {
+        $query = "DELETE FROM Scene WHERE id = :idScene";
+        $this->co->executeQuery($query, [':idScene' => [$idScene, PDO::PARAM_INT]]);
+    }
+
+    public function getDetailScene(int $idScene): array {
+        $query = "SELECT conf.value, c.id, c.type, c.numChannel, m.name as mName, f.name as fName FROM Configuration conf
+        JOIN Scene s ON conf.idScene = s.id
+        JOIN Channel c ON conf.idChannel = c.id
+        JOIN Mode m ON c.idMode = m.id
+        JOIN Fixture f ON m.idFixture = f.id
+        WHERE conf.idScene = :idScene
+        order by f.id ASC, c.numChannel ASC";
+        $this->co->executeQuery($query, [':idScene' => [$idScene, PDO::PARAM_INT]]);
+        return $this->co->getResults();
+    }
+
+    public function getSceneBySequenceId(int $idSequence): array {
+        $query = "SELECT ss.id as sequenceSceneId, s.* FROM Scene s
+                JOIN Sequence_Scene ss ON s.id = ss.idScene
+                WHERE ss.idSequence = :idSequence
+                ORDER BY ss.classify ASC";
+        $this->co->executeQuery($query, [':idSequence' => [$idSequence, PDO::PARAM_INT]]);
+        return $this->co->getResults();
+    }
+
+    public function postSceneToSequence(int $idSequence, int $idScene, int $place): void {
+        $query = "INSERT INTO Sequence_Scene VALUES (null, :idSequence, :idScene, :place)";
+        $this->co->executeQuery($query, 
+        [':idSequence' => [$idSequence, PDO::PARAM_INT],
+         ':idScene' => [$idScene, PDO::PARAM_INT],
+         ':place' => [$place, PDO::PARAM_INT]]);
+    }
+
+    public function deleteSceneFromSequence(int $idScene): void {
+        $query = "DELETE FROM Sequence_Scene WHERE id = :idScene";
+        $this->co->executeQuery($query, 
+        [':idScene' => [$idScene, PDO::PARAM_INT]]);
+    }
+
+    public function updateScenePlaceInSequence(int $idScene, int $place): void {
+        $query = "UPDATE Sequence_Scene SET classify = :place WHERE id = :idScene";
+        $this->co->executeQuery($query, 
+        [':place' => [$place, PDO::PARAM_INT],
+         ':idScene' => [$idScene, PDO::PARAM_INT]]);
+    }
+
+    public function getValuesConfigScene(int $idScene): array {
+        $query = "SELECT sf.address, c.numChannel, conf.value, c.isTechnical FROM SpectacleFixture sf
+        JOIN Scene_spectacleFixture ssf ON sf.id = ssf.idSpectacleFixture
+        JOIN Mode m on sf.idMode = m.id
+        JOIN Channel c on m.id = c.idMode
+        JOIN Configuration conf ON c.id = conf.idChannel
+        WHERE ssf.idScene = :idScene AND conf.idScene = :idScene";
+        $this->co->executeQuery($query, [':idScene' => [$idScene, PDO::PARAM_INT]]);
         return $this->co->getResults();
     }
 
 
-    /**
-     * Retrieves a scene by its ID.
-     *
-     * @param int $id Scene ID.
-     * @return array Scene data as an associative array.
-     */
-    public function findById(int $id): array{
-        $query = "SELECT * FROM Scene WHERE id = :id";
-        $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
-        return $this->co->getResults()[0];
-    }
-
-
-    /**
-     * Updates an existing scene.
-     *
-     * @param int    $id         Scene ID.
-     * @param string $nom        New scene name.
-     * @param string $date       Modification date.
-     * @param int    $duree      New duration.
-     * @param int    $fadeIn     New fade-in duration.
-     * @param int    $fadeOut    New fade-out duration.
-     * @param int    $intensite  New intensity value.
-     * @return bool  True on success, false otherwise.
-     */
-    public function update(int $id, string $nom, string $date, int $duree, int $fadeIn, int $fadeOut, int $intensite): bool {
-        $query = "UPDATE Scene SET 
-                    nom = :nom,
-                    durée = :duree,
-                    fadeIn = :fadeIn,
-                    fadeOut = :fadeOut,
-                    intensité = :intensite,
-                    date = :date
-                WHERE id = :id";
-        return $this->co->executeQuery($query, [
-            ':nom'       => [$nom,       PDO::PARAM_STR],
-            ':duree'     => [$duree,     PDO::PARAM_INT],
-            ':fadeIn'    => [$fadeIn,    PDO::PARAM_INT],
-            ':fadeOut'   => [$fadeOut,   PDO::PARAM_INT],
-            ':intensite' => [$intensite, PDO::PARAM_INT],
-            ':date'      => [$date,      PDO::PARAM_STR],
-            ':id'        => [$id,        PDO::PARAM_INT]
-        ]);
-    }
-
-
-    /**
-     * Deletes a scene by its ID.
-     *
-     * @param int $id Scene ID.
-     * @return bool True on success, false otherwise.
-     */
-    public function delete(int $id): bool {
-        $query = "DELETE FROM Scene WHERE id = :id";
-        return $this->co->executeQuery($query, [
-            ':id' => [$id, PDO::PARAM_INT]
-        ]);
-    }
-
-
-    /**
-     * Retrieves a paginated list of scenes.
-     *
-     * @param int $offset Starting index of the query.
-     * @param int $limit  Maximum number of scenes to retrieve.
-     * @return array List of scenes.
-     */
-    public function getScenesByPage(int $offset, int $limit): array {
-        $query = "SELECT * FROM Scene ORDER BY date DESC LIMIT :limit OFFSET :offset";
-        $this->co->executeQuery($query, [
-            ':limit' => [$limit, PDO::PARAM_INT],
-            ':offset' => [$offset, PDO::PARAM_INT]]);
-        return  $this->co->getResults();
-    }
-
-
-    /**
-     * Returns the total number of scenes in the database.
-     *
-     * @return int Total number of scenes.
-     */
-    public function getScenesCount(): int {
-        $query = "SELECT COUNT(*) as total FROM Scene";
-        $this->co->executeQuery($query);
-        $row = $this->co->getResults()[0];
-        return (int) $row['total'];
-    }
 }

@@ -1,0 +1,30 @@
+{% extends "Base2.twig" %}
+
+{% block title %}List of fixtures{% endblock %}
+
+{% block body %}
+    <script src="{{ path }}/templates/js/spectacleFixtureList.js" defer></script>
+
+    <h1>List of fixtures for the show</h1>
+
+    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/addFixtureForm/">Add a fixture</a>
+
+    {% if fixtures is not empty %}
+        {% for fixture in fixtures %}
+            <div>
+                <p> {{ fixture[0].getName() }} {{ fixture[0].getAddress() }} {{ fixture['model'] }}
+                    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/change/deleteFixture/{{ fixture[0].getId() }}"><button>🗑️</button></a>
+                    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/change/updateFixtureForm/{{ fixture[0].getId() }}"><button>📝</button></a>
+                    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/change/showSpectacleFixtureConfig/{{ fixture[0].getId() }}"><button>⚙️</button></a>
+                    <button id="btn-play-fixture"
+                        data-fixture-id="{{ fixture[0].getId() }}"
+                        data-url="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/change/runFixtureTest/{{ fixture[0].getId() }}"> 
+                            ▶️
+                    </button>
+                </p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No fixtures recorded for this show.</p>
+    {% endif %}
+{% endblock %}

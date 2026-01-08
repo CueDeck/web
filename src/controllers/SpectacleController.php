@@ -1,0 +1,282 @@
+<?php
+namespace controllers;
+
+use config\Validation;
+use services\IService;
+use services\ServiceSql;
+use managers\ProcessManager;
+
+class SpectacleController {
+    
+    private IService $service;
+
+    public function __construct() {
+        $this->service = new ServiceSql();
+    }
+
+    public function showSpectacleList() {
+        global $twig;
+
+        $spectacles = $this->service->getAllSpectacles();
+
+        echo $twig->render('spectacle/SpectaclesList.twig', ['spectacles' => $spectacles]);
+    }
+
+    public function addSpectacleForm() {
+        global $twig;
+        echo $twig->render('spectacle/SpectacleAddForm.twig');
+    }
+
+    public function addSpectacle() {
+        global $twig;
+        $dVueError = [];
+
+        $name = $_POST['name'] ?? null;
+
+        if (!Validation::valType($name, 'string')) { $dVueError[] = 'Nom de spectacle invalide.'; }
+        if (!empty($dVueError)) {
+            echo $twig->render('spectacle/SpectacleAddForm.twig', ['dVueError' => $dVueError]);
+            return;
+        }
+
+        $this->service->postSpectacle($name);
+
+        $this->showSpectacleList();
+    }
+
+    public function deleteSpectacle(array $params) {
+        $idSpectacle = $params['idSpectacle'] ?? null;
+
+        if (Validation::valType($idSpectacle, 'int')) {
+            $this->service->deleteSpectacle($idSpectacle);
+        }
+
+        $this->showSpectacleList();
+    }
+
+    public function updateSpectacleForm(array $params) {
+        global $twig;
+        
+        $idSpectacle = $params['idSpectacle'] ?? null;
+
+        if (!Validation::valType($idSpectacle, 'int')) {
+            $this->showSpectacleList();
+            return;
+        }
+        $spectacle = $this->service->getSpectacleById($idSpectacle);
+
+        echo $twig->render('spectacle/SpectacleUpdateForm.twig', ['spectacle' => $spectacle]);
+    }
+
+    public function updateSpectacle() {
+        global $twig;
+        $dVueError = [];
+
+        $idSpectacle = $_POST['id'] ?? null;
+        $name = $_POST['name'] ?? null;
+
+        if (!Validation::valType($name, 'string')) { $dVueError[] = 'Nom de spectacle invalide.'; }
+        if (!empty($dVueError)) {
+            $spectacle = $this->service->getSpectacleById($idSpectacle);
+            echo $twig->render('spectacle/SpectacleUpdateForm.twig', ['dVueError' => $dVueError, 'spectacle' => $spectacle]);
+            return;
+        }
+
+        $this->service->putSpectacle($idSpectacle, $name);
+
+        $this->showSpectacleList();
+    }
+
+    public function showFixtureSpectacle(array $params) {
+        global $twig;
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+
+        if (!Validation::valType($idSpectacle, 'int')) {
+            $this->showSpectacleList();
+            return;
+        }
+
+        $fixtures = $this->service->getFixturesBySpectacle($idSpectacle);
+
+        echo $twig->render('fixture/SpectacleFixturesList.twig', ['fixtures' => $fixtures, 'idSpectacle' => $idSpectacle]);
+    }
+
+    public function addFixtureForm(array $params) {
+        global $twig;
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+
+        if (!Validation::valType($idSpectacle, 'int')) {
+            $this->showSpectacleList();
+            return;
+        }
+        $fixtures = $this->service->getFixturePaginated(0, PHP_INT_MAX);
+
+        foreach($fixtures as $fixture) {
+            $modes[$fixture->getId()] = $this->service->getAllModesByFixture($fixture->getId());
+        }
+        
+        echo $twig->render('fixture/SpectacleFixtureAddForm.twig', ['idSpectacle' => $idSpectacle, 'fixtures' => $fixtures, 'modes' => $modes ]);
+    }
+
+    public function addFixture(array $params) {
+        global $twig;
+        $dVueError = [];
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idMode = $_POST['idMode'] ?? null;
+        $address = $_POST['address'] ?? null;
+
+        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = 'Identifiant de spectacle invalide.'; }
+        if (!Validation::valType($idMode, 'int')) { $dVueError[] = 'Identifiant de mode invalide.'; }
+        if (!Validation::valType($address, 'int')) { $dVueError[] = 'Adresse invalide.'; }
+
+        if (!empty($dVueError)) {
+            echo $twig->render('fixture/SpectacleFixtureAddForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
+            return;
+        }
+
+        $this->service->postFixtureToSpectacle($idSpectacle, $idMode, $address);
+
+        $this->showFixtureSpectacle(['idSpectacle' => $idSpectacle]);
+    }
+
+    public function deleteFixture(array $params) {
+        global $twig;
+        $dVueError = [];
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idFixture = $params['idFixture'] ?? null;
+
+        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = 'Identifiant de spectacle invalide.'; }
+        if (!Validation::valType($idFixture, 'int')) { $dVueError[] = 'Identifiant de mode invalide.'; }
+
+        if (!empty($dVueError)) {
+            echo $twig->render('fixture/SpectacleFixturesList.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
+            return;
+        }
+
+        $this->service->deleteFixtureFromSpectacle($idFixture);
+
+        $this->showFixtureSpectacle(['idSpectacle' => $idSpectacle]);
+    }
+
+    public function runSpectacle(array $params) {
+        $idSpectacle = $params['idSpectacle'] ?? null;
+
+        if (!Validation::valType($idSpectacle, 'int')) {
+            $this->showSpectacleList();
+            return;
+        }
+
+        $pidFile = __DIR__ . '/../threads/thread.pid';
+        $force = isset($_POST['force']) && $_POST['force'] === 'true';
+        $processManager = new ProcessManager();
+
+        $currentPid = file_exists($pidFile) ? file_get_contents($pidFile) : null;
+        $isRunning = $currentPid;
+
+        if ($isRunning && !$force) {
+            echo json_encode(['status' => 'conflict']);
+            exit;
+        }
+
+        if ($isRunning && $force) {
+            $processManager->kill($currentPid);
+            // On attend un court instant pour libérer le port socket si nécessaire
+            usleep(100000);
+        }
+
+            $processManager->luch('RunSpectacle.php', $idSpectacle);
+            
+        header('Content-Type: application/json');
+        echo json_encode(['status' => 'success']);
+        exit;
+    }
+
+    public function updateOrder($params) {
+        $idSpectacle = $params['idSpectacle'];
+        $orderedIds = json_decode($_POST['orderedIds'], true);
+
+        if ($orderedIds) {
+            $this->service->updateSpectacleOrder((int)$idSpectacle, $orderedIds);
+            echo json_encode(['status' => 'success']);
+        } else {
+            echo json_encode(['status' => 'error']);
+        }
+        exit;
+    }
+
+    public function showSpectacleFixtureConfig(array $params) {
+        global $twig;
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idFixture = $params['idFixture'] ?? null;
+
+        if (!Validation::valType($idSpectacle, 'int')) {
+            $this->showSpectacleList();
+            return;
+        }
+        if (!Validation::valType($idFixture, 'int')) {
+            $this->showFixtureSpectacle(['idSpectacle' => $idSpectacle]);
+            return;
+        }
+
+        $fixtureConfig = $this->service->getFixtureSpectacleConfig($idFixture);
+
+        echo $twig->render('fixture/SpectacleFixtureConfig.twig', ['fixtureConfig' => $fixtureConfig, 'idSpectacle' => $idSpectacle, 'idFixture' => $idFixture]);
+    }
+
+    public function updateSpectacleFixtureConfig(array $params) {
+        global $twig;
+        $dVueError = [];
+
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idSpectacleFixture = $params['idFixture'] ?? null;
+        $configs = $_POST['config'] ?? null;
+
+        if (!Validation::valType($idSpectacleFixture, 'int')) { $dVueError[] = 'Identifiant de fixture invalide.'; }
+        if (!is_array($configs)) { $dVueError[] = 'Configurations invalides.'; }
+
+        if (!empty($dVueError)) {
+            $fixtureConfig = $this->service->getFixtureSpectacleConfig($idSpectacleFixture);
+            echo $twig->render('fixture/SpectacleFixtureConfig.twig', ['dVueError' => $dVueError, 'fixtureConfig' => $fixtureConfig, 'idFixture' => $idSpectacleFixture]);
+            return;
+        }
+
+        $this->service->putFixtureConfig($idSpectacleFixture, $configs);
+
+        $this->showSpectacleFixtureConfig(['idSpectacle' => $idSpectacle, 'idFixture' => $idSpectacleFixture]);
+    }
+
+    public function runFixtureTest(array $params) {
+        $idSpectacleFixture = $params['idFixture'] ?? null;
+
+        $pidFile = __DIR__ . '/../threads/thread.pid';
+        $force = isset($_POST['force']) && $_POST['force'] === 'true';
+        $processManager = new ProcessManager();
+
+        $currentPid = file_exists($pidFile) ? file_get_contents($pidFile) : null;
+        $isRunning = $currentPid;
+
+        if ($isRunning && !$force) {
+            echo json_encode(['status' => 'conflict']);
+            exit;
+        }
+
+        if ($isRunning && $force) {
+            $processManager->kill($currentPid);
+            unlink($pidFile);
+            // On attend un court instant pour libérer le port socket si nécessaire
+            usleep(100000);
+        }
+
+        $this->service->runFixtureTest($idSpectacleFixture);
+        
+        header('Content-Type: application/json');
+        echo json_encode(['status' => 'success']);
+        exit;
+        
+    }
+}

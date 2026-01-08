@@ -1,5 +1,8 @@
 <?php
-namespace controller;
+
+namespace controllers;
+
+use managers\AuthManager;
 
 class FrontController{
     public $router;
@@ -10,6 +13,7 @@ class FrontController{
         $this->router = new \AltoRouter();
         $this->setRoutes();
         $twig->addGlobal('path', $path);
+        $_SESSION['id'] = 1; //idUtilisateur a tester (pour les tests sans avoir l'auth a chaque fois)
         if (isset($_SESSION['id'])){
             $twig->addGlobal('userId', $_SESSION['id']);
         }
@@ -21,18 +25,27 @@ class FrontController{
         global $twig, $path;
         try {
             $this->router->setBasePath($path);
-            $this->router->map('GET', '/index.php', 'CtrlHome');
-            $this->router->map('GET|POST', '/[a:action]?', 'CtrlHome');
-            $this->router->map('GET|POST','/user/[i:userId]/[a:action]/[i:page]?','CtrlUser'); //affichage et ajout de scenes, device et config
-            $this->router->map('GET|POST','/user/[i:userId]/change/[a:action]/[i:id]?','CtrlUser'); //modification et suppression de scenes, device et config
-            $this->router->map('GET|POST','/user/[i:userId]/config/[a:action]/[i:idScene]/[i:page]?','CtrlUser'); //affichage et ajout de configurations
-            $this->router->map('GET|POST','/user/[i:userId]/config/change/[a:action]/[i:idScene]/[i:canal]','CtrlUser'); //modification et suppression de configurations
-            $this->router->map('GET', '/admin/[a:action]/[i:page]?','CtrlAdmin'); //affichage des users
-            $this->router->map('GET|POST', '/admin/change/[a:action]/[i:idUser]?','CtrlAdmin'); //modification des users
+            $this->router->map('GET', '/index.php', 'AuthController');
+            $this->router->map('GET|POST', '/[a:action]?', 'AuthController');
+
+            $this->router->map('GET|POST', '/user/spectacle/[a:action]?', 'SpectacleController');
+            $this->router->map('GET|POST', '/user/spectacle/change/[a:action]/[i:idSpectacle]?', 'SpectacleController');
+            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/fixture/[a:action]/[i:page]?', 'SpectacleController');
+            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/fixture/change/[a:action]/[i:idFixture]?', 'SpectacleController');
+
+            $this->router->map('GET|POST', '/user/fixture/[a:action]?', 'FixtureController');
+            $this->router->map('GET|POST', '/user/fixture/change/[a:action]/[i:idFixture]', 'FixtureController');
+
+            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/scene/[a:action]/[i:page]?', 'SceneController');
+            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/scene/change/[a:action]/[i:idScene]', 'SceneController');
+
+            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/sequence/[a:action]/[i:place]?', 'SequenceController');
+            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/sequence/change/[a:action]/[i:idSequence]/[i:place]?', 'SequenceController');
+
 
         } catch (\Exception $exception) {
             $dVueError[] = $exception->getMessage();
-            echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+            echo $twig->render('Error.twig', ['dVueError' => $dVueError]);
         }
     }
 
@@ -43,57 +56,59 @@ class FrontController{
 
         if (!$match) {
             $dVueError[] = 'Erreur 404';
-            echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+            echo $twig->render('Error.twig', ['dVueError' => $dVueError]);
         }
         else{
             $controller = $match['target'] ?? null;
             $action = $match['params']['action'] ?? null;
 
-            // Validation de l'action a faire
-            switch ($controller){
-                case 'CtrlAdmin':
-                    $model = new \models\UserModel();
-                    if (!$model->isAdmin()) {
-                        $dVueError[] = 'Accès refusé';
-                        echo $twig->render('Error.html', ['dVueError' => $dVueError]);
-                        return;
-                    }
-                    break;
-                case 'CtrlUser':
-                    $model = new \models\UserModel();
-                    if (!$model->isUser() || !$model->asGoodId($match['params']['userId'])) {
-                        $dVueError[] = 'Accès refusé';
-                        echo $twig->render('Error.html', ['dVueError' => $dVueError]);
-                        return;
-                    }
-                    break;
-            }
+            // // Validation de l'action a faire
+            // switch ($controller){
+            //     case 'CtrlAdmin':
+            //         $model = new AuthManager();
+            //         if (!$model->isAdmin()) {
+            //             $dVueError[] = 'Accès refusé';
+            //             echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+            //             return;
+            //         }
+            //         break;
+            //     case 'CtrlUser':
+            //         $model = new AuthManager();
+            //         if (!$model->isUser() || !$model->asGoodId($match['params']['userId'])) {
+            //             $dVueError[] = 'Accès refusé';
+            //             echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+            //             return;
+            //         }
+            //         break;
+            // }
 
             try {
-                $controller = '\\controller\\' . $controller;
+                $controller = '\\controllers\\' . $controller;
                 $controller = new $controller;
-
-
+                
                 if (empty($action)) {
                     $action = 'goToHome';
                 }
-
+                
                 if (is_callable(array($controller, $action))) {
+                    
                     call_user_func_array(array($controller, $action),
                         array($match['params']));
                 }
                 else {
                     $dVueError[] = 'Mauvaise action';
-                    echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+                    echo $twig->render('Error.twig', ['dVueError' => $dVueError]);
                 }
             } catch (\Error $error) {
                 $dVueError[] = $error->getMessage();
-                echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+                echo $twig->render('Error.twig', ['dVueError' => $dVueError]);
             } catch (\Exception $exception) {
                 $dVueError[] = $exception->getMessage();
-                echo $twig->render('Error.html', ['dVueError' => $dVueError]);
+                echo $twig->render('Error.twig', ['dVueError' => $dVueError]);
+            } catch (\PDOException $e) {
+                $dVueError[] = $e->getMessage();
+                echo $twig->render('Error.twig', ['dVueError' => $dVueError]);
             }
         }
     }
 }
-

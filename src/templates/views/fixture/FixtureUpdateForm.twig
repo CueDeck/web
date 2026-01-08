@@ -1,0 +1,53 @@
+{% extends 'Base1.twig' %}
+
+{% block title %}Edit the fixture: {{ fixture.getName() }}{% endblock %}
+
+{% block body %}
+    <script>
+        const CHANNEL_TYPES = {{ channelTypes | json_encode | raw }};
+        const EXISTING_MODES = JSON.parse('{{ existingModesJson | raw | e('js') }}');
+    </script>
+    <script src="{{ path }}/templates/js/fixtureUpdate.js" defer></script>
+
+
+    <h1>Edit the fixture: {{ fixture.getName() }}</h1>
+
+    {% if dvueError is defined and dvueError|length > 0 %}
+        <ul>
+            {% for err in dvueError %}
+                <li style="color:red">{{ err }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="post" action="{{ path }}/user/fixture/change/updateFixture/{{ fixture.getId() }}">
+        <div>
+            <label for="name">name :</label>
+            <input type="text" id="name" name="name" value="{{ fixture.getName() }}" required>
+        </div>
+        <div>
+            <label for="manufacturer">manufacturer :</label>
+            <input type="text" id="manufacturer" name="manufacturer" value="{{ fixture.getManufacturer() }}" required>
+        </div>
+        <div>
+            <label for="reference">reference :</label>
+            <input type="text" id="reference" name="reference" value="{{ fixture.getReference() }}" required>
+        </div>
+        
+        <div>
+            <label for="modeCount">number of modes :</label>
+            <input type="number" 
+                   id="modeCount" 
+                   name="modeCount" 
+                   min="1" 
+                   value="{{ initialModeCount }}" 
+                   required>
+        </div>
+        <div id="modeFieldsContainer">
+        </div>
+        
+        <div>
+            <button type="submit">Save changes</button>
+        </div>
+    </form>
+{% endblock %}

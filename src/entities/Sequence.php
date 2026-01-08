@@ -1,68 +1,49 @@
 <?php
-
 namespace entities;
 
-/**
- * @author Gabriel Chataigner
- */
-class Sequence
-{
-    // GETTERS
+class Sequence extends Contener {
+    private string $dateCreation;
+    private string $dateLastModif;
+    private int $place;
 
-    /**
-     * @return mixed
-     */
-    public function getId() { return $this->id; }
-
-    /**
-     * @return mixed
-     */
-    public function getName() { return $this->name; }
-
-    /**
-     * @return mixed
-     */
-    public function getDateCreation() { return $this->dateCreation; }
-
-    public function getDateLastModif() { return $this->dateLastModif; }
-    
-
-
-    // SETTERS
-    /**
-     * @param mixed $id
-     */
-    public function setId($id) { $this->id = $id; }
-
-    /**
-     * @param mixed $name
-     */
-    public function setName($name) { $this->name = $name; }
-
-    /**
-     * @param mixed $dateCreation
-     */
-    public function setDateCreation($dateCreation) { $this->dateCreation = $dateCreation; }
-
-    public function setDateLastModif($dateLastModif) { $this->dateLastModif = $dateLastModif; }
-
-    private $id;
-    private $name;
-    private $dateCreation;
-    private $dateLastModif;
-
-    /**
-     * @param $id
-     * @param $name
-     * @param $dateCreation
-     */
-    public function __construct($id, $name, $dateCreation, $dateLastModif)
+    public function __construct(int $id, string $name, string $dateCreation, string $dateLastModif, int $place, array $elements = [])
     {
-        $this->id = $id;
-        $this->name = $name;
+        parent::__construct($id, $name, $elements);
+        $this->setDateCreation($dateCreation);
+        $this->setDateLastModif($dateLastModif);
+        $this->setPlace($place);
+    }
+
+    public function setElements(array $elements): void
+    {
+        foreach ($elements as $element) {
+            if ($element instanceof Scene) {
+                $this->elements[] = $element;
+            }
+        }
+    }
+
+    public function getDateCreation(): string {
+        return $this->dateCreation;
+    }
+
+    public function setDateCreation(string $dateCreation): void {
         $this->dateCreation = $dateCreation;
+    }
+
+    public function getDateLastModif(): string {
+        return $this->dateLastModif;
+    }
+
+    public function setDateLastModif(string $dateLastModif): void {
         $this->dateLastModif = $dateLastModif;
     }
-}
 
-?>
+    public function getPlace(): int {
+        return $this->place;
+    }
+
+    public function setPlace(int $place): void {
+        $this->place = $place;
+    }
+}

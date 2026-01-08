@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>{% block title %}Mon site{% endblock %}</title>
+    <link rel="stylesheet" href="{{ path }}/templates/css/style.css">
+    <link rel="stylesheet" href="{{ path }}/templates/css/config.css">
+</head>
+<body>
+<header class="app-header">
+    <div class="header-left">
+        <div class="circle"></div>
+    </div>
+    <nav class="header-nav">
+        <a href="{{ path }}/user/spectacle/showSpectacleList">Back to show</a>
+        <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/showFixtureSpectacle">Fixture</a>
+        <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/showPaginatedScene">Scene</a>
+        <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/showPaginatedSequence">Sequences</a>
+    </nav>
+    <div class="header-right">
+        <a href="{{ path }}/logout" class="logout-link">Logout</a>
+        <div class="circle">
+            <span class="profile-icon">👤</span>
+        </div>
+    </div>
+</header>
+
+<main>
+    {% block body %}
+    {% endblock %}
+</main>
+</body>
+</html>

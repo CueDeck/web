@@ -1,0 +1,27 @@
+{% extends 'Base1.twig' %}
+
+{% block title %}Form for a sequence{% endblock %}
+
+{% block body %}
+    <h1>Update a sequence</h1>
+
+    {% if dvueError is defined and dvueError|length > 0 %}
+        <ul>
+            {% for err in dvueError %}
+                <li style="color:red">{{ err }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="post" action="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/updateSequence/{{ sequence.getId() }}">
+        <input type="number" name="id" value="{{ sequence.getId() }}" hidden>
+
+        <div>
+            <label for="name">Name :</label>
+            <input type="text" id="name" name="name" value="{{ sequence.getName() }}" required>
+        </div>
+        <div>
+            <button type="submit">Update the sequence</button>
+        </div>
+    </form>
+{% endblock %}

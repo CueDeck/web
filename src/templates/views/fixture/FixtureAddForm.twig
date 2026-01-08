@@ -1,0 +1,46 @@
+{% extends 'Base1.twig' %}
+
+{% block title %}Form for a fixture{% endblock %}
+
+{% block body %}
+    <script>
+        const CHANNEL_TYPES = {{ channelTypes | json_encode | raw }};
+    </script>
+    <script src="{{ path }}/templates/js/fixture.js" defer></script>
+
+    <h1>Add a fixture</h1>
+
+   
+    {% if dvueError is defined and dvueError|length > 0 %}
+        <ul>
+            {% for err in dvueError %}
+                <li style="color:red">{{ err }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="post" action="{{ path }}/user/fixture/addFixture">
+        <div>
+            <label for="name">Name :</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        <div>
+            <label for="manufacturer">Manufacturer :</label>
+            <input type="text" id="manufacturer" name="manufacturer" required>
+        </div>
+        <div>
+            <label for="reference">Reference :</label>
+            <input type="text" id="reference" name="reference" required>
+        </div>
+        <div>
+            <label for="modeCount">Number of modes :</label>
+            <input type="number" id="modeCount" name="modeCount" min="1" required>
+        </div>
+        <div id="modeFieldsContainer">
+            </div>
+        <div>
+        <div>
+            <button type="submit">Add the fixture</button>
+        </div>
+    </form>
+{% endblock %}
