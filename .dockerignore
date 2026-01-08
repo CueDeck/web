@@ -1,0 +1,4 @@
+.git
+composer.phar
+vendor/
+.gitlab-ci.yml
