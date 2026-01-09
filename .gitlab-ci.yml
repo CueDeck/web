@@ -15,7 +15,8 @@ build_image_php:
   variables:
     DOCKERFILE_RELATIVE_PATH: "Dockerfile"
     DOCKERFILE_CONTEXT_PATH: "./src/"
-    DESTINATION_REGISTRY_IMAGE_Name: '$CI_REGISTRY_IMAGE/php'
+    DESTINATION_REGISTRY_IMAGE_NAME: '$CI_REGISTRY_IMAGE/php'
+    DESTINATION_REGISTRY_IMAGE_VERSION: "latest"
   rules:
     - when: on_success
 
