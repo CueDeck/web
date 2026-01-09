@@ -24,7 +24,7 @@ deploy_php:
   stage: 🚀deploy
   variables:
     CONTAINER_NAME: regie-master
-    CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/api:latest'
+    CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/php:latest'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
   rules:
