@@ -4,7 +4,7 @@ WORKDIR /src
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --ignore-platform-reqs
 COPY . .
-RUN composer dump-autoloader --no-dev --optimize
+RUN composer dump-autoload --no-dev --optimize
 
 # Image de production
 FROM php:8.3-apache
