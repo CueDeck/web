@@ -9,6 +9,7 @@ use managers\AuthManager;
 use managers\ProcessManager;
 
 class ServiceSql implements IService {
+    
 
 
     // --- Spectacles ---
