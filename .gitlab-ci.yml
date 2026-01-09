@@ -7,6 +7,7 @@ include:
     ref: 'main'
     file: 
       - 'build/.docker-build.yml'
+      - 'deploy/.docker-deploy.yml'
 
 build_image_php:
   extends: .build-and-push-docker-image
@@ -15,3 +16,17 @@ build_image_php:
     DOCKERFILE_RELATIVE_PATH: "Dockerfile"
     DOCKERFILE_CONTEXT_PATH: "./src/"
     DESTINATION_REGISTRY_IMAGE_Name: '$CI_REGISTRY_IMAGE/php'
+  rules:
+    when: on_success
+
+deploy_php:
+  extends: .deploy-image
+  stage: 🚀deploy
+  variables:
+    CONTAINER_NAME: regie-master
+    CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/api:latest'
+    NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
+    NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
+  rules:
+    when: on_success
+  
