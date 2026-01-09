@@ -17,7 +17,7 @@ build_image_php:
     DOCKERFILE_CONTEXT_PATH: "./src/"
     DESTINATION_REGISTRY_IMAGE_Name: '$CI_REGISTRY_IMAGE/php'
   rules:
-    when: on_success
+    - when: on_success
 
 deploy_php:
   extends: .deploy-image
@@ -28,5 +28,5 @@ deploy_php:
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
   rules:
-    when: on_success
+    - when: on_success
   
