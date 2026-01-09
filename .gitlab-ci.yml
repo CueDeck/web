@@ -1,16 +1,17 @@
 stages:
-  - build
-  - deploy
+  - 🏗️build
+  - 🚀deploy
 
-build_image:
-  stage: build
-  image: docker:24.0.5
-  services:
-    - docker:24.0.5-dind
+include:
+  - project: 'IUT_INF63/generic-ci'
+    ref: 'main'
+    file: 
+      - 'build/.docker-build.yml'
+
+build_image_php:
+  extends: .build-and-push-docker-image
+  stage: 🏗️build
   variables:
-    DOCKER_HOST: tcp://docker:2375
-  before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-  script:
-    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA .
-    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+    DOCKERFILE_RELATIVE_PATH: "Dockerfile"
+    DOCKERFILE_CONTEXT_PATH: "."
+    DESTINATION_REGISTRY_IMAGE_VERSION: '$CI_REGISTRY_IMAGE/php'

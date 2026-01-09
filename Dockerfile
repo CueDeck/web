@@ -13,7 +13,7 @@ FROM php:8.3-apache
 RUN docker-php-ext-install pdo pdo_mysql
 
 # On récupère le code et les dépendances propres
-COPY --from=vendor /src /var/www/html/
+COPY --from=vendor /src/ /var/www/html/
 
 # Droits d'accès pour Apache
 RUN chown -R www-data:www-data /var/www/html \
