@@ -13,5 +13,5 @@ build_image_php:
   stage: 🏗️build
   variables:
     DOCKERFILE_RELATIVE_PATH: "Dockerfile"
-    DOCKERFILE_CONTEXT_PATH: "."
+    DOCKERFILE_CONTEXT_PATH: "./src/"
     DESTINATION_REGISTRY_IMAGE_Name: '$CI_REGISTRY_IMAGE/php'
