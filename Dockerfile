@@ -16,5 +16,6 @@ RUN docker-php-ext-install pdo pdo_mysql
 COPY --from=vendor /src/ /var/www/html/
 
 # Droits d'accès pour Apache
-RUN chown -R www-data:www-data /var/www/html \
-    && a2enmod rewrite
+RUN a2enmod rewrite \
+    && sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf \
+    && chown -R www-data:www-data /var/www/htm

@@ -29,7 +29,7 @@ deploy_php:
     CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/php:latest'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
-    BASE_PATH: 'codefirst.iut.uca.fr/iut_inf63/projets-etudiants/sae_assistant_regie/regie-master-php'
+    BASE_PATH: '/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master-php'
   rules:
     - when: on_success
 
