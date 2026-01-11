@@ -16,8 +16,8 @@ $twig   = new \Twig\Environment($loader, [
     'cache' => false,
 ]);
 
-if (isset($_SERVER['BASE_PATH'])){
-    $path = $_SERVER['BASE_PATH'];
+if (getenv('BASE_PATH') !== false){
+    $path = getenv('BASE_PATH');
 } else {
     $scriptName = dirname($_SERVER['SCRIPT_NAME']); // ex: /~elchieze/php/src
     $path = rtrim($scriptName, '/');
