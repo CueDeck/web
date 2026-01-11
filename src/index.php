@@ -16,14 +16,13 @@ $twig   = new \Twig\Environment($loader, [
     'cache' => false,
 ]);
 
-$basePath = $_SERVER['BASE_PATH'] ?? getenv('BASE_PATH');
 
-if ($basePath !== false && $basePath !== null){
-    $path = $basePath;
-} else {
-    $scriptName = dirname($_SERVER['SCRIPT_NAME']);
-    $path = rtrim($scriptName, '/');
+$scriptName = dirname($_SERVER['SCRIPT_NAME']);
+$path = rtrim($scriptName, '/');
+if ($path === '' && str_contains($_SERVER['HTTP_HOST'] ?? '', 'uca.fr')) {
+    $path = '/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master-php';
 }
+
 var_dump($path);
 $cont = new FrontController();
 
