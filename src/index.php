@@ -23,6 +23,5 @@ if ($path == '' ) {
     $path = '/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master-php';
 }
 
-var_dump($path);
 $cont = new FrontController();
 
