@@ -19,9 +19,9 @@ $twig   = new \Twig\Environment($loader, [
 
 $scriptName = dirname($_SERVER['SCRIPT_NAME']);
 $path = rtrim($scriptName, '/');
-if ($path == '' ) {
-    $path = '/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master-php';
-}
+// if ($path == '' ) {
+//     $path = '/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master-php';
+// }
 
 $cont = new FrontController();
 
