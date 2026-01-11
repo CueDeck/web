@@ -19,7 +19,7 @@ $twig   = new \Twig\Environment($loader, [
 
 $scriptName = dirname($_SERVER['SCRIPT_NAME']);
 $path = rtrim($scriptName, '/');
-if ($path === '' && str_contains($_SERVER['HTTP_HOST'] ?? '', 'uca.fr')) {
+if ($path == '' ) {
     $path = '/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master-php';
 }
 
