@@ -22,6 +22,6 @@ if (isset($_SERVER['BASE_PATH'])){
     $scriptName = dirname($_SERVER['SCRIPT_NAME']); // ex: /~elchieze/php/src
     $path = rtrim($scriptName, '/');
 }
-
+var_dump($path);
 $cont = new FrontController();
 
