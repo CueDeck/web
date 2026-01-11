@@ -21,4 +21,4 @@ RUN a2enmod rewrite \
     && chown -R www-data:www-data /var/www/html
 
 # ppour la redirection
-RUN echo "PassEnv BASE_PATH" >> /etc/apache2/conf-enabled/expose-env.conf
+RUN echo "PassEnv BASE_PATH" > /etc/apache2/conf-available/expose-env.conf && a2enconf expose-env

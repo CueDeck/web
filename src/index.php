@@ -16,10 +16,12 @@ $twig   = new \Twig\Environment($loader, [
     'cache' => false,
 ]);
 
-if (getenv('BASE_PATH') !== false){
-    $path = getenv('BASE_PATH');
+$basePath = $_SERVER['BASE_PATH'] ?? getenv('BASE_PATH');
+
+if ($basePath !== false && $basePath !== null){
+    $path = $basePath;
 } else {
-    $scriptName = dirname($_SERVER['SCRIPT_NAME']); // ex: /~elchieze/php/src
+    $scriptName = dirname($_SERVER['SCRIPT_NAME']);
     $path = rtrim($scriptName, '/');
 }
 var_dump($path);
