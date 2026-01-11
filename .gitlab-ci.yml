@@ -49,11 +49,12 @@ sonarqube-check-php:
     # 1. On lance l'analyse
     - >-
       sonar-scanner 
-      -Dsonar.projectKey="RegieMaster_PHP" 
-      -Dsonar.sources="src" 
-      -Dsonar.host.url="$SONAR_HOST_URL" 
-      -Dsonar.login="$SONAR_TOKEN" 
-      -Dsonar.exclusions="vendor/**" 
+      -Dsonar.projectKey="RegieMaster_php"
+      -Dsonar.sources="src"
+      -Dsonar.host.url="$SONAR_HOST_URL"
+      -Dsonar.login="$SONAR_TOKEN"
+      -Dsonar.sourceEncoding=UTF-8
+      -Dsonar.exclusions="vendor/**"
       -Dsonar.php.coverage.reportPaths="coverage.xml"
   allow_failure: true
   
