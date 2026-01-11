@@ -51,6 +51,8 @@ class FrontController{
 
     public function matching(): void {
         global $twig;
+
+        var_dump($_SERVER['REQUEST_URI']);
         $match = $this->router->match();
         $dVueError = [];
 
