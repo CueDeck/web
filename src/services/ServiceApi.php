@@ -2,6 +2,7 @@
 namespace services;
 
 use factories\FixtureFactory;
+use factories\ModeFactory;
 
 class ServiceApi implements IService {
     private $apiUrl = 'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/';
@@ -55,7 +56,6 @@ class ServiceApi implements IService {
         if ($response === false) {
             return [];
         }
-        var_dump($response);
         $factory = new FixtureFactory();
         $data = json_decode($response, true);
         if (!empty($data)) {
@@ -71,12 +71,41 @@ class ServiceApi implements IService {
 
     public function getFixtureById(int $idFixture): array
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->getUrl($this->apiUrl . "api/v2/fixture/$idFixture");
+        if ($response === false) {
+            return [];
+        }
+        $factory = new FixtureFactory();
+        $data = json_decode($response, true);
+        if (!empty($data)) {
+            $items = $data['items'];  
+            $fixtures = array_map(function($item) use ($factory) {
+                return $factory->create($item); 
+            }, $items);
+        } else {
+            $fixtures = [];
+        }
+        return $fixtures;
     }
 
     public function getAllModesByFixture(int $idFixture): array
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->getUrl($this->apiUrl . "api/v2/fixture/$idFixture/mode");
+        if ($response === false) {
+            return [];
+        }
+        $factory = new ModeFactory();
+        $data = json_decode($response, true);
+        return $data;
+        if (!empty($data)) {
+            $items = $data['items'];  
+            $modes = array_map(function($item) use ($factory) {
+                return $factory->create($item); 
+            }, $items);
+        } else {
+            $modes = [];
+        }
+        return $modes;
     }
 
     public function getCountFixtures(): int
@@ -110,18 +139,17 @@ class ServiceApi implements IService {
             return false;
         }
         $data = json_decode($response, true);
-        var_dump($data);
         return $data['id'];
     }
 
     public function putFixture(int $idFixture, array $fixtureData): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->putUrl($this->apiUrl . "api/v2/fixture/$idFixture", $fixtureData);
     }
 
     public function deleteFixture(int $idFixture): void
     {
-        throw new \Exception("Not implemented yet");
+        var_dump($this->deleteUrl($this->apiUrl . "api/v2/fixture/$idFixture"));
     }
 
     public function getFixtureSpectacleConfig(int $idSpectacleFixture): array
@@ -284,7 +312,6 @@ class ServiceApi implements IService {
 
     private function postUrl(string $url, array $data) {
         $jsonPayload = json_encode($data);
-        var_dump($jsonPayload);
         $options = [
             "http" => [
                 "method" => "POST",
@@ -292,7 +319,36 @@ class ServiceApi implements IService {
                             "Content-Type: application/json\r\n".
                             "Content-Length: " . strlen($jsonPayload) . "\r\n",
                 "content" => $jsonPayload  ,
-                "ignore_errors" => true // Permet de récupérer le corps même si l'erreur est 404 ou 500
+                "ignore_errors" => true 
+            ]
+        ];
+        $context = stream_context_create($options);
+        return file_get_contents($url, false, $context);
+    }
+
+    private function putUrl(string $url, array $data) {
+        $jsonPayload = json_encode($data);
+        $options = [
+            "http" => [
+                "method" => "PUT",
+                "header" => "Accept: application/json\r\n" .
+                            "Content-Type: application/json\r\n".
+                            "Content-Length: " . strlen($jsonPayload) . "\r\n",
+                "content" => $jsonPayload  ,
+                "ignore_errors" => true 
+            ]
+        ];
+        $context = stream_context_create($options);
+        return file_get_contents($url, false, $context);
+    }
+
+    private function deleteUrl(string $url) {
+        $options = [
+            "http" => [
+                "method" => "DELETE",
+                "header" => "Accept: application/json\r\n" .
+                            "Content-Type: application/json\r\n",
+                "ignore_errors" => true 
             ]
         ];
         $context = stream_context_create($options);

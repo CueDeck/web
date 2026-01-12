@@ -13,7 +13,7 @@ class FrontController{
         $this->router = new \AltoRouter();
         $this->setRoutes();
         $twig->addGlobal('path', $path);
-        //$_SESSION['id'] = 1; //idUtilisateur a tester (pour les tests sans avoir l'auth a chaque fois)
+        $_SESSION['id'] = 1; //idUtilisateur a tester (pour les tests sans avoir l'auth a chaque fois)
         if (isset($_SESSION['id'])){
             $twig->addGlobal('userId', $_SESSION['id']);
         }
@@ -52,7 +52,7 @@ class FrontController{
     public function matching(): void {
         global $twig;
 
-        var_dump($_SERVER['REQUEST_URI']);
+        //var_dump($_SERVER['REQUEST_URI']);
         $match = $this->router->match();
         $dVueError = [];
 
