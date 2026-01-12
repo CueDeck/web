@@ -13,7 +13,7 @@ class FrontController{
         $this->router = new \AltoRouter();
         $this->setRoutes();
         $twig->addGlobal('path', $path);
-        $_SESSION['id'] = 1; //idUtilisateur a tester (pour les tests sans avoir l'auth a chaque fois)
+        //$_SESSION['id'] = 1; //idUtilisateur a tester (pour les tests sans avoir l'auth a chaque fois)
         if (isset($_SESSION['id'])){
             $twig->addGlobal('userId', $_SESSION['id']);
         }
@@ -24,7 +24,10 @@ class FrontController{
     protected function setRoutes(): void {
         global $twig, $path;
         try {
-            $this->router->setBasePath($path);
+            if ($path !== '/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master-php') {
+                $this->router->setBasePath($path);
+            }
+            
             $this->router->map('GET', '/index.php', 'AuthController');
             $this->router->map('GET|POST', '/[a:action]?', 'AuthController');
 
@@ -51,6 +54,7 @@ class FrontController{
 
     public function matching(): void {
         global $twig;
+
         $match = $this->router->match();
         $dVueError = [];
 
