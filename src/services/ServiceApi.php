@@ -1,6 +1,7 @@
 <?php
 namespace services;
 
+use entities\ChannelType;
 use factories\FixtureFactory;
 use factories\ModeFactory;
 
@@ -78,14 +79,36 @@ class ServiceApi implements IService {
         $factory = new FixtureFactory();
         $data = json_decode($response, true);
         if (!empty($data)) {
-            $items = $data['items'];  
-            $fixtures = array_map(function($item) use ($factory) {
-                return $factory->create($item); 
-            }, $items);
+            $fixtures =  $factory->create($data);
+            $modesData = [];
+            if (isset($data['elements'])) {
+                foreach ($data['elements'] as $mode) {
+                    if (isset($mode['$type']) && $mode['$type'] === 'mode') {
+                        
+                        $channels = [];
+                        if (isset($mode['elements']) && is_array($mode['elements'])) {
+                            foreach ($mode['elements'] as $channel) {
+                                if (isset($channel['$type']) && $channel['$type'] === 'channel') {
+                                    $channel['type'] = ChannelType::tryFrom($channel['channelType']);
+                                    $channels[] = $channel;
+                                }
+                            }
+                        }
+
+                        $modesData[] = [
+                            'id'           => $mode['id'] ?? null,
+                            'name'         => $mode['name'] ?? '',
+                            'channelCount' => count($channels),
+                            'channel'      => $channels
+                        ];
+                    }
+                }
+            }
         } else {
             $fixtures = [];
+            $modesData = [];
         }
-        return $fixtures;
+        return ['fixture' => $fixtures, 'modes' => $modesData];
     }
 
     public function getAllModesByFixture(int $idFixture): array
@@ -129,27 +152,82 @@ class ServiceApi implements IService {
 
     public function getFixtureInScene(int $idScene): array
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->getUrl($this->apiUrl . "api/v2/scene/$idScene/fixture");
+        if ($response === false) {
+            return [];
+        }
+        $factory = new FixtureFactory();
+        $data = json_decode($response, true);
+        if (!empty($data)) {
+            $items = $data['items'];  
+            $fixtures = array_map(function($item) use ($factory) {
+                return $factory->create($item); 
+            }, $items);
+        } else {
+            $fixtures = [];
+        }
+        return $fixtures;
     }
 
     public function postFixture(array $fixtureData): string|bool
     {
-        $response = $this->postUrl($this->apiUrl . "api/v2/fixture", $fixtureData);
+        
+        $fixtureBody = [
+            "id" => 0,
+            '$type' => "fixture",
+            "name" => $fixtureData["name"],
+            "elements" => [],
+            "manufacturer" => $fixtureData["manufacturer"],
+            "reference" => $fixtureData["reference"],
+            "address" => 0
+        ];
+
+        foreach ($fixtureData["modes"] as $mode) {
+            $mode_ = [
+                '$type' => 'mode', // EN PREMIER
+                'id' => 0,
+                'name' => $mode['name'],
+                "fixture" => [],
+                'elements' => []
+            ];
+
+            foreach ($mode['channels'] as $index => $channel) {
+                $mode_['elements'][] = [
+                    '$type' => 'channel', // EN PREMIER
+                    'id' => 0,
+                    'value' => $index + 1,
+                    'channelType' => $channel['type'] ?? 'DIMMER',
+                    'isTechnical' => isset($channel['isTechnical']) ? (bool)$channel['isTechnical'] : true
+                ];
+            }
+            $fixtureBody['elements'][] = $mode_;
+        }
+
+
+        // Debug pour vérifier le JSON généré (l'ordre des clés doit être visible ici)
+        var_dump(json_encode($fixtureBody));
+
+        $response = $this->postUrl($this->apiUrl . "api/v2/fixture", $fixtureBody);
+
         if ($response === false) {
             return false;
         }
+
         $data = json_decode($response, true);
-        return $data['id'];
+        var_dump($data);
+        return $data['id'] ?? false;
     }
 
     public function putFixture(int $idFixture, array $fixtureData): void
     {
+        $fixtureData['elements'] = $fixtureData['modes'];
+        
         $this->putUrl($this->apiUrl . "api/v2/fixture/$idFixture", $fixtureData);
     }
 
     public function deleteFixture(int $idFixture): void
     {
-        var_dump($this->deleteUrl($this->apiUrl . "api/v2/fixture/$idFixture"));
+        $this->deleteUrl($this->apiUrl . "api/v2/fixture/$idFixture");
     }
 
     public function getFixtureSpectacleConfig(int $idSpectacleFixture): array
