@@ -7,7 +7,9 @@ use managers\SceneManager;
 use managers\SequenceManager;
 use managers\SpectacleManager;
 
-file_put_contents(__DIR__ . '/thread.pid', getmypid());
+$threadPidFile = __DIR__ . '/thread.pid';
+
+file_put_contents($threadPidFile, getmypid());
 $sceneManager = new SceneManager();
 $sequencesManager = new SequenceManager();
 $spectacleManager = new SpectacleManager();
@@ -18,14 +20,14 @@ try {
         $sceneData = $sequencesManager->getBySequenceId($sequence->getId());
         foreach ($sceneData as $scene) {
             // vérifier si on doit s'arrêter
-            if (!file_exists(__DIR__ . '/thread.pid')) break 2;
+            if (!file_exists($threadPidFile)) break 2;
 
             $sceneManager->runScene($scene->getId());
         }
     }
 } finally {
     // Nettoyage
-    if (file_exists(__DIR__ . '/thread.pid')) {
-        unlink(__DIR__ . '/thread.pid');
+    if (file_exists($threadPidFile)) {
+        unlink($threadPidFile);
     }
 }

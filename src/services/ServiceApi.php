@@ -121,7 +121,6 @@ class ServiceApi implements IService {
         }
         $factory = new ModeFactory();
         $data = json_decode($response, true);
-        return $data;
         if (!empty($data)) {
             $items = $data['items'];  
             $modes = array_map(function($item) use ($factory) {
