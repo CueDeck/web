@@ -95,7 +95,8 @@ class SceneManager {
         $scene = $this->getSceneById($idScene);
         $configs = $this->sceneGateway->getValuesConfigScene($idScene);
         foreach($configs as $config){
-            $dmx_value[$config['address'] + $config['numChannel']] = [(int)$config['value'], (bool)$config['isTechnical']];
+            $dmx_value[$config['address'] + $config['numChannel']] = 
+                [(int)$config['value'], (bool)$config['isTechnical']];
         }
 
         $sleepTime = $scene->getFadeIn() > 0 ? (int)(($scene->getFadeIn() / $numberOfStep) * 1000) : 0;

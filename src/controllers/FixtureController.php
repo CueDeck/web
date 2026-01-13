@@ -48,7 +48,7 @@ class FixtureController {
         ]);
     }
 
-    public function addFixture(array $params) {
+    public function addFixture() {
         global $twig;
         $dvueError = [];
 

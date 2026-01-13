@@ -8,14 +8,14 @@ class Scene extends Contener {
     private int $intensity;
     private string $date;
 
-    public function __construct(int $id, string $name, int $time, int $fadeIn, int $fadeOut, int $intensity, string $date, array $elements = [])
+    public function __construct(array $scene)
     {
-        parent::__construct($id, $name, $elements);
-        $this->setTime($time);
-        $this->setFadeIn($fadeIn);
-        $this->setFadeOut($fadeOut);
-        $this->setIntensity($intensity);
-        $this->setDate($date);
+        parent::__construct($scene['id'], $scene['name'], $scene['elements']);
+        $this->setTime($scene['time']);
+        $this->setFadeIn($scene['fadeIn']);
+        $this->setFadeOut($scene['fadeOut']);
+        $this->setIntensity($scene['intensity']);
+        $this->setDate($scene['date']);
     }
 
     public function setElements(array $elements): void

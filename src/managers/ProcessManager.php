@@ -63,8 +63,10 @@ class ProcessManager {
         $workerPath = realpath(__DIR__ . "/../threads/" . $programme);
         $logPath = dirname($workerPath) . DIRECTORY_SEPARATOR . "error.log";
 
-        $command = $phpExec . " -d extension_dir=\"" . $extDir . "\"" . " -d extension=pdo_mysql " . escapeshellarg($workerPath) . " " . escapeshellarg($id) . " > " . escapeshellarg($logPath) . " 2>&1";
-        //file_put_contents(__DIR__ . '/../threads//cmd_test.txt', $command);
+        $command = $phpExec . " -d extension_dir=\"" . $extDir . "\"" . " -d extension=pdo_mysql "
+         . escapeshellarg($workerPath) . " " . escapeshellarg($id) . " > " 
+         . escapeshellarg($logPath) . " 2>&1";
+        
         $this->runInBackground($command);
     }
 }
