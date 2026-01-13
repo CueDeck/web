@@ -1,7 +1,8 @@
 <?php
 namespace entities;
 
-class Sequence extends Contener {
+class Sequence extends Contener 
+{
     private string $dateCreation;
     private string $dateLastModif;
     private int $place;

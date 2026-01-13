@@ -1,7 +1,8 @@
 <?php
 namespace entities;
 
-class Mode extends Contener {
+class Mode extends Contener 
+{
 
     public function __construct(int $id, string $name, array $elements = [])
     {
@@ -10,8 +11,10 @@ class Mode extends Contener {
 
     public function setElements(array $elements): void
     {
-        foreach ($elements as $element) {
-            if ($element instanceof Channel) {
+        foreach ($elements as $element)
+        {
+            if ($element instanceof Channel)
+            {
                 $this->elements[] = $element;
             }
         }

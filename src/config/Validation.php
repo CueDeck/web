@@ -5,8 +5,10 @@ use entities\ChannelType;
 
 class Validation {
 
-    public static function valType($value, string $type): bool{
-        switch ($type){
+    public static function valType($value, string $type): bool
+    {
+        switch ($type)
+        {
             case 'string':
                 return filter_var($value, FILTER_SANITIZE_FULL_SPECIAL_CHARS) == $value;
             case 'email':

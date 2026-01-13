@@ -7,7 +7,8 @@ use services\ServiceSql;
 use config\Validation;
 use services\ServiceApi;
 
-class FixtureController {
+class FixtureController 
+{
 
     private IService $service;
 
@@ -34,7 +35,8 @@ class FixtureController {
         ]);
     }
 
-    public function addFixtureForm() {
+    public function addFixtureForm()
+    {
         global $twig;
 
         $channelCases = ChannelType::cases();
@@ -48,7 +50,8 @@ class FixtureController {
         ]);
     }
 
-    public function addFixture() {
+    public function addFixture()
+    {
         global $twig;
         $dvueError = [];
 
@@ -78,7 +81,8 @@ class FixtureController {
         $this->showPaginated([]);
     }
 
-    public function deleteFixture(array $params) {
+    public function deleteFixture(array $params)
+    {
         $idFixture = $params['idFixture'];
 
         $this->service->deleteFixture($idFixture);
@@ -86,7 +90,8 @@ class FixtureController {
         $this->showPaginated([]);
     }
 
-    public function updateFixtureForm(array $params) {
+    public function updateFixtureForm(array $params)
+    {
         global $twig;
         $dvueError = [];
 
@@ -108,7 +113,8 @@ class FixtureController {
         ]);
     }
 
-    public function updateFixture(array $params) {
+    public function updateFixture(array $params)
+    {
         global $twig;
         $dvueError = [];
 
@@ -123,15 +129,18 @@ class FixtureController {
         if (!Validation::valType($manufacturer, 'string')) {$dvueError[] = "Manufacturer invalide.";}
         if (!Validation::valType($reference, 'string')) {$dvueError[] = "Référence invalide.";}
         
-        if (empty($modes)) {
+        if (empty($modes)) 
+        {
             $dvueError[] = "La fixture doit avoir au moins un mode.";
         }
 
-        if (!empty($dvueError)) {
+        if (!empty($dvueError)) 
+        {
             // En cas d'erreur, il faut recharger le formulaire
             $channelCases = ChannelType::cases();
             $channelTypes = [];
-            foreach ($channelCases as $case) {
+            foreach ($channelCases as $case) 
+            {
                 $channelTypes[$case->value] = $case->value;
             }
 

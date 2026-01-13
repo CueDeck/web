@@ -45,7 +45,6 @@ sonarqube-check-php:
     paths:
       - .sonar/cache
   script:
-    # 1. On lance l'analyse
     - >-
       sonar-scanner 
       -Dsonar.projectKey="RegieMaster_php"

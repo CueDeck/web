@@ -1,7 +1,8 @@
 <?php
 namespace entities;
 
-enum ChannelType: string {
+enum ChannelType: string 
+{
     // Intensité
     case DIMMER = "DIMMER";
     

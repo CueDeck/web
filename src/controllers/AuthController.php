@@ -50,7 +50,8 @@ class AuthController {
             ]);
             return;
         }
-        if (!$this->service->register($username, $password, $email)) {
+        if (!$this->service->register($username, $password, $email))
+        {
             echo $twig->render('SignInForm.twig', [
                 'errors' => ["Username or email already exists."],
                 'username' => $username,
@@ -61,20 +62,23 @@ class AuthController {
         $this->logInForm();
     }
 
-    public function logInForm() {
+    public function logInForm()
+    {
         global $twig;
 
         echo $twig->render('LogInForm.twig');
     }
 
-    public function logIn(array $params) {
+    public function logIn(array $params)
+    {
         global $twig;
         $dVueError = [];
 
         $username = $_POST['username'] ?? '';
         $password = $_POST['password'] ?? '';
 
-        if (Validation::valType($username, 'string') && !Validation::valType($username, 'email')) {
+        if (Validation::valType($username, 'string') && !Validation::valType($username, 'email'))
+        {
             if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
             if (!empty($dVueError)) {
                 echo $twig->render('LogInForm.twig', [
@@ -129,7 +133,8 @@ class AuthController {
         }
     }
 
-    public function logout() {
+    public function logout() 
+    {
         $this->service->logout();
         $this->goToHome();
     }

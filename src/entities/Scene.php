@@ -1,7 +1,8 @@
 <?php
 namespace entities;
 
-class Scene extends Contener {
+class Scene extends Contener 
+{
     private int $time;
     private int $fadeIn;
     private int $fadeOut;
@@ -20,50 +21,62 @@ class Scene extends Contener {
 
     public function setElements(array $elements): void
     {
-        foreach ($elements as $element) {
-            if ($element instanceof Fixture) {
+        foreach ($elements as $element) 
+        {
+            if ($element instanceof Fixture)
+            {
                 $this->elements[] = $element;
             }
         }
     }
 
-    public function getTime(): int {
+    public function getTime(): int 
+    {
         return $this->time;
     }
 
-    public function setTime(int $time): void {
+    public function setTime(int $time): void 
+    {
         $this->time = $time;
     }
 
-    public function getFadeIn(): int {
+    public function getFadeIn(): int 
+    {
         return $this->fadeIn;
     }
 
-    public function setFadeIn(int $fadeIn): void {
+    public function setFadeIn(int $fadeIn): void 
+    {
         $this->fadeIn = $fadeIn;
     }
 
-    public function getFadeOut(): int {
+    public function getFadeOut(): int 
+    {
         return $this->fadeOut;
     }
 
-    public function setFadeOut(int $fadeOut): void {
+    public function setFadeOut(int $fadeOut): void 
+    {
         $this->fadeOut = $fadeOut;
     }
 
-    public function getIntensity(): int {
+    public function getIntensity(): int 
+    {
         return $this->intensity;
     }
 
-    public function setIntensity(int $intensity): void {
+    public function setIntensity(int $intensity): void 
+    {
         $this->intensity = $intensity;
     }
 
-    public function getDate(): string {
+    public function getDate(): string 
+    {
         return $this->date;
     }
 
-    public function setDate(string $date): void {
+    public function setDate(string $date): void 
+    {
         $this->date = $date;
     }
 }

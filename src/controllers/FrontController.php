@@ -4,7 +4,8 @@ namespace controllers;
 
 use managers\AuthManager;
 
-class FrontController{
+class FrontController
+{
     public $router;
     private const string METHODE = 'GET|POST';
 
@@ -22,7 +23,8 @@ class FrontController{
         $this->matching();
     }
 
-    protected function setRoutes(): void {
+    protected function setRoutes(): void
+    {
         global $twig, $path;
         try {
             $this->router->setBasePath($path);
@@ -48,7 +50,8 @@ class FrontController{
         }
     }
 
-    public function matching(): void {
+    public function matching(): void
+    {
         global $twig;
 
         $match = $this->router->match();

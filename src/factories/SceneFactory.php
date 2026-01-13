@@ -3,8 +3,10 @@ namespace factories;
 
 use entities\Scene;
 
-class SceneFactory implements IFactory {
-    public function create(array $object) {
+class SceneFactory implements IFactory
+{
+    public function create(array $object)
+{
         $object['time'] = $object['time'] ?? 10;
         $object['fadeIn'] = $object['fadeIn'] ?? 0;
         $object['fadeOut'] = $object['fadeOut'] ?? 0;

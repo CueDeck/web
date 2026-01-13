@@ -4,16 +4,19 @@ namespace gateways;
 use config\Connection;
 use PDO;
 
-class SequenceGateway extends Gateway {
+class SequenceGateway extends Gateway
+{
 
     private const string ID_SPECTACLE = ":idSpectacle";
     private const string ID_SEQUENCE = ":idSequence";
 
-    public function __construct(Connection $co){
+    public function __construct(Connection $co)
+    {
         parent::__construct($co);
     }
 
-    public function getPaginated(int $idSpectacle, int $offset, int $limit): array {
+    public function getPaginated(int $idSpectacle, int $offset, int $limit): array
+    {
         $query = "SELECT s.*, ss.place, ss.id as ssId FROM Sequence s
         JOIN Sequence_spectacle ss ON s.id = ss.idSequence
         WHERE ss.idSpectacle = :idSpectacle
@@ -26,21 +29,24 @@ class SequenceGateway extends Gateway {
         return $this->co->getResults();
     }
 
-    public function getCount(int $idSpectacle): int {
+    public function getCount(int $idSpectacle): int
+    {
         $query = "SELECT COUNT(*) as count FROM Sequence_spectacle WHERE idSpectacle = :idSpectacle";
         $this->co->executeQuery($query, [self::ID_SPECTACLE => [$idSpectacle, PDO::PARAM_INT]]);
         $result = $this->co->getResults();
         return (int) $result[0]['count'];
     }
 
-    public function getSequenceById(int $idSequence) {
+    public function getSequenceById(int $idSequence)
+    {
         $query = "SELECT * FROM Sequence WHERE id = :idSequence";
         $this->co->executeQuery($query, [self::ID_SEQUENCE => [$idSequence, PDO::PARAM_INT]]);
         $result = $this->co->getResults();
         return $result ? $result[0] : null;
     }
 
-    public function postSequence(int $idSpectacle, array $sequence): string|bool {
+    public function postSequence(int $idSpectacle, array $sequence): string|bool
+    {
         $query = "INSERT INTO Sequence VALUES (null, :name, :dateCreation, :dateLastModif)";
         $this->co->executeQuery($query, 
         [':name' => [$sequence['name'], PDO::PARAM_STR],
@@ -49,7 +55,8 @@ class SequenceGateway extends Gateway {
         return $this->getLastInsertedId();
     }
 
-    public function putSequence(int $idSequence, array $sequence): void {
+    public function putSequence(int $idSequence, array $sequence): void
+    {
         $query = "UPDATE Sequence SET name = :name, dateLastModif = :dateLastModif WHERE id = :idSequence";
         $this->co->executeQuery($query, 
         [':name' => [$sequence['name'], PDO::PARAM_STR],
@@ -57,13 +64,15 @@ class SequenceGateway extends Gateway {
             self::ID_SEQUENCE => [$idSequence, PDO::PARAM_INT]]);
     }
 
-    public function deleteSequence(int $idSequence): void {
+    public function deleteSequence(int $idSequence): void
+    {
         $query = "DELETE FROM Sequence WHERE id = :idSequence";
         $this->co->executeQuery($query, 
         [self::ID_SEQUENCE => [$idSequence, PDO::PARAM_INT]]);
     }
 
-    public function postSpectacleSequence(int $idSpectacle, int $idSequence, int $place): void {
+    public function postSpectacleSequence(int $idSpectacle, int $idSequence, int $place): void
+    {
         $query = "INSERT INTO Sequence_spectacle VALUES (null, :place, :idSequence, :idSpectacle)";
         $this->co->executeQuery($query, 
         [self::ID_SPECTACLE => [$idSpectacle, PDO::PARAM_INT],
@@ -71,7 +80,8 @@ class SequenceGateway extends Gateway {
             ':place' => [$place, PDO::PARAM_INT]]);
     }
 
-    public function updateSequencePlaceInSpectacle(int $idSequence, int $place): void {
+    public function updateSequencePlaceInSpectacle(int $idSequence, int $place): void
+    {
         $query = "UPDATE Sequence_spectacle SET place = :place WHERE id = :idSequence";
         $this->co->executeQuery($query, 
         [':place' => [$place, PDO::PARAM_INT],

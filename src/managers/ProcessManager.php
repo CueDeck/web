@@ -1,37 +1,48 @@
 <?php
 namespace managers;
 
-class ProcessManager {
-    public function isRunning($pid) {
-        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+class ProcessManager
+{
+    public function isRunning($pid)
+{
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN')
+        {
             $out = [];
             exec("tasklist /FI \"PID eq $pid\"", $out);
             return count($out) > 1 && strpos($out[1], (string)$pid) !== false;
-        } else {
+        } else 
+        {
             return posix_getpgid($pid) !== false;
         }
     }
 
-    public function kill($pid) {
-        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+    public function kill($pid)
+    {
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN')
+     {
             exec("taskkill /F /PID $pid");
-        } else {
+        } else 
+        {
             exec("kill -9 $pid");
         }
     }
 
-    public function runInBackground($command) {
-        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+    public function runInBackground($command)
+    {
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN')
+        {
             // Utilise 'pclose' et 'popen' pour détacher le processus sous Windows
             $finalCommand = 'start /B "" cmd /S /C "' . $command . '"';
             pclose(popen($finalCommand, "r"));
             return null; // Sous Windows, récupérer le PID exact via 'start' est complexe sans outils tiers
-        } else {
+        } else 
+        {
             return exec($command . " > /dev/null 2>&1 & echo $!");
         }
     }
 
-    public function buildArtNetPacket(array $dmx_values): string {
+    public function buildArtNetPacket(array $dmx_values): string
+    {
         $data = "Art-Net\x00";
         $data .= chr(0x00) . chr(0x50); // Opcode ArtDMX
         $data .= chr(0x00) . chr(0x0e); // Protocol Version
@@ -40,24 +51,30 @@ class ProcessManager {
         $data .= chr(0x00) . chr(0x00); // Universe
         $data .= chr(count($dmx_values) >> 8) . chr(count($dmx_values) & 0xFF);
 
-        foreach ($dmx_values as $value) {
+        foreach ($dmx_values as $value)
+        {
             $data .= chr($value);
         }
         return $data;
     }
 
-    public function luch($programme, $id): void {
-        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+    public function luch($programme, $id): void
+    {
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN')
+        {
             $phpPath = str_replace(['httpd.exe', 'php-cgi.exe'], 'php.exe', PHP_BINARY);
-            if (!file_exists($phpPath)) {
+            if (!file_exists($phpPath))
+            {
                 //$phpExec = 'php'; 
                 $phpDir = 'C:\MAMP\bin\php\php8.1.0'; 
                 $phpExec = $phpDir . '\php.exe';
                 $extDir = $phpDir . '\ext';
-            } else {
+            } else
+            {
                 $phpExec = "\"$phpPath\"";
             }
-        } else {
+        } else
+        {
             $phpExec = PHP_BINARY;
         }
         $workerPath = realpath(__DIR__ . "/../threads/" . $programme);
