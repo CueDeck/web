@@ -53,5 +53,6 @@ sonarqube-check-php:
       -Dsonar.login="$SONAR_TOKEN"
       -Dsonar.sourceEncoding=UTF-8
       -Dsonar.exclusions="vendor/**,src/config/config.php"
+      -Dsonar.qualitygate.wait=false
   allow_failure: true
   
