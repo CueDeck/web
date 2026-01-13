@@ -6,6 +6,11 @@ use PDO;
 
 class ChannelGateway extends Gateway {
 
+    private const string ID_SCENE = ":idScene";
+    private const string ID_CHANNEL = ":idChannel";
+    private const string VALUE = ":value";
+    private const string ID_SPECTACLE_FIXTURE = ":idSpectacleFixture";
+
     public function __construct(Connection $co){
         parent::__construct($co);
     }
@@ -29,8 +34,8 @@ class ChannelGateway extends Gateway {
     public function postConfig(int $idScene, array $channel): void {
         $query = "INSERT INTO Configuration VALUES (:idScene, :idChannel, 0)";
         $this->co->executeQuery($query, 
-        [':idScene' => [$idScene, PDO::PARAM_INT],
-         ':idChannel' => [$channel['id'], PDO::PARAM_INT]]);
+        [ self::ID_SCENE => [$idScene, PDO::PARAM_INT],
+         self::ID_CHANNEL => [$channel['id'], PDO::PARAM_INT]]);
     }
 
 
@@ -43,7 +48,7 @@ class ChannelGateway extends Gateway {
                       WHERE sf.id = :idSpectacleFixture
                   )";
         $this->co->executeQuery($query, 
-        [':idScene' => [$idScene, PDO::PARAM_INT],
+        [self::ID_SCENE => [$idScene, PDO::PARAM_INT],
          ':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT]]);
     }
 
@@ -54,20 +59,20 @@ class ChannelGateway extends Gateway {
         [':type' => [$channel['type'], PDO::PARAM_STR],
          ':isTechnical' => [$channel['isTechnical'], PDO::PARAM_BOOL],
          ':numChannel' => [$channel['numChannel'], PDO::PARAM_INT],
-         ':idChannel' => [$idChannel, PDO::PARAM_INT]]);
+         self::ID_CHANNEL => [$idChannel, PDO::PARAM_INT]]);
     }
 
     public function deleteChannel(int $idChannel): void {
         $query = "DELETE FROM Channel WHERE id = :idChannel";
-        $this->co->executeQuery($query, [':idChannel' => [$idChannel, PDO::PARAM_INT]]);
+        $this->co->executeQuery($query, [self::ID_CHANNEL => [$idChannel, PDO::PARAM_INT]]);
     }
 
     public function updateConfig(int $idScene, int $idChannel, int $value): void {
         $query = "UPDATE Configuration SET value = :value WHERE idScene = :idScene AND idChannel = :idChannel";
         $this->co->executeQuery($query, 
-        [':value' => [$value, PDO::PARAM_INT],
-                ':idScene' => [$idScene, PDO::PARAM_INT],
-                ':idChannel' => [$idChannel, PDO::PARAM_INT]]);
+        [self::VALUE => [$value, PDO::PARAM_INT],
+                self::ID_SCENE => [$idScene, PDO::PARAM_INT],
+                self::ID_CHANNEL => [$idChannel, PDO::PARAM_INT]]);
     }
 
     public function getSpectacleFixtureConfig(int $idSpectacleFixture): array {
@@ -76,25 +81,25 @@ class ChannelGateway extends Gateway {
                   JOIN SpectacleFixtureConfiguration sfc ON c.id = sfc.idChannel
                   WHERE sfc.idSpectacleFixture = :idSpectacleFixture";
         $this->co->executeQuery($query, 
-        [':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT]]);
+        [self::ID_SPECTACLE_FIXTURE => [$idSpectacleFixture, PDO::PARAM_INT]]);
         return $this->co->getResults();
     }
 
     public function postConfigSpectacleFixture(int $idSpectacleFixture, int $idChannel, int $value): void {
         $query = "INSERT INTO SpectacleFixtureConfiguration VALUES (:idSpectacleFixture, :idChannel, :value)";
         $this->co->executeQuery($query, 
-        [':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT],
-         ':idChannel' => [$idChannel, PDO::PARAM_INT],
-         ':value' => [$value, PDO::PARAM_INT]]);
+        [self::ID_SPECTACLE_FIXTURE => [$idSpectacleFixture, PDO::PARAM_INT],
+         self::ID_CHANNEL => [$idChannel, PDO::PARAM_INT],
+         self::VALUE => [$value, PDO::PARAM_INT]]);
     }
 
     public function updateConfigSpectacleFixture(int $idSpectacleFixture, int $idChannel, int $value): void {
         $query = "UPDATE SpectacleFixtureConfiguration SET value = :value 
                   WHERE idSpectacleFixture = :idSpectacleFixture AND idChannel = :idChannel";
         $this->co->executeQuery($query, 
-        [':value' => [$value, PDO::PARAM_INT],
-         ':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT],
-         ':idChannel' => [$idChannel, PDO::PARAM_INT]]);
+        [self::VALUE => [$value, PDO::PARAM_INT],
+         self::ID_SPECTACLE_FIXTURE => [$idSpectacleFixture, PDO::PARAM_INT],
+         self::ID_CHANNEL => [$idChannel, PDO::PARAM_INT]]);
     }
 }
 

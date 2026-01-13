@@ -9,6 +9,10 @@ use managers\ProcessManager;
 class SceneController {
 
     private IService $service;
+    private const string SPECTACLE_LIST_VIEW = 'spectacle/SpectaclesList.twig';
+    private const string INVALID_ID_SPECTACLE = "Invalid id show.";
+    private const string INVALID_ID_SCENE = "Invalid id scene.";
+
 
     public function __construct() {
         $this->service = new ServiceSql();
@@ -23,7 +27,7 @@ class SceneController {
         $offset = ($page - 1) * $limit;
 
         if (!Validation::valType($idSpectacle, 'int')) {
-            echo $twig->render('spectacle/SpectaclesList.twig', ['dVueError' => ['Identifiant de spectacle invalide.']]);
+            echo $twig->render('spectacle/SpectaclesList.twig', ['dVueError' => [self::INVALID_ID_SPECTACLE]]);
             return;
         }
 
@@ -47,7 +51,7 @@ class SceneController {
         $idSpectacle = $params['idSpectacle'] ?? null;
 
         if (!Validation::valType($idSpectacle, 'int')) {
-            echo $twig->render('spectacle/SpectaclesList.twig', ['dVueError' => ['Identifiant de spectacle invalide.']]);
+            echo $twig->render(self::SPECTACLE_LIST_VIEW, ['dVueError' => [self::INVALID_ID_SPECTACLE]]);
             return;
         }
 
@@ -66,7 +70,7 @@ class SceneController {
         $intensity = $_POST['intensity'] ?? null;
         $date = date('Y-m-d');
 
-        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = 'Identifiant de spectacle invalide.'; }
+        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
         if (!Validation::valType($name, 'string')) { $dVueError[] = 'Nom de scène invalide.'; }
         if (!Validation::valType($time, 'string')) { $dVueError[] = 'Durée de scène invalide.'; }
         if (!Validation::valType($fadeIn, 'int')) { $dVueError[] = 'Fade In invalide.'; }
@@ -97,8 +101,8 @@ class SceneController {
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idScene = $params['idScene'] ?? null;
 
-        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = 'Identifiant de spectacle invalide.'; }
-        if (!Validation::valType($idScene, 'int')) { $dVueError[] = 'Identifiant de scène invalide.'; }
+        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
+        if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }
 
         if (!empty($dVueError)) {
             echo $twig->render('scene/SceneList.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
@@ -111,12 +115,15 @@ class SceneController {
 
     public function showDetailScene(array $params) {
         global $twig;
+        $dVueError = [];
         
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idScene = $params['idScene'] ?? null;
 
-        if (!Validation::valType($idSpectacle, 'int') || !Validation::valType($idScene, 'int')) {
-            echo $twig->render('spectacle/SpectaclesList.twig', ['dVueError' => ['Identifiant de spectacle invalide ou identifiant de scène invalide.']]);
+        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
+        if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }
+        if(!empty($dVueError)) {
+            echo $twig->render(self::SPECTACLE_LIST_VIEW, ['dVueError' => $dVueError]);
             return;
         }
 
@@ -129,8 +136,9 @@ class SceneController {
 
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idScene = $params['idScene'] ?? null;
-        if (!Validation::valType($idSpectacle, 'int') || !Validation::valType($idScene, 'int')) {
-            echo $twig->render('spectacle/SpectaclesList.twig', ['dVueError' => ['Identifiant de spectacle invalide ou identifiant de scène invalide.']]);
+        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
+        if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }        if (!empty($dVueError)) {
+            echo $twig->render(self::SPECTACLE_LIST_VIEW, ['dVueError' => $dVueError]);
             return;
         }
 
@@ -152,8 +160,8 @@ class SceneController {
             $idMode = (int)$elem[1];
         }
 
-        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = 'Identifiant de spectacle invalide.'; }
-        if (!Validation::valType($idScene, 'int')) { $dVueError[] = 'Identifiant de scène invalide.'; }
+        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
+        if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }
         if (!Validation::valType($idFixture, 'int')) { $dVueError[] = 'Identifiant de projecteur invalide.'; }
 
         if (!empty($dVueError)) {
@@ -174,8 +182,8 @@ class SceneController {
         $idScene = $params['idScene'] ?? null;
         $configs = $_POST['config'] ?? [];
 
-        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = 'Identifiant de spectacle invalide.'; }
-        if (!Validation::valType($idScene, 'int')) { $dVueError[] = 'Identifiant de scène invalide.'; }
+        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
+        if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }
         if (empty($configs) || !is_array($configs)) {
             $dVueError[] ='Aucune donnée valide reçue.';
         }
@@ -214,7 +222,7 @@ class SceneController {
         $intensity = $_POST['intensity'] ?? null;
         $date = date('Y-m-d');
 
-        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = 'Identifiant de spectacle invalide.'; }
+        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
         if (!Validation::valType($idScene, 'int')) { $dVueError[] = 'Identifiant de scene invalide'; }
         if (!Validation::valType($name, 'string')) { $dVueError[] = 'Nom de scène invalide.'; }
         if (!Validation::valType($time, 'string')) { $dVueError[] = 'Durée de scène invalide.'; }
@@ -267,8 +275,10 @@ class SceneController {
 
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idScene = $params['idScene'] ?? null;
-        if (!Validation::valType($idSpectacle, 'int') || !Validation::valType($idScene, 'int')) {
-            echo $twig->render('spectacle/SpectaclesList.twig', ['dVueError' => ['Identifiant de spectacle invalide ou identifiant de scène invalide.']]);
+        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
+        if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }
+        if (!empty($dVueError)) {
+            echo $twig->render(self::SPECTACLE_LIST_VIEW, ['dVueError' => $dVueError]);
             return;
         }
 
@@ -290,15 +300,15 @@ class SceneController {
             $idMode = (int)$elem[1];
         }
 
-        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = 'Identifiant de spectacle invalide.'; }
-        if (!Validation::valType($idScene, 'int')) { $dVueError[] = 'Identifiant de scène invalide.'; }
+        if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
+        if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }
         if (!Validation::valType($idFixture, 'int')) { $dVueError[] = 'Identifiant de projecteur invalide.'; }
 
         if (!empty($dVueError)) {
             echo $twig->render('scene/SceneRemoveFixtureForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
             return;
         }
-        $this->service->removeFixtureFromScene($idScene, $idFixture, $idMode);
+        $this->service->removeFixtureFromScene($idScene, $idFixture);
         $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
 
     }

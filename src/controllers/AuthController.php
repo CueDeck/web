@@ -8,6 +8,7 @@ use services\ServiceSql;
 class AuthController {
 
     private IService $service;
+    private const string INVALID_PWD = "Invalid password.";
     public function __construct() {
         $this->service = new ServiceSql();
     }
@@ -38,7 +39,7 @@ class AuthController {
         $email = $_POST['email'] ?? '';
 
         if (!Validation::valType($username, 'string')) {$dVueError[] = "Invalid username.";}
-        if (!Validation::valType($password, 'string')) {$dVueError[] = "Invalid password.";}
+        if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
         if (!Validation::valType($email, 'email')) {$dVueError[] = "Invalid email.";}
 
         if (!empty($dVueError)) {
@@ -74,7 +75,7 @@ class AuthController {
         $password = $_POST['password'] ?? '';
 
         if (Validation::valType($username, 'string') && !Validation::valType($username, 'email')) {
-            if (!Validation::valType($password, 'string')) {$dVueError[] = "Invalid password.";}
+            if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
             if (!empty($dVueError)) {
                 echo $twig->render('LogInForm.twig', [
                     'errors' => $dVueError,
@@ -97,7 +98,7 @@ class AuthController {
                 ]);
             }
         } else if (Validation::valType($username, 'email')) {
-            if (!Validation::valType($password, 'string')) {$dVueError[] = "Invalid password.";}
+            if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
             if (!empty($dVueError)) {
                 echo $twig->render('LogInForm.twig', [
                     'errors' => $dVueError,

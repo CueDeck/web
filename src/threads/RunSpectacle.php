@@ -20,7 +20,7 @@ try {
         $sceneData = $sequencesManager->getBySequenceId($sequence->getId());
         foreach ($sceneData as $scene) {
             // vérifier si on doit s'arrêter
-            if (!file_exists($threadPidFile)) break 2;
+            if (!file_exists($threadPidFile)) {break 2; }
 
             $sceneManager->runScene($scene->getId());
         }
