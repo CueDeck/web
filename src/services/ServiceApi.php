@@ -90,6 +90,7 @@ class ServiceApi implements IService {
                             foreach ($mode['elements'] as $channel) {
                                 if (isset($channel['$type']) && $channel['$type'] === 'channel') {
                                     $channel['type'] = ChannelType::tryFrom($channel['channelType']);
+                                    $channel['IsTechnical'] = $channel['isTechnical'] ? 1:0;
                                     $channels[] = $channel;
                                 }
                             }
@@ -108,6 +109,7 @@ class ServiceApi implements IService {
             $fixtures = [];
             $modesData = [];
         }
+        //var_dump($modesData);
         return ['fixture' => $fixtures, 'modes' => $modesData];
     }
 

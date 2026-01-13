@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Récupérer le type existant du canal pour le pré-sélectionner
             const existingChannelData = existingChannels[j] || {};
             const existingType = existingChannelData.type || '';
-            const isTechnicalChecked = existingChannelData.isTechnical === 1 ? 'checked' : '';
+            const isTechnicalChecked = existingChannelData.IsTechnical === 1 ? 'checked' : '';
 
             let channelHtml = '';
             if (existingChannelData.id) {
@@ -59,11 +59,11 @@ document.addEventListener('DOMContentLoaded', function() {
             channelHtml += `
                 <div style="margin-top: 5px;">
                     <input type="hidden" 
-                           name="modes[${modeIndex}][channels][${j}][isTechnical]" 
+                           name="modes[${modeIndex}][channels][${j}][IsTechnical]" 
                            value="0"> 
                     <input type="checkbox" 
                            id="channel_technical_${modeIndex}_${j}" 
-                           name="modes[${modeIndex}][channels][${j}][isTechnical]" 
+                           name="modes[${modeIndex}][channels][${j}][IsTechnical]" 
                            value="1" 
                            ${isTechnicalChecked}> 
                     <label for="channel_technical_${modeIndex}_${j}">Technical Channel</label>

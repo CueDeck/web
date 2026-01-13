@@ -6,9 +6,9 @@
 // $passwd="meow";
 
 
-// $dsn="mysql:host=londres.uca.local;dbname=dbelchieze";
-// $user="elchieze";
-// $passwd="achanger"; 
+$dsn="mysql:host=londres.uca.local;dbname=dbelchieze";
+$user="elchieze";
+$passwd="achanger"; 
 
 
 // MAMP Database
@@ -17,9 +17,9 @@
 // $user="root";
 // $passwd="root";
 
-$dsn = "mysql:host=127.0.0.1;dbname=regiemaster;charset=utf8";
-$user="root";
-$passwd="root";
+// $dsn = "mysql:host=127.0.0.1;dbname=regiemaster;charset=utf8";
+// $user="root";
+// $passwd="root";
 
 
 //Gabriel
