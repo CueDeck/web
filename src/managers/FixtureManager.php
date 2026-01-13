@@ -59,8 +59,10 @@ class FixtureManager {
         $result =  $this->fGateway->getFixturesBySpectacleId($idSpectacle);
         $factory = new FixtureFactory();
         $fixtures = [];
-        foreach($result as $res)
+        foreach($result as $res) {
             $fixtures[] = [$factory->create($res), 'model' => $res['mName']];
+
+        }
         return $fixtures;
     }
 
@@ -68,8 +70,9 @@ class FixtureManager {
         $result =  $this->fGateway->getFixtureNotInScene($idScene, $idSpectacle);
         $factory = new FixtureFactory();
         $fixtures = [];
-        foreach($result as $res)
+        foreach($result as $res) {
             $fixtures[] = [$factory->create($res), 'model' => ['id' => $res['mId'], 'name' => $res['mName']]];
+        }
         return $fixtures;
     }
 
@@ -77,18 +80,19 @@ class FixtureManager {
         $result =  $this->fGateway->getFixtureInScene($idScene);
         $factory = new FixtureFactory();
         $fixtures = [];
-        foreach($result as $res)
+        foreach($result as $res) {
             $fixtures[] = [$factory->create($res), 'model' => ['id' => $res['mId'], 'name' => $res['mName']]];
+        }
         return $fixtures;
     }
 
     public function postFixture(array $fixture): string|bool {
         $fId = $this->fGateway->postFixture($fixture);
-        if($fId != false){
+        if($fId){
             $fId = (int)$fId;
             foreach($fixture['modes'] as $mode){
                 $mId = $this->mGateway->postMode($fId, $mode['name']);
-                if ($mId != false) {
+                if ($mId) {
                     $mId = (int)$mId;
                     $numChannel = 0;
                     foreach($mode['channels'] as $channel){
@@ -100,7 +104,7 @@ class FixtureManager {
                 
             }
         }
-        if($fId != false){
+        if($fId){
             $this->fGateway->postUserFixture($_SESSION['id'], $fId);
         }
         return $fId;
@@ -117,7 +121,7 @@ class FixtureManager {
         // Supprimer les modes qui ne sont plus dans le formulaire
         foreach ($existingModeIds as $existingId) {
             if (!in_array($existingId, $postedModeIds)) {
-                $this->mGateway->deleteMode($existingId); 
+                $this->mGateway->deleteMode($existingId);
             }
         }
 
@@ -193,4 +197,3 @@ class FixtureManager {
         socket_close($sock);
     }
 }
-            
