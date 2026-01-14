@@ -173,6 +173,27 @@ class ServiceApi implements IService {
     public function postFixture(array $fixtureData): string|bool
     {
         
+        $fixtureBody = $this->constrFixtureBody($fixtureData);
+
+        $response = $this->postUrl($this->apiUrl . "api/v2/fixture", $fixtureBody);
+
+        if ($response === false) {
+            return false;
+        }
+
+        $data = json_decode($response, true);
+        return $data['id'] ?? false;
+    }
+
+    public function putFixture(int $idFixture, array $fixtureData): void
+    {
+        $fixtureBody = $this->constrFixtureBody($fixtureData);
+
+        $this->putUrl($this->apiUrl . "api/v2/fixture/$idFixture", $fixtureBody);
+
+    }
+
+    private function constrFixtureBody(array $fixtureData){
         $fixtureBody = [
             "id" => 0,
             '$type' => "fixture",
@@ -203,27 +224,7 @@ class ServiceApi implements IService {
             }
             $fixtureBody['elements'][] = $mode_;
         }
-
-
-        // Debug pour vérifier le JSON généré (l'ordre des clés doit être visible ici)
-        var_dump(json_encode($fixtureBody));
-
-        $response = $this->postUrl($this->apiUrl . "api/v2/fixture", $fixtureBody);
-
-        if ($response === false) {
-            return false;
-        }
-
-        $data = json_decode($response, true);
-        var_dump($data);
-        return $data['id'] ?? false;
-    }
-
-    public function putFixture(int $idFixture, array $fixtureData): void
-    {
-        $fixtureData['elements'] = $fixtureData['modes'];
-        
-        $this->putUrl($this->apiUrl . "api/v2/fixture/$idFixture", $fixtureData);
+        return $fixtureBody;
     }
 
     public function deleteFixture(int $idFixture): void

@@ -87,14 +87,8 @@ class AuthController {
                 ]);
                 return;
             }
-            if ($this->service->logInByUsername($username, $password)) {
-                if ($_SESSION['role'] === 'admin') {
-                    throw new \Exception("Not implemented yet.");
-                } else {
-                    $this->goToUserHome();
-                    return;
-                }
-            } else {
+            if ($this->service->logInByUsername($username, $password))
+            {
                 $dVueError[] = "Invalid email/username or password.";
                 echo $twig->render('LogInForm.twig', [
                     'errors' => $dVueError,
@@ -111,13 +105,6 @@ class AuthController {
                 return;
             }
             if ($this->service->logInByEmail($username, $password)) {
-                if ($_SESSION['role'] === 'admin') {
-                    throw new \Exception("Not implemented yet.");
-                } else {
-                    $this->goToUserHome();
-                    return;
-                }
-            } else {
                 $dVueError[] = "Invalid email/username or password.";
                 echo $twig->render('LogInForm.twig', [
                     'errors' => $dVueError,
