@@ -30,8 +30,10 @@ abstract class Contener extends Element
 
     public function setElements(array $elements): void
     {
-        foreach ($elements as $element) {
-            if ($element instanceof Element) {
+        foreach ($elements as $element) 
+        {
+            if ($element instanceof Element) 
+            {
                 $this->elements[] = $element;
             }
         }

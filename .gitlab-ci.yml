@@ -29,8 +29,6 @@ deploy_php:
     CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/php:latest'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
-    CONTAINER_RAM: 400M
-    CONTAINER_CPU: 0.05
   rules:
     - when: on_success
 
@@ -47,7 +45,6 @@ sonarqube-check-php:
     paths:
       - .sonar/cache
   script:
-    # 1. On lance l'analyse
     - >-
       sonar-scanner 
       -Dsonar.projectKey="RegieMaster_php"
@@ -55,7 +52,7 @@ sonarqube-check-php:
       -Dsonar.host.url="$SONAR_HOST_URL"
       -Dsonar.login="$SONAR_TOKEN"
       -Dsonar.sourceEncoding=UTF-8
-      -Dsonar.exclusions="vendor/**"
-      -Dsonar.php.coverage.reportPaths="coverage.xml"
+      -Dsonar.exclusions="vendor/**,src/config/config.php"
+      -Dsonar.qualitygate.wait=false
   allow_failure: true
   

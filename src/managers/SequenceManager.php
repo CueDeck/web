@@ -14,7 +14,8 @@ class SequenceManager {
     private SceneGateway $sceneGateway;
     private IFactory $factory;
 
-    public function __construct(){
+    public function __construct()
+    {
         global $dsn, $user, $passwd;
         
         $this->sequenceGateway = new SequenceGateway(new Connection($dsn, $user, $passwd));
@@ -22,44 +23,54 @@ class SequenceManager {
         $this->factory = new SequenceFactory();
     }
     
-    public function getPaginated(int $idSpectacle, int $offset, int $limit): array {
+    public function getPaginated(int $idSpectacle, int $offset, int $limit): array
+    {
         $results = $this->sequenceGateway->getPaginated($idSpectacle, $offset, $limit);
         $sequences = [];
-        foreach($results as $result){
+        foreach($results as $result)
+        {
             $sequences[$result['id']] = $this->factory->create($result);
         }
         return $sequences;
     }
 
-    public function getCount(int $idSpectacle): int {
+    public function getCount(int $idSpectacle): int
+    {
         return $this->sequenceGateway->getCount($idSpectacle);
     }
 
-    public function getSequenceById(int $idSequence) {
+    public function getSequenceById(int $idSequence)
+    {
         $result = $this->sequenceGateway->getSequenceById($idSequence);
-        if ($result) {
+        if ($result)
+        {
             return $this->factory->create($result);
         }
         return null;
     }
 
-    public function postSequence(int $idSpectacle, array $sequence): void{
+    public function postSequence(int $idSpectacle, array $sequence): void
+    {
         $place = $this->sequenceGateway->getCount($idSpectacle);
         $idSequence = $this->sequenceGateway->postSequence($idSpectacle, $sequence);
-        if ($idSequence !== false) {
+        if ($idSequence !== false)
+        {
             $this->sequenceGateway->postSpectacleSequence($idSpectacle, (int)$idSequence, $place);
         }
     }
 
-    public function putSequence(int $idSequence, array $sequence): void {
+    public function putSequence(int $idSequence, array $sequence): void
+    {
         $this->sequenceGateway->putSequence($idSequence, $sequence);
     }
 
-    public function deleteSequence(int $idSequence): void {
+    public function deleteSequence(int $idSequence): void
+    {
         $this->sequenceGateway->deleteSequence($idSequence);
     }
 
-    public function getBySequenceId(int $idSequence): array {
+    public function getBySequenceId(int $idSequence): array
+    {
         $result = $this->sceneGateway->getSceneBySequenceId($idSequence);
         $scenes = [];
         $factory = new SceneFactory();
@@ -69,15 +80,18 @@ class SequenceManager {
         return $scenes;
     }   
 
-    public function addSceneToSequence(int $idSequence, int $idScene, int $place): void {
+    public function addSceneToSequence(int $idSequence, int $idScene, int $place): void
+    {
         $this->sceneGateway->postSceneToSequence($idSequence, $idScene, $place);
     }
 
-    public function removeSceneFromSequence(int $idScene): void {
+    public function removeSceneFromSequence(int $idScene): void
+    {
         $this->sceneGateway->deleteSceneFromSequence($idScene);
     }
 
-    public function updateScenePlaceInSequence(int $idScene, int $place): void {
+    public function updateScenePlaceInSequence(int $idScene, int $place): void
+    {
         $this->sceneGateway->updateScenePlaceInSequence($idScene, $place);
     }
 }

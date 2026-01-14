@@ -8,6 +8,7 @@ use services\ServiceSql;
 class AuthController {
 
     private IService $service;
+    private const string INVALID_PWD = "Invalid password.";
     public function __construct() {
         $this->service = new ServiceSql();
     }
@@ -38,7 +39,7 @@ class AuthController {
         $email = $_POST['email'] ?? '';
 
         if (!Validation::valType($username, 'string')) {$dVueError[] = "Invalid username.";}
-        if (!Validation::valType($password, 'string')) {$dVueError[] = "Invalid password.";}
+        if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
         if (!Validation::valType($email, 'email')) {$dVueError[] = "Invalid email.";}
 
         if (!empty($dVueError)) {
@@ -49,7 +50,8 @@ class AuthController {
             ]);
             return;
         }
-        if (!$this->service->register($username, $password, $email)) {
+        if (!$this->service->register($username, $password, $email))
+        {
             echo $twig->render('SignInForm.twig', [
                 'errors' => ["Username or email already exists."],
                 'username' => $username,
@@ -60,21 +62,24 @@ class AuthController {
         $this->logInForm();
     }
 
-    public function logInForm() {
+    public function logInForm()
+    {
         global $twig;
 
         echo $twig->render('LogInForm.twig');
     }
 
-    public function logIn(array $params) {
+    public function logIn(array $params)
+    {
         global $twig;
         $dVueError = [];
 
         $username = $_POST['username'] ?? '';
         $password = $_POST['password'] ?? '';
 
-        if (Validation::valType($username, 'string') && !Validation::valType($username, 'email')) {
-            if (!Validation::valType($password, 'string')) {$dVueError[] = "Invalid password.";}
+        if (Validation::valType($username, 'string') && !Validation::valType($username, 'email'))
+        {
+            if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
             if (!empty($dVueError)) {
                 echo $twig->render('LogInForm.twig', [
                     'errors' => $dVueError,
@@ -82,14 +87,8 @@ class AuthController {
                 ]);
                 return;
             }
-            if ($this->service->logInByUsername($username, $password)) {
-                if ($_SESSION['role'] === 'admin') {
-                    throw new \Exception("Not implemented yet.");
-                } else {
-                    $this->goToUserHome();
-                    return;
-                }
-            } else {
+            if ($this->service->logInByUsername($username, $password))
+            {
                 $dVueError[] = "Invalid email/username or password.";
                 echo $twig->render('LogInForm.twig', [
                     'errors' => $dVueError,
@@ -97,7 +96,7 @@ class AuthController {
                 ]);
             }
         } else if (Validation::valType($username, 'email')) {
-            if (!Validation::valType($password, 'string')) {$dVueError[] = "Invalid password.";}
+            if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
             if (!empty($dVueError)) {
                 echo $twig->render('LogInForm.twig', [
                     'errors' => $dVueError,
@@ -106,13 +105,6 @@ class AuthController {
                 return;
             }
             if ($this->service->logInByEmail($username, $password)) {
-                if ($_SESSION['role'] === 'admin') {
-                    throw new \Exception("Not implemented yet.");
-                } else {
-                    $this->goToUserHome();
-                    return;
-                }
-            } else {
                 $dVueError[] = "Invalid email/username or password.";
                 echo $twig->render('LogInForm.twig', [
                     'errors' => $dVueError,
@@ -128,7 +120,8 @@ class AuthController {
         }
     }
 
-    public function logout() {
+    public function logout() 
+    {
         $this->service->logout();
         $this->goToHome();
     }

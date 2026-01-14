@@ -1,7 +1,9 @@
 <?php
 namespace services;
 
+use entities\ChannelType;
 use factories\FixtureFactory;
+use factories\ModeFactory;
 
 class ServiceApi implements IService {
     private $apiUrl = 'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/';
@@ -55,7 +57,6 @@ class ServiceApi implements IService {
         if ($response === false) {
             return [];
         }
-        var_dump($response);
         $factory = new FixtureFactory();
         $data = json_decode($response, true);
         if (!empty($data)) {
@@ -71,12 +72,64 @@ class ServiceApi implements IService {
 
     public function getFixtureById(int $idFixture): array
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->getUrl($this->apiUrl . "api/v2/fixture/$idFixture");
+        if ($response === false) {
+            return [];
+        }
+        $factory = new FixtureFactory();
+        $data = json_decode($response, true);
+        if (!empty($data)) {
+            $fixtures =  $factory->create($data);
+            $modesData = [];
+            if (isset($data['elements'])) {
+                foreach ($data['elements'] as $mode) {
+                    if (isset($mode['$type']) && $mode['$type'] === 'mode') {
+                        
+                        $channels = [];
+                        if (isset($mode['elements']) && is_array($mode['elements'])) {
+                            foreach ($mode['elements'] as $channel) {
+                                if (isset($channel['$type']) && $channel['$type'] === 'channel') {
+                                    $channel['type'] = ChannelType::tryFrom($channel['channelType']);
+                                    $channel['IsTechnical'] = $channel['isTechnical'] ? 1:0;
+                                    $channels[] = $channel;
+                                }
+                            }
+                        }
+
+                        $modesData[] = [
+                            'id'           => $mode['id'] ?? null,
+                            'name'         => $mode['name'] ?? '',
+                            'channelCount' => count($channels),
+                            'channel'      => $channels
+                        ];
+                    }
+                }
+            }
+        } else {
+            $fixtures = [];
+            $modesData = [];
+        }
+        //var_dump($modesData);
+        return ['fixture' => $fixtures, 'modes' => $modesData];
     }
 
     public function getAllModesByFixture(int $idFixture): array
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->getUrl($this->apiUrl . "api/v2/fixture/$idFixture/mode");
+        if ($response === false) {
+            return [];
+        }
+        $factory = new ModeFactory();
+        $data = json_decode($response, true);
+        if (!empty($data)) {
+            $items = $data['items'];  
+            $modes = array_map(function($item) use ($factory) {
+                return $factory->create($item); 
+            }, $items);
+        } else {
+            $modes = [];
+        }
+        return $modes;
     }
 
     public function getCountFixtures(): int
@@ -100,28 +153,83 @@ class ServiceApi implements IService {
 
     public function getFixtureInScene(int $idScene): array
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->getUrl($this->apiUrl . "api/v2/scene/$idScene/fixture");
+        if ($response === false) {
+            return [];
+        }
+        $factory = new FixtureFactory();
+        $data = json_decode($response, true);
+        if (!empty($data)) {
+            $items = $data['items'];  
+            $fixtures = array_map(function($item) use ($factory) {
+                return $factory->create($item); 
+            }, $items);
+        } else {
+            $fixtures = [];
+        }
+        return $fixtures;
     }
 
     public function postFixture(array $fixtureData): string|bool
     {
-        $response = $this->postUrl($this->apiUrl . "api/v2/fixture", $fixtureData);
+        
+        $fixtureBody = $this->constrFixtureBody($fixtureData);
+
+        $response = $this->postUrl($this->apiUrl . "api/v2/fixture", $fixtureBody);
+
         if ($response === false) {
             return false;
         }
+
         $data = json_decode($response, true);
-        var_dump($data);
-        return $data['id'];
+        return $data['id'] ?? false;
     }
 
     public function putFixture(int $idFixture, array $fixtureData): void
     {
-        throw new \Exception("Not implemented yet");
+        $fixtureBody = $this->constrFixtureBody($fixtureData);
+
+        $this->putUrl($this->apiUrl . "api/v2/fixture/$idFixture", $fixtureBody);
+
+    }
+
+    private function constrFixtureBody(array $fixtureData){
+        $fixtureBody = [
+            "id" => 0,
+            '$type' => "fixture",
+            "name" => $fixtureData["name"],
+            "elements" => [],
+            "manufacturer" => $fixtureData["manufacturer"],
+            "reference" => $fixtureData["reference"],
+            "address" => 0
+        ];
+
+        foreach ($fixtureData["modes"] as $mode) {
+            $mode_ = [
+                '$type' => 'mode', // EN PREMIER
+                'id' => 0,
+                'name' => $mode['name'],
+                "fixture" => [],
+                'elements' => []
+            ];
+
+            foreach ($mode['channels'] as $index => $channel) {
+                $mode_['elements'][] = [
+                    '$type' => 'channel', // EN PREMIER
+                    'id' => 0,
+                    'value' => $index + 1,
+                    'channelType' => $channel['type'] ?? 'DIMMER',
+                    'isTechnical' => isset($channel['isTechnical']) ? (bool)$channel['isTechnical'] : true
+                ];
+            }
+            $fixtureBody['elements'][] = $mode_;
+        }
+        return $fixtureBody;
     }
 
     public function deleteFixture(int $idFixture): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->deleteUrl($this->apiUrl . "api/v2/fixture/$idFixture");
     }
 
     public function getFixtureSpectacleConfig(int $idSpectacleFixture): array
@@ -284,7 +392,6 @@ class ServiceApi implements IService {
 
     private function postUrl(string $url, array $data) {
         $jsonPayload = json_encode($data);
-        var_dump($jsonPayload);
         $options = [
             "http" => [
                 "method" => "POST",
@@ -292,7 +399,36 @@ class ServiceApi implements IService {
                             "Content-Type: application/json\r\n".
                             "Content-Length: " . strlen($jsonPayload) . "\r\n",
                 "content" => $jsonPayload  ,
-                "ignore_errors" => true // Permet de récupérer le corps même si l'erreur est 404 ou 500
+                "ignore_errors" => true 
+            ]
+        ];
+        $context = stream_context_create($options);
+        return file_get_contents($url, false, $context);
+    }
+
+    private function putUrl(string $url, array $data) {
+        $jsonPayload = json_encode($data);
+        $options = [
+            "http" => [
+                "method" => "PUT",
+                "header" => "Accept: application/json\r\n" .
+                            "Content-Type: application/json\r\n".
+                            "Content-Length: " . strlen($jsonPayload) . "\r\n",
+                "content" => $jsonPayload  ,
+                "ignore_errors" => true 
+            ]
+        ];
+        $context = stream_context_create($options);
+        return file_get_contents($url, false, $context);
+    }
+
+    private function deleteUrl(string $url) {
+        $options = [
+            "http" => [
+                "method" => "DELETE",
+                "header" => "Accept: application/json\r\n" .
+                            "Content-Type: application/json\r\n",
+                "ignore_errors" => true 
             ]
         ];
         $context = stream_context_create($options);

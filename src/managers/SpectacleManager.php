@@ -10,14 +10,16 @@ use gateways\ChannelGateway;
 use gateways\SequenceGateway;
 use config\Connection;
 
-class SpectacleManager {
+class SpectacleManager
+{
     private SpectacleGateway $spectacleGateway;
     private FixtureGateway $fixtureGateway;
     private ChannelGateway $channelGateway;
     private SequenceGateway $sequenceGateway;
     private IFactory $factory;
 
-    public function __construct(){
+    public function __construct()
+    {
         global $dsn, $user, $passwd;
         
         $this->spectacleGateway = new SpectacleGateway(new Connection($dsn, $user, $passwd));
@@ -27,51 +29,63 @@ class SpectacleManager {
         $this->factory = new SpectacleFactory();
     }
 
-    public function getAllSpectacles(): array {
+    public function getAllSpectacles(): array
+    {
         $results = $this->spectacleGateway->getAllSpectacles($_SESSION['id']);
         $spectacles = [];
-        foreach($results as $result){
+        foreach($results as $result)
+        {
             $spectacles[] = $this->factory->create($result);
         }
         return $spectacles;
     }
 
-    public function getSpectacleById(int $idSpectacle) {
+    public function getSpectacleById(int $idSpectacle)
+    {
         $result = $this->spectacleGateway->getSpectacleById($idSpectacle);
         return $this->factory->create($result[0]);
     }
 
-    public function postSpectacle(string $name): string|bool {
+    public function postSpectacle(string $name): string|bool
+    {
         $sId = $this->spectacleGateway->postSpectacle($name);
-        if($sId != false){
+        if($sId != false)
+        {
             $this->spectacleGateway->postUserSpectacle($_SESSION['id'], (int)$sId);
         }
         return $sId;
     }
 
-    public function deleteSpectacle(int $idSpectacle): void {
+    public function deleteSpectacle(int $idSpectacle): void
+    {
         $this->spectacleGateway->deleteSpectacle($idSpectacle);
     }
 
-    public function putSpectacle(int $idSpectacle, string $name): void {
+    public function putSpectacle(int $idSpectacle, string $name): void
+    {
         $this->spectacleGateway->putSpectacle($idSpectacle, $name);
     }
 
-    public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): void {
+    public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): void
+    {
         $idSpectacleFixture = $this->fixtureGateway->postFixtureToSpectacle($idSpectacle, $idMode, $address);
-        if ($idSpectacleFixture != false) {
+        if ($idSpectacleFixture != false)
+        {
             $channels = $this->channelGateway->getAllChannels($idMode);
-            foreach($channels as $channel){
+            foreach($channels as $channel)
+            {
                 $this->channelGateway->postConfigSpectacleFixture($idSpectacleFixture, $channel['id'], 0);
             }
         }
     }
 
-    public function deleteFixtureFromSpectacle(int $idFixture): void {
+    public function deleteFixtureFromSpectacle(int $idFixture): void
+    {
         $this->fixtureGateway->deleteFixtureFromSpectacle($idFixture);
     }
 
-    public function updateSequencePlaceInSpectacle(int $idSpectacle, int $place): void {
+    public function updateSequencePlaceInSpectacle(int $idSpectacle, int $place): void
+    {
         $this->sequenceGateway->updateSequencePlaceInSpectacle($idSpectacle, $place);
     }
 }

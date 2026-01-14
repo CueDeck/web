@@ -4,8 +4,10 @@ namespace controllers;
 
 use managers\AuthManager;
 
-class FrontController{
+class FrontController
+{
     public $router;
+    private const string METHODE = 'GET|POST';
 
     public function __construct(){
         global $twig, $path;
@@ -21,7 +23,8 @@ class FrontController{
         $this->matching();
     }
 
-    protected function setRoutes(): void {
+    protected function setRoutes(): void
+    {
         global $twig, $path;
         try {
             if ($path !== '/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master-php') {
@@ -29,22 +32,20 @@ class FrontController{
             }
             
             $this->router->map('GET', '/index.php', 'AuthController');
-            $this->router->map('GET|POST', '/[a:action]?', 'AuthController');
+            $this->router->map(self::METHODE, '/[a:action]?', 'AuthController');
 
-            $this->router->map('GET|POST', '/user/spectacle/[a:action]?', 'SpectacleController');
-            $this->router->map('GET|POST', '/user/spectacle/change/[a:action]/[i:idSpectacle]?', 'SpectacleController');
-            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/fixture/[a:action]/[i:page]?', 'SpectacleController');
-            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/fixture/change/[a:action]/[i:idFixture]?', 'SpectacleController');
+            $this->router->map(self::METHODE, '/user/spectacle/[a:action]?', 'SpectacleController');
+            $this->router->map(self::METHODE, '/user/spectacle/change/[a:action]/[i:idSpectacle]?', 'SpectacleController');
+            $this->router->map(self::METHODE, '/user/spectacle/[i:idSpectacle]/fixture/[a:action]/[i:page]?', 'SpectacleController');
+            $this->router->map(self::METHODE, '/user/spectacle/[i:idSpectacle]/fixture/change/[a:action]/[i:idFixture]?', 'SpectacleController');
 
-            $this->router->map('GET|POST', '/user/fixture/[a:action]?', 'FixtureController');
-            $this->router->map('GET|POST', '/user/fixture/change/[a:action]/[i:idFixture]', 'FixtureController');
+            $this->router->map(self::METHODE, '/user/fixture/[a:action]?', 'FixtureController');
+            $this->router->map(self::METHODE, '/user/fixture/change/[a:action]/[i:idFixture]', 'FixtureController');
+            $this->router->map(self::METHODE, '/user/spectacle/[i:idSpectacle]/scene/[a:action]/[i:page]?', 'SceneController');
+            $this->router->map(self::METHODE, '/user/spectacle/[i:idSpectacle]/scene/change/[a:action]/[i:idScene]', 'SceneController');
 
-            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/scene/[a:action]/[i:page]?', 'SceneController');
-            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/scene/change/[a:action]/[i:idScene]', 'SceneController');
-
-            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/sequence/[a:action]/[i:place]?', 'SequenceController');
-            $this->router->map('GET|POST', '/user/spectacle/[i:idSpectacle]/sequence/change/[a:action]/[i:idSequence]/[i:place]?', 'SequenceController');
-
+            $this->router->map(self::METHODE, '/user/spectacle/[i:idSpectacle]/sequence/[a:action]/[i:place]?', 'SequenceController');
+            $this->router->map(self::METHODE, '/user/spectacle/[i:idSpectacle]/sequence/change/[a:action]/[i:idSequence]/[i:place]?', 'SequenceController');
 
         } catch (\Exception $exception) {
             $dVueError[] = $exception->getMessage();
@@ -52,7 +53,8 @@ class FrontController{
         }
     }
 
-    public function matching(): void {
+    public function matching(): void
+    {
         global $twig;
 
         $match = $this->router->match();

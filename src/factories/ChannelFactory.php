@@ -4,8 +4,10 @@ namespace factories;
 use entities\Channel;
 use entities\ChannelType;
 
-class ChannelFactory implements IFactory {
-    public function create(array $object) {
+class ChannelFactory implements IFactory
+{
+    public function create(array $object)
+{
         return new Channel(
             $object['id'],
             $object['numChannel'],

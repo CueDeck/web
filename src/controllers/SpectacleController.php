@@ -35,7 +35,8 @@ class SpectacleController {
 
         if (!Validation::valType($name, 'string')) { $dVueError[] = 'Nom de spectacle invalide.'; }
         if (!empty($dVueError)) {
-            echo $twig->render('spectacle/SpectacleAddForm.twig', ['dVueError' => $dVueError]);
+            echo $twig->render('spectacle/SpectacleAddForm.twig',
+             ['dVueError' => $dVueError]);
             return;
         }
 
@@ -78,7 +79,8 @@ class SpectacleController {
         if (!Validation::valType($name, 'string')) { $dVueError[] = 'Nom de spectacle invalide.'; }
         if (!empty($dVueError)) {
             $spectacle = $this->service->getSpectacleById($idSpectacle);
-            echo $twig->render('spectacle/SpectacleUpdateForm.twig', ['dVueError' => $dVueError, 'spectacle' => $spectacle]);
+            echo $twig->render('spectacle/SpectacleUpdateForm.twig',
+             ['dVueError' => $dVueError, 'spectacle' => $spectacle]);
             return;
         }
 
@@ -99,7 +101,8 @@ class SpectacleController {
 
         $fixtures = $this->service->getFixturesBySpectacle($idSpectacle);
 
-        echo $twig->render('fixture/SpectacleFixturesList.twig', ['fixtures' => $fixtures, 'idSpectacle' => $idSpectacle]);
+        echo $twig->render('fixture/SpectacleFixturesList.twig', 
+        ['fixtures' => $fixtures, 'idSpectacle' => $idSpectacle]);
     }
 
     public function addFixtureForm(array $params) {
@@ -117,7 +120,8 @@ class SpectacleController {
             $modes[$fixture->getId()] = $this->service->getAllModesByFixture($fixture->getId());
         }
         
-        echo $twig->render('fixture/SpectacleFixtureAddForm.twig', ['idSpectacle' => $idSpectacle, 'fixtures' => $fixtures, 'modes' => $modes ]);
+        echo $twig->render('fixture/SpectacleFixtureAddForm.twig',
+         ['idSpectacle' => $idSpectacle, 'fixtures' => $fixtures, 'modes' => $modes ]);
     }
 
     public function addFixture(array $params) {
@@ -133,7 +137,8 @@ class SpectacleController {
         if (!Validation::valType($address, 'int')) { $dVueError[] = 'Adresse invalide.'; }
 
         if (!empty($dVueError)) {
-            echo $twig->render('fixture/SpectacleFixtureAddForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
+            echo $twig->render('fixture/SpectacleFixtureAddForm.twig',
+             ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
             return;
         }
 
@@ -153,7 +158,8 @@ class SpectacleController {
         if (!Validation::valType($idFixture, 'int')) { $dVueError[] = 'Identifiant de mode invalide.'; }
 
         if (!empty($dVueError)) {
-            echo $twig->render('fixture/SpectacleFixturesList.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
+            echo $twig->render('fixture/SpectacleFixturesList.twig',
+             ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
             return;
         }
 
@@ -225,7 +231,8 @@ class SpectacleController {
 
         $fixtureConfig = $this->service->getFixtureSpectacleConfig($idFixture);
 
-        echo $twig->render('fixture/SpectacleFixtureConfig.twig', ['fixtureConfig' => $fixtureConfig, 'idSpectacle' => $idSpectacle, 'idFixture' => $idFixture]);
+        echo $twig->render('fixture/SpectacleFixtureConfig.twig',
+         ['fixtureConfig' => $fixtureConfig, 'idSpectacle' => $idSpectacle, 'idFixture' => $idFixture]);
     }
 
     public function updateSpectacleFixtureConfig(array $params) {
@@ -241,7 +248,8 @@ class SpectacleController {
 
         if (!empty($dVueError)) {
             $fixtureConfig = $this->service->getFixtureSpectacleConfig($idSpectacleFixture);
-            echo $twig->render('fixture/SpectacleFixtureConfig.twig', ['dVueError' => $dVueError, 'fixtureConfig' => $fixtureConfig, 'idFixture' => $idSpectacleFixture]);
+            echo $twig->render('fixture/SpectacleFixtureConfig.twig',
+            ['dVueError' => $dVueError, 'fixtureConfig' => $fixtureConfig, 'idFixture' => $idSpectacleFixture]);
             return;
         }
 
