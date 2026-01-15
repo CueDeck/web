@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <title>{% block title %}RegieMaster{% endblock %}</title>
+    <title><a href="{{ path }}/user/fixture/showPaginated">{% block title %}RegieMaster{% endblock %}</a></title>
     <link href="{{ path }}/templates/css/style.css" rel="stylesheet">
     <script src="{{ path }}/templates/js/themeToggle.js"></script>
 </head>
@@ -18,14 +18,18 @@
 
     <header class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-white/5 bg-white/80 dark:bg-black/20 backdrop-blur-xl sticky top-0 z-50 transition-colors duration-300">
         <div class="flex items-center gap-12">
-            <h1 class="text-xl font-bold tracking-tight text-slate-800 dark:text-white/90">
-                Regie<span class="text-blue-600 dark:text-blue-500 drop-shadow-[0_0_10px_rgba(59,130,246,0.3)] dark:drop-shadow-[0_0_10px_rgba(59,130,246,0.6)]">Master</span>
-            </h1>
+            <a href="{{ path }}/" class="flex items-center gap-3 group">
+                <img src="{{ path }}/templates/media/light_logo.png" alt="Logo" class="h-10 w-auto block dark:hidden transition-transform group-hover:scale-102">
+                <img src="{{ path }}/templates/media/dark_logo.png" alt="Logo" class="h-10 w-auto hidden dark:block transition-transform group-hover:scale-102">
+                <h1 class="text-xl font-bold tracking-tight text-slate-800 dark:text-white/90 mb-0 transition-transform group-hover:scale-102 origin-left">
+                    Regie<span class="text-blue-600 dark:text-blue-500 drop-shadow-[0_0_10px_rgba(59,130,246,0.3)] dark:drop-shadow-[0_0_10px_rgba(59,130,246,0.6)]">Master</span>
+                </h1>
+            </a>
             <nav class="flex gap-8 font-medium text-sm tracking-wide">
-                <a href="{{ path }}/user/spectacle/showSpectacleList" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-amber-400 transition-all duration-300 hover:drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]">Back to Show</a>
-                <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/showFixtureSpectacle" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all duration-300 hover:drop-shadow-[0_0_8px_rgba(96,165,250,0.6)]">Fixture</a>
-                <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/showPaginatedScene" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all duration-300 hover:drop-shadow-[0_0_8px_rgba(96,165,250,0.6)]">Scene</a>
-                <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/showPaginatedSequence" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all duration-300 hover:drop-shadow-[0_0_8px_rgba(96,165,250,0.6)]">Sequences</a>
+                <a href="{{ path }}/user/spectacle/showSpectacleList" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-amber-400 transition-all duration-300 hover:scale-110 hover:drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]">Back to Show</a>
+                <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/showFixtureSpectacle" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all duration-300 hover:scale-110 hover:drop-shadow-[0_0_8px_rgba(96,165,250,0.6)]">Fixture</a>
+                <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/showPaginatedScene" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all duration-300 hover:scale-110 hover:drop-shadow-[0_0_8px_rgba(96,165,250,0.6)]">Scene</a>
+                <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/showPaginatedSequence" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all duration-300 hover:scale-110 hover:drop-shadow-[0_0_8px_rgba(96,165,250,0.6)]">Sequences</a>
             </nav>
         </div>
         <div class="flex items-center gap-6">

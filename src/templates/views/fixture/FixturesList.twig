@@ -13,30 +13,32 @@
     </div>
 
     {% if fixtures is not empty %}
-        <div class="grid gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {% for fixture in fixtures %}
-            <div class="bg-white/80 dark:bg-slate-900/50 backdrop-blur-sm p-4 rounded-xl shadow-[0_4px_20px_-2px_rgba(0,0,0,0.1)] dark:shadow-[0_0_20px_-5px_rgba(59,130,246,0.3)] border border-slate-200 dark:border-blue-500/20 hover:border-blue-500/40 transition-all flex justify-between items-center group">
-                <div class="flex items-center gap-4">
-                    <div class="h-10 w-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
+            <div class="bg-white/80 dark:bg-slate-900/50 backdrop-blur-sm p-5 rounded-xl shadow-[0_4px_20px_-2px_rgba(0,0,0,0.1)] dark:shadow-[0_0_20px_-5px_rgba(59,130,246,0.3)] border border-slate-200 dark:border-blue-500/20 hover:border-blue-500/40 transition-all flex flex-col justify-between group h-full"> 
+                
+                <div class="flex justify-between items-start mb-2">
+                    <div class="h-10 w-10 shrink-0 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
                         💡
                     </div>
-                    <div>
-                        <h3 class="font-bold text-slate-800 dark:text-white">{{ fixture.getName() }}</h3>
-                        <p class="text-sm text-slate-500 dark:text-slate-400">
-                            {{ fixture.getManufacturer() }} 
-                            <span class="mx-2 opacity-50">|</span> 
-                            <span class="font-mono text-xs bg-slate-100 dark:bg-black/30 px-2 py-0.5 rounded">{{ fixture.getReference() }}</span>
-                        </p>
+                    <div class="flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity bg-white dark:bg-slate-800/80 rounded-lg p-1 shadow-sm backdrop-blur-sm">
+                        <a href="{{ path }}/user/fixture/change/updateFixtureForm/{{ fixture.getId() }}" class="h-7 w-7 flex items-center justify-center rounded hover:bg-yellow-500/10 dark:hover:bg-yellow-900/50 hover:text-yellow-500 dark:hover:text-yellow-400 text-slate-400 transition-colors" title="Modifier">
+                            <span class="text-base">📝</span>
+                        </a>
+                        <a href="{{ path }}/user/fixture/change/deleteFixture/{{ fixture.getId() }}" class="h-7 w-7 flex items-center justify-center rounded hover:bg-red-500/10 dark:hover:bg-red-900/50 hover:text-red-500 dark:hover:text-red-400 text-slate-400 transition-colors" title="Supprimer">
+                            <span class="text-base">🗑️</span>
+                        </a>
                     </div>
                 </div>
-                
-                <div class="flex gap-2 opacity-80 group-hover:opacity-100 transition-opacity">
-                    <a href="{{ path }}/user/fixture/change/updateFixtureForm/{{ fixture.getId() }}" class="h-10 w-10 flex items-center justify-center rounded-lg hover:bg-yellow-500/10 dark:hover:bg-yellow-900/50 hover:text-yellow-500 dark:hover:text-yellow-400 text-slate-400 transition-colors" title="Modifier">
-                        <span class="text-xl">📝</span>
-                    </a>
-                    <a href="{{ path }}/user/fixture/change/deleteFixture/{{ fixture.getId() }}" class="h-10 w-10 flex items-center justify-center rounded-lg hover:bg-red-500/10 dark:hover:bg-red-900/50 hover:text-red-500 dark:hover:text-red-400 text-slate-400 transition-colors" title="Supprimer">
-                        <span class="text-xl">🗑️</span>
-                    </a>
+
+                <div>
+                    <h3 class="font-bold text-slate-800 dark:text-white truncate text-lg" title="{{ fixture.getName() }}">{{ fixture.getName() }}</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-3">
+                        {{ fixture.getManufacturer() }}
+                    </p>
+                    <span class="font-mono text-xs bg-slate-100 dark:bg-black/30 px-2 py-1 rounded border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 inline-block">
+                        {{ fixture.getReference() }}
+                    </span>
                 </div>
             </div>
         {% endfor %}
