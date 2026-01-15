@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@tailwindcss/cli": "^4.1.18",
+    "tailwindcss": "^4.1.18"
+  },
+  "scripts": {
+    "dev": "npx @tailwindcss/cli -i ./src/input.css -o ./src/templates/css/style.css --watch",
+    "build": "npx @tailwindcss/cli -i ./src/input.css -o ./src/templates/css/style.css --minify"
+  }
+}
