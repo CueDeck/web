@@ -3,6 +3,7 @@ namespace controllers;
 
 use config\Validation;
 use services\IService;
+use services\ServiceApi;
 use services\ServiceSql;
 
 class AuthController {
@@ -10,7 +11,8 @@ class AuthController {
     private IService $service;
     private const string INVALID_PWD = "Invalid password.";
     public function __construct() {
-        $this->service = new ServiceSql();
+        //$this->service = new ServiceSql();
+        $this->service = new ServiceApi();
     }
 
     public function goToHome(){
