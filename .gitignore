@@ -2,3 +2,6 @@
 .idea
 .vscode
 *.log
+node_modules/
+src/vendor/
+src/composer.phar

@@ -3,34 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <title>Sign In</title>
+    <link rel="stylesheet" href="{{ path }}/templates/css/style.css">
+    <script src="{{ path }}/templates/js/themeToggle.js"></script>
 </head>
-<body class="home-body">
-    <div class="center">
-        <div class="login-container">
-            <h2>Sign In</h2>
-            <form action="{{ path }}/signIn" method="POST">
-                <div class="form-group">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" name="username" required autocomplete="username">
-                </div>
-                <div class="form-group">
-                    <label for="username">Email</label>
-                    <input type="text" id="email" name="email" required autocomplete="email">
-                </div>
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required autocomplete="current-password">
-                </div>
-                <button type="submit">Sign In</button>
-            </form>
-            {% if errors is not empty %}
-                <ul>
-                {% for value in errors %}
-                    <li style="color:red">{{value}}</li>
-                {% endfor %}
-                </ul>
-            {% endif %}
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white selection:bg-blue-500 selection:text-white font-sans overflow-x-hidden relative transition-colors duration-300 flex items-center justify-center">
+    
+    <!-- Background Effects (Dark Mode) -->
+    <div class="fixed inset-0 z-[-1] opacity-0 dark:opacity-100 transition-opacity duration-500 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-blue-950/40 via-slate-950 to-black pointer-events-none"></div>
+    <div class="fixed top-[-10%] left-1/2 -translate-x-1/2 w-[80vw] h-[50vh] bg-blue-600/10 blur-[120px] rounded-full pointer-events-none z-[-1] opacity-0 dark:opacity-100 transition-opacity duration-500"></div>
+
+    <!-- Background Effects (Light Mode) -->
+    <div class="fixed inset-0 z-[-1] dark:opacity-0 opacity-100 transition-opacity duration-500 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-blue-50/50 via-white to-slate-50 pointer-events-none"></div>
+
+     <!-- Theme Toggle Absolute Positioned -->
+     <button onclick="toggleTheme()" class="absolute top-4 right-4 p-2 rounded-full text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-amber-400 transition-colors bg-transparent shadow-none hover:shadow-none hover:bg-transparent" aria-label="Toggle Dark Mode">
+        <svg class="w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <svg class="w-5 h-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+    </button>
+
+    <div class="w-full max-w-md p-8 bg-white/80 dark:bg-black/40 backdrop-blur-xl rounded-2xl border border-slate-200 dark:border-white/10 shadow-2xl relative z-10 text-center my-8">
+        <div class="mb-6 flex justify-center">
+            <img src="{{ path }}/templates/media/light_logo.png" alt="Logo" class="h-16 w-auto drop-shadow-lg block dark:hidden">
+            <img src="{{ path }}/templates/media/dark_logo.png" alt="Logo" class="h-16 w-auto drop-shadow-lg hidden dark:block">
         </div>
+
+        <h2 class="text-3xl font-bold mb-6 text-slate-800 dark:text-white tracking-tight">Create Account</h2>
+        
+        <form action="{{ path }}/signIn" method="POST" class="space-y-4 text-left">
+            <div>
+                <label for="username" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Username</label>
+                <input type="text" id="username" name="username" required autocomplete="username" class="w-full px-4 py-2 bg-slate-50 dark:bg-white/5 border border-slate-300 dark:border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors text-slate-900 dark:text-white placeholder-slate-400">
+            </div>
+            <div>
+                <label for="email" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Email</label>
+                <input type="text" id="email" name="email" required autocomplete="email" class="w-full px-4 py-2 bg-slate-50 dark:bg-white/5 border border-slate-300 dark:border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors text-slate-900 dark:text-white placeholder-slate-400">
+            </div>
+            <div>
+                <label for="password" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Password</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password" class="w-full px-4 py-2 bg-slate-50 dark:bg-white/5 border border-slate-300 dark:border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors text-slate-900 dark:text-white placeholder-slate-400">
+            </div>
+            
+            <button type="submit" class="w-full py-3 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all shadow-[0_0_15px_rgba(37,99,235,0.4)] hover:shadow-[0_0_25px_rgba(37,99,235,0.7)] mt-6">Sign Up</button>
+        </form>
+
+        {% if errors is not empty %}
+            <ul class="mt-4 p-3 bg-red-100 dark:bg-red-900/30 border border-red-200 dark:border-red-500/30 rounded-lg text-sm text-red-600 dark:text-red-400 text-left list-disc list-inside">
+            {% for value in errors %}
+                <li>{{value}}</li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+        
+        <p class="mt-8 text-sm text-slate-500 dark:text-slate-400">
+            Already have an account? <a href="{{ path }}/logInForm" class="text-blue-600 dark:text-blue-400 hover:underline">Log In</a>
+        </p>
     </div>
 </body>
 </html>
