@@ -173,10 +173,9 @@ class ServiceApi implements IService {
     {
         
         $fixtureBody = $this->constrFixtureBody($fixtureData);
-
         $response = $this->postUrl($this->apiUrl . "api/v2/fixture", $fixtureBody);
 
-        if ($response === false) {
+        if ($response == false || $this->lastHttpCode >= 400) {
             return false;
         }
 
@@ -361,11 +360,51 @@ class ServiceApi implements IService {
     // --- Authentification ---
     public function logInByEmail(string $email, string $password): bool
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->postUrl($this->apiUrl . "auth/login", [
+            "email" => $email,
+            "password" => $password
+            ]);
+        if ($response !== false && $this->lastHttpCode === 200) {
+            $data = json_decode($response, true);
+            if (isset($data['accessToken'])) {
+                $_SESSION['auth_token'] = $data['accessToken'];
+                $_SESSION['refresh_token'] = $data['refreshToken'];
+                $meResponse = $this->getUrl($this->apiUrl . "auth/me");
+                if ($meResponse !== false && $this->lastHttpCode === 200) {
+                    $meData = json_decode($meResponse, true);
+                    $_SESSION['id'] = $meData['id'];
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public function logInByUsername(string $username, string $password): bool {
         throw new \Exception("Not implemented yet");
+    }
+
+    private function refresh(): bool
+    {
+        if (!isset($_SESSION['refresh_token'])) return false;
+
+        $response = $this->request(
+            "POST",
+            $this->apiUrl . "auth/refresh", [
+            "refreshToken" => $_SESSION['refresh_token']],
+            true);
+
+        if ($response !== false && $this->lastHttpCode === 200)
+        {
+            $data = json_decode($response, true);
+            $_SESSION['auth_token'] = $data['accessToken'] ?? null;
+            if (isset($data['refreshToken']))
+            {
+                $_SESSION['refresh_token'] = $data['refreshToken'];
+            }
+            return true;
+        }
+        return false;
     }
 
     public function register(string $username, string $password, string $email): bool {
@@ -379,70 +418,66 @@ class ServiceApi implements IService {
     }
 
     public function logout(): void {
-        throw new \Exception("Not implemented yet");
+        $this->lastHttpCode = null;
+        session_unset();
+        session_destroy();
     }
 
-    private function getUrl(string $url) {
-        $options = [
-            "http" => [
-                "method" => "GET",
-                "header" => "Accept: application/json\r\n" .
-                            "Content-Type: application/json\r\n",
-                "ignore_errors" => true // Permet de récupérer le corps même si l'erreur est 404 ou 500
-            ]
+    private function request(string $method, string $url, ?array $data = null, bool $retry = false) {
+        $jsonPayload = $data ? json_encode($data) : null;
+        
+        $headers = [
+            "Accept: application/json",
+            "Content-Type: application/json",
         ];
-        $context = stream_context_create($options);
-        return file_get_contents($url, false, $context);
-    }
 
-    private function postUrl(string $url, array $data) {
-        $jsonPayload = json_encode($data);
+        if ($jsonPayload) {
+            $headers[] = "Content-Length: " . strlen($jsonPayload);
+        }
+
+        if (isset($_SESSION['auth_token'])) {
+            $headers[] = "Authorization: Bearer " . $_SESSION['auth_token'];
+        }
+
         $options = [
             "http" => [
-                "method" => "POST",
-                "header" => "Accept: application/json\r\n" .
-                            "Content-Type: application/json\r\n".
-                            "Content-Length: " . strlen($jsonPayload) . "\r\n",
-                "content" => $jsonPayload  ,
-                "ignore_errors" => true 
+                "method" => $method,
+                "header" => implode("\r\n", $headers) . "\r\n",
+                "content" => $jsonPayload,
+                "ignore_errors" => true
             ]
         ];
+
         $context = stream_context_create($options);
-        $reponse = file_get_contents($url, false, $context);
+        $response = file_get_contents($url, false, $context);
 
         if (isset($http_response_header)) {
             preg_match('{HTTP\/\S*\s(\d{3})}', $http_response_header[0], $matches);
             $this->lastHttpCode = (int)$matches[1];
         }
-        return $reponse;
+
+        if ($this->lastHttpCode === 401 && !$retry && isset($_SESSION['refresh_token'])) {
+            if ($this->refresh()) {
+                return $this->request($method, $url, $data, true);
+            }
+        }
+
+        return $response;
+    }
+
+    private function getUrl(string $url) {
+        return $this->request("GET", $url);
+    }
+
+    private function postUrl(string $url, array $data) {
+        return $this->request("POST", $url, $data);
     }
 
     private function putUrl(string $url, array $data) {
-        $jsonPayload = json_encode($data);
-        $options = [
-            "http" => [
-                "method" => "PUT",
-                "header" => "Accept: application/json\r\n" .
-                            "Content-Type: application/json\r\n".
-                            "Content-Length: " . strlen($jsonPayload) . "\r\n",
-                "content" => $jsonPayload  ,
-                "ignore_errors" => true 
-            ]
-        ];
-        $context = stream_context_create($options);
-        return file_get_contents($url, false, $context);
+        return $this->request("PUT", $url, $data);
     }
 
     private function deleteUrl(string $url) {
-        $options = [
-            "http" => [
-                "method" => "DELETE",
-                "header" => "Accept: application/json\r\n" .
-                            "Content-Type: application/json\r\n",
-                "ignore_errors" => true 
-            ]
-        ];
-        $context = stream_context_create($options);
-        return file_get_contents($url, false, $context);
+        return $this->request("DELETE", $url);
     }
 }
