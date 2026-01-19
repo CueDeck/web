@@ -12,7 +12,7 @@ class ServiceApi implements IService {
     // --- Spectacles ---
     public function getAllSpectacles(): array
     {
-        throw new \Exception("Not implemented yet");
+        
     }
 
     public function getSpectacleById(int $id)
