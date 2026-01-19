@@ -7,7 +7,7 @@ use PDO;
 class SpectacleGateway extends Gateway
 {
 
-    private const string ID_SPECTACLE = ":idSpectacle";
+    private const ID_SPECTACLE = ":idSpectacle";
 
     public function __construct(Connection $co)
     {

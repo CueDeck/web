@@ -58,6 +58,7 @@ phpunit:
     - cd "$PROJECT_DIR"
     - php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
     - php composer-setup.php --install-dir=/usr/local/bin --filename=composer
+    - rm -f composer-setup.php
     - composer install --no-interaction --prefer-dist
   script:
     - vendor/bin/phpunit --coverage-clover coverage.xml

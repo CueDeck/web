@@ -10,9 +10,9 @@ class SceneController
 {
 
     private IService $service;
-    private const string SPECTACLE_LIST_VIEW = 'spectacle/SpectaclesList.twig';
-    private const string INVALID_ID_SPECTACLE = "Invalid id show.";
-    private const string INVALID_ID_SCENE = "Invalid id scene.";
+    private const SPECTACLE_LIST_VIEW = 'spectacle/SpectaclesList.twig';
+    private const INVALID_ID_SPECTACLE = "Invalid id show.";
+    private const INVALID_ID_SCENE = "Invalid id scene.";
 
 
     public function __construct()

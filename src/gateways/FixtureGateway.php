@@ -7,10 +7,10 @@ use PDO;
 class FixtureGateway extends Gateway 
 {
 
-    private const string ID_USER = ":idUser";
-    private const string ID_FIXTURE = ":idFixture";
-    private const string ID_SPECTACLE = ":idSpectacle";
-    private const string ID_SCENE = ":idScene";
+    private const ID_USER = ":idUser";
+    private const ID_FIXTURE = ":idFixture";
+    private const ID_SPECTACLE = ":idSpectacle";
+    private const ID_SCENE = ":idScene";
 
     public function __construct(Connection $co)
     {
