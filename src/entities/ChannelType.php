@@ -3,6 +3,7 @@ namespace entities;
 
 enum ChannelType: string 
 {
+    case GENERIC = "GENERIC";
     // Intensité
     case DIMMER = "DIMMER";
     
