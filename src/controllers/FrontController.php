@@ -15,7 +15,7 @@ class FrontController
         $this->router = new \AltoRouter();
         $this->setRoutes();
         $twig->addGlobal('path', $path);
-        $_SESSION['id'] = 1; //idUtilisateur a tester (pour les tests sans avoir l'auth a chaque fois)
+        //$_SESSION['id'] = 1; //idUtilisateur a tester (pour les tests sans avoir l'auth a chaque fois)
         if (isset($_SESSION['id'])){
             $twig->addGlobal('userId', $_SESSION['id']);
         }
@@ -34,7 +34,7 @@ class FrontController
             $this->router->map('GET', '/index.php', 'AuthController');
             $this->router->map(self::METHODE, '/[a:action]?', 'AuthController');
 
-            $this->router->map(self::METHODE, '/user/spectacle/[a:action]?', 'SpectacleController');
+            $this->router->map(self::METHODE, '/user/spectacle/[a:action]/[i:page]?', 'SpectacleController');
             $this->router->map(self::METHODE, '/user/spectacle/change/[a:action]/[i:idSpectacle]?', 'SpectacleController');
             $this->router->map(self::METHODE, '/user/spectacle/[i:idSpectacle]/fixture/[a:action]/[i:page]?', 'SpectacleController');
             $this->router->map(self::METHODE, '/user/spectacle/[i:idSpectacle]/fixture/change/[a:action]/[i:idFixture]?', 'SpectacleController');

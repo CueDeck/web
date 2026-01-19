@@ -13,10 +13,16 @@ class ServiceSql implements IService {
 
 
     // --- Spectacles ---
-    public function getAllSpectacles(): array
+    public function getAllSpectacles(int $index, int $count): array
     {
         $spectacleManager = new SpectacleManager();
-        return $spectacleManager->getAllSpectacles();
+        return $spectacleManager->getAllSpectacles($index, $count);
+    }
+
+    public function getCountSpectacles(): int
+    {
+        $spectacleManager = new SpectacleManager();
+        return $spectacleManager->getCountSpectacles();
     }
 
     public function getSpectacleById(int $id)

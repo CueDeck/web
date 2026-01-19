@@ -2,6 +2,7 @@
 namespace services;
 
 use entities\ChannelType;
+use factories\SpectacleFactory;
 use factories\FixtureFactory;
 use factories\ModeFactory;
 
@@ -10,29 +11,73 @@ class ServiceApi implements IService {
     private ?int $lastHttpCode = null;
 
     // --- Spectacles ---
-    public function getAllSpectacles(): array
+    public function getAllSpectacles(int $index, int $count): array
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->getUrl($this->apiUrl . "api/v2/spectacles?id=" . $_SESSION['id'] . "&index=$index&count=$count");
+        if ($response === false) {
+            return [];
+        }
+        $factory = new SpectacleFactory();
+        $data = json_decode($response, true);
+        if (!empty($data)) {
+            $items = $data['items'];  
+            $spectacles = array_map(function($item) use ($factory) {
+                return $factory->create($item); 
+            }, $items);
+        } else {
+            $spectacles = [];
+        }
+        return $spectacles;
+    }
+
+    public function getCountSpectacles(): int
+    {
+        $response = $this->getUrl($this->apiUrl . "api/v2/spectacles/count");
+        if ($response === false) {
+            return 0;
+        }
+        return (int)$response;
     }
 
     public function getSpectacleById(int $id)
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->getUrl($this->apiUrl . "api/v2/spectacles/$id");
+        if (!$response === false) {
+            $factory = new SpectacleFactory();
+            $data = json_decode($response, true);
+            if (!empty($data)) {
+                return $factory->create($data);
+            }
+        }
+        return null;
+        
     }
 
     public function postSpectacle(string $name): string|bool
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->postUrl($this->apiUrl . "api/v2/spectacles?userId=$_SESSION[id]", [
+            "name" => $name
+        ]);
+
+        if ($response == false || $this->lastHttpCode >= 400) {
+            return false;
+        }
+
+        $data = json_decode($response, true);
+        var_dump($data);
+        return $data['id'] ?? false;
     }
 
     public function putSpectacle(int $id, string $name): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->putUrl($this->apiUrl . "api/v2/spectacles/$id", [
+            "name" => $name
+        ]);
     }
 
     public function deleteSpectacle(int $id): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->deleteUrl($this->apiUrl . "api/v2/spectacles/$id");
     }
         
     public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): void
@@ -173,7 +218,7 @@ class ServiceApi implements IService {
     {
         
         $fixtureBody = $this->constrFixtureBody($fixtureData);
-        $response = $this->postUrl($this->apiUrl . "api/v2/fixture", $fixtureBody);
+        $response = $this->postUrl($this->apiUrl . "api/v2/fixture?userId=$_SESSION[id]", $fixtureBody);
 
         if ($response == false || $this->lastHttpCode >= 400) {
             return false;

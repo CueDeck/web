@@ -89,7 +89,7 @@ class AuthController {
                 ]);
                 return;
             }
-            if ($this->service->logInByUsername($username, $password))
+            if (!$this->service->logInByUsername($username, $password))
             {
                 $dVueError[] = "Invalid email/username or password.";
                 echo $twig->render('LogInForm.twig', [
@@ -97,6 +97,7 @@ class AuthController {
                     'username' => $username
                 ]);
             }
+            $this->goToUserHome();
         } else if (Validation::valType($username, 'email')) {
             if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
             if (!empty($dVueError)) {
@@ -106,13 +107,14 @@ class AuthController {
                 ]);
                 return;
             }
-            if ($this->service->logInByEmail($username, $password)) {
+            if (!$this->service->logInByEmail($username, $password)) {
                 $dVueError[] = "Invalid email/username or password.";
                 echo $twig->render('LogInForm.twig', [
                     'errors' => $dVueError,
                     'username' => $username
                 ]);
             }
+            $this->goToUserHome();
         } else {
             $dVueError[] = "Invalid email/username format.";
             echo $twig->render('LogInForm.twig', [
