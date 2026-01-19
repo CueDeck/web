@@ -54,7 +54,7 @@ phpunit:
     - pecl install pcov
     - echo "extension=pcov.so" > /usr/local/etc/php/conf.d/pcov.ini
     - echo "pcov.enabled=1" >> /usr/local/etc/php/conf.d/pcov.ini
-    - echo "pcov.directory=/builds" >> /usr/local/etc/php/conf.d/pcov.ini
+    - echo "pcov.directory=$CI_PROJECT_DIR" >> /usr/local/etc/php/conf.d/pcov.ini
     - cd "$PROJECT_DIR"
     - php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
     - php composer-setup.php --install-dir=/usr/local/bin --filename=composer
