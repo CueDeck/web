@@ -67,27 +67,6 @@ class FrontController
         else{
             $controller = $match['target'] ?? null;
             $action = $match['params']['action'] ?? null;
-
-            // // Validation de l'action a faire
-            // switch ($controller){
-            //     case 'CtrlAdmin':
-            //         $model = new AuthManager();
-            //         if (!$model->isAdmin()) {
-            //             $dVueError[] = 'Accès refusé';
-            //             echo $twig->render('Error.html', ['dVueError' => $dVueError]);
-            //             return;
-            //         }
-            //         break;
-            //     case 'CtrlUser':
-            //         $model = new AuthManager();
-            //         if (!$model->isUser() || !$model->asGoodId($match['params']['userId'])) {
-            //             $dVueError[] = 'Accès refusé';
-            //             echo $twig->render('Error.html', ['dVueError' => $dVueError]);
-            //             return;
-            //         }
-            //         break;
-            // }
-
             try {
                 $controller = '\\controllers\\' . $controller;
                 $controller = new $controller;

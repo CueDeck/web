@@ -55,9 +55,13 @@ class ServiceApi implements IService {
 
     public function postSpectacle(string $name): string|bool
     {
+        var_dump($_SESSION['id']);
         $response = $this->postUrl($this->apiUrl . "api/v2/spectacles?userId=$_SESSION[id]", [
-            "name" => $name
+            '$type' => "Spectacle",
+            "name" => $name,
+            "elements" => []
         ]);
+        var_dump($response);
 
         if ($response == false || $this->lastHttpCode >= 400) {
             return false;
@@ -82,17 +86,22 @@ class ServiceApi implements IService {
         
     public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->postUrl($this->apiUrl . "api/v2/spectacles/$idSpectacle/fixture", [
+            "ModeId" => $idMode,
+            "address" => $address
+        ]);
     }
 
     public function deleteFixtureFromSpectacle(int $idFixture): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->deleteUrl($this->apiUrl . "api/v2/spectacles/fixture/$idFixture");
     }
 
     public function updateSpectacleOrder(int $idSpectacle, array $orderedIds): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->putUrl($this->apiUrl . "api/v2/spectacles/$idSpectacle/fixture/order", [
+            "orderedIds" => $orderedIds
+        ]);
     }
 
     // --- Fixtures ---
@@ -293,12 +302,30 @@ class ServiceApi implements IService {
     // --- Séquences ---
     public function getSequencesPaginated(int $idSpectacle, int $offset, int $limit): array
     {
-        throw new \Exception("Not implemented yet");
+        $reponse = $this->getUrl($this->apiUrl . "api/v2/spectacles/$idSpectacle/sequence?index=$offset&count=$limit");
+        if ($reponse === false) {
+            return [];
+        }
+        $factory = new SpectacleFactory();
+        $data = json_decode($reponse, true);
+        if (!empty($data)) {
+            $items = $data['items'];  
+            $sequences = array_map(function($item) use ($factory) {
+                return $factory->create($item); 
+            }, $items);
+        } else {
+            $sequences = [];    
+        }
+        return $sequences;   
     }
 
     public function getCountSequences(int $idSpectacle): int
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->getUrl($this->apiUrl . "api/v2/spectacles/$idSpectacle/sequence/count");
+        if ($response === false) {
+            return 0;
+        }
+        return (int)$response;
     }
 
     public function getSequenceById(int $idSequence)
@@ -308,12 +335,12 @@ class ServiceApi implements IService {
 
     public function postSequence(int $idSpectacle, array $sequenceData): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->postUrl($this->apiUrl . "api/v2/spectacles/$idSpectacle/sequence", $sequenceData);
     }
 
     public function putSequence(int $idSequence, array $sequenceData): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->putUrl($this->apiUrl . "api/v2/sequence/$idSequence", $sequenceData);
     }
 
     public function deleteSequence(int $idSequence): void
