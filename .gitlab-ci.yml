@@ -51,7 +51,6 @@ phpunit:
     - php composer-setup.php --install-dir=/usr/local/bin --filename=composer
     - composer install --no-interaction --prefer-dist
   script:
-    - cd "$PROJECT_DIR"
     - vendor/bin/phpunit
 
 sonarqube-check-php:
