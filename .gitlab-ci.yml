@@ -1,5 +1,6 @@
 stages:
   - 🏗️build
+  - 🧪test
   - 🚀deploy
   - 🔎 sonar
 
@@ -31,6 +32,27 @@ deploy_php:
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
   rules:
     - when: on_success
+
+phpunit:
+  stage: 🧪test
+  image: php:8.3-cli
+  variables:
+    COMPOSER_ALLOW_SUPERUSER: "1"
+    PROJECT_DIR: "src"
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - ${PROJECT_DIR}/vendor/
+  before_script:
+    - apt-get update && apt-get install -y git unzip libzip-dev libsqlite3-dev
+    - docker-php-ext-install pdo_mysql pdo_sqlite
+    - cd "$PROJECT_DIR"
+    - php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+    - php composer-setup.php --install-dir=/usr/local/bin --filename=composer
+    - composer install --no-interaction --prefer-dist
+  script:
+    - cd "$PROJECT_DIR"
+    - vendor/bin/phpunit
 
 sonarqube-check-php:
   stage: 🔎 sonar

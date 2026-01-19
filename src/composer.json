@@ -4,6 +4,9 @@
     "ext-pdo": "*",
     "altorouter/altorouter": "1.2.0"
   },   
+  "require-dev": {
+    "phpunit/phpunit": "^10.5"
+  },
   "autoload": {
     "psr-4": {
       "controllers\\": "controllers/",
@@ -15,5 +18,8 @@
       "threads\\": "threads/",
       "services\\": "services/"
     }
+  },
+  "scripts": {
+    "test": "phpunit"
   }
 }
