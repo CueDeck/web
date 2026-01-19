@@ -44,14 +44,18 @@ phpunit:
     paths:
       - ${PROJECT_DIR}/vendor/
   before_script:
-    - apt-get update && apt-get install -y git unzip libzip-dev libsqlite3-dev
+    - apt-get update && apt-get install -y git unzip libzip-dev libsqlite3-dev gcc make autoconf
     - docker-php-ext-install pdo_mysql pdo_sqlite
+    - pecl install pcov
+    - echo "extension=pcov.so" > /usr/local/etc/php/conf.d/pcov.ini
+    - echo "pcov.enabled=1" >> /usr/local/etc/php/conf.d/pcov.ini
+    - echo "pcov.directory=/builds" >> /usr/local/etc/php/conf.d/pcov.ini
     - cd "$PROJECT_DIR"
     - php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
     - php composer-setup.php --install-dir=/usr/local/bin --filename=composer
     - composer install --no-interaction --prefer-dist
   script:
-    - vendor/bin/phpunit
+    - vendor/bin/phpunit --coverage-clover coverage.xml
 
 sonarqube-check-php:
   stage: 🔎 sonar
@@ -73,7 +77,9 @@ sonarqube-check-php:
       -Dsonar.host.url="$SONAR_HOST_URL"
       -Dsonar.login="$SONAR_TOKEN"
       -Dsonar.sourceEncoding=UTF-8
-      -Dsonar.exclusions="vendor/**,src/config/config.php"
+      -Dsonar.exclusions="vendor/**,src/config/config.php,src/tests/**"
+      -Dsonar.coverage.exclusions="src/tests/**"
+      -Dsonar.php.coverage.reportPaths="src/coverage.xml"
       -Dsonar.qualitygate.wait=false
   allow_failure: true
   
