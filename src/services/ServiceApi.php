@@ -7,7 +7,7 @@ use factories\ModeFactory;
 
 class ServiceApi implements IService {
     private $apiUrl = 'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/';
-
+    private ?int $lastHttpCode = null;
 
     // --- Spectacles ---
     public function getAllSpectacles(): array
@@ -109,7 +109,6 @@ class ServiceApi implements IService {
             $fixtures = [];
             $modesData = [];
         }
-        //var_dump($modesData);
         return ['fixture' => $fixtures, 'modes' => $modesData];
     }
 
@@ -370,7 +369,13 @@ class ServiceApi implements IService {
     }
 
     public function register(string $username, string $password, string $email): bool {
-        throw new \Exception("Not implemented yet");
+        $response = $this->postUrl($this->apiUrl . "auth/register", [
+            "username" => $username,
+            "password" => $password,
+            "email" => $email
+        ]);
+    
+        return $response !== false && ($this->lastHttpCode === 200 || $this->lastHttpCode === 201);
     }
 
     public function logout(): void {
@@ -403,7 +408,13 @@ class ServiceApi implements IService {
             ]
         ];
         $context = stream_context_create($options);
-        return file_get_contents($url, false, $context);
+        $reponse = file_get_contents($url, false, $context);
+
+        if (isset($http_response_header)) {
+            preg_match('{HTTP\/\S*\s(\d{3})}', $http_response_header[0], $matches);
+            $this->lastHttpCode = (int)$matches[1];
+        }
+        return $reponse;
     }
 
     protected function putUrl(string $url, array $data) {
