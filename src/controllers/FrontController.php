@@ -15,7 +15,7 @@ class FrontController
         $this->router = new \AltoRouter();
         $this->setRoutes();
         $twig->addGlobal('path', $path);
-        //$_SESSION['id'] = 1; //idUtilisateur a tester (pour les tests sans avoir l'auth a chaque fois)
+        $_SESSION['id'] = 2; //idUtilisateur a tester (pour les tests sans avoir l'auth a chaque fois)
         if (isset($_SESSION['id'])){
             $twig->addGlobal('userId', $_SESSION['id']);
         }

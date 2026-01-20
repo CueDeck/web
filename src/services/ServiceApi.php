@@ -377,7 +377,7 @@ class ServiceApi implements IService {
         throw new \Exception("Not implemented yet");
     }
 
-    private function getUrl(string $url) {
+    protected function getUrl(string $url) {
         $options = [
             "http" => [
                 "method" => "GET",
@@ -390,7 +390,7 @@ class ServiceApi implements IService {
         return file_get_contents($url, false, $context);
     }
 
-    private function postUrl(string $url, array $data) {
+    protected function postUrl(string $url, array $data) {
         $jsonPayload = json_encode($data);
         $options = [
             "http" => [
@@ -406,7 +406,7 @@ class ServiceApi implements IService {
         return file_get_contents($url, false, $context);
     }
 
-    private function putUrl(string $url, array $data) {
+    protected function putUrl(string $url, array $data) {
         $jsonPayload = json_encode($data);
         $options = [
             "http" => [
@@ -422,7 +422,7 @@ class ServiceApi implements IService {
         return file_get_contents($url, false, $context);
     }
 
-    private function deleteUrl(string $url) {
+    protected function deleteUrl(string $url) {
         $options = [
             "http" => [
                 "method" => "DELETE",
