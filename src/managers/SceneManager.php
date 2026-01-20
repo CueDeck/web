@@ -179,7 +179,6 @@ class SceneManager
                 usleep($sleepTime);
             }
         }
-
         socket_close($sock);
     }
 

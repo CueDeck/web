@@ -5,6 +5,8 @@ use entities\ChannelType;
 use factories\SpectacleFactory;
 use factories\FixtureFactory;
 use factories\ModeFactory;
+use factories\SceneFactory;
+use factories\SequenceFactory;
 
 class ServiceApi implements IService {
     private $apiUrl = 'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/api/v2/';
@@ -198,7 +200,7 @@ class ServiceApi implements IService {
         if ($reponse === false) {
             return [];
         }
-        $factory = new SpectacleFactory();
+        $factory = new FixtureFactory();
         $data = json_decode($reponse, true);
         if (!empty($data)) {
             $items = $data['items'];  
@@ -318,7 +320,7 @@ class ServiceApi implements IService {
         if ($reponse === false) {
             return [];
         }
-        $factory = new SpectacleFactory();
+        $factory = new SequenceFactory();
         $data = json_decode($reponse, true);
         if (!empty($data)) {
             $items = $data['items'];  
@@ -344,7 +346,7 @@ class ServiceApi implements IService {
     {
         $reponse = $this->getUrl($this->apiUrl . "sequences/$idSequence");
         if (!$reponse === false) {
-            $factory = new SpectacleFactory();
+            $factory = new SequenceFactory();
             $data = json_decode($reponse, true);
             if (!empty($data)) {
                 return $factory->create($data);
@@ -364,7 +366,7 @@ class ServiceApi implements IService {
 
     public function deleteSequence(int $idSequence): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->deleteUrl($this->apiUrl . "sequences/$idSequence");
     }
 
     public function addSceneToSequence(int $idSequence, int $idScene, int $place): void
@@ -384,13 +386,13 @@ class ServiceApi implements IService {
     }
 
     // --- Scènes ---
-    public function getScenesPaginated(int $idSpectacle, int $offset, int $limit): array
+    public function getScenesPaginated(int $idSpectacle, int $offset, int $count): array
     {
-        $reponse = $this->getUrl($this->apiUrl . "scenes/$idSpectacle/scene?index=$offset&count=$limit");
+        $reponse = $this->getUrl($this->apiUrl . "scenes/?id=$idSpectacle&index=$offset&count=$count");
         if ($reponse === false) {
             return [];
         }
-        $factory = new SpectacleFactory();
+        $factory = new SceneFactory();
         $data = json_decode($reponse, true);
         if (!empty($data)) {
             $items = $data['items'];  
@@ -405,7 +407,15 @@ class ServiceApi implements IService {
 
     public function getSceneById(int $idScene)
     {
-        throw new \Exception("Not implemented yet");
+        $reponse = $this->getUrl($this->apiUrl . "scenes/$idScene");
+        if (!$reponse === false) {
+            $factory = new SceneFactory();
+            $data = json_decode($reponse, true);
+            if (!empty($data)) {
+                return ($factory->create($data));
+            }
+        }
+        return null;
     }
 
     public function getDetailScene(int $idScene): array
@@ -430,7 +440,7 @@ class ServiceApi implements IService {
     public function postScene(int $idSpectacle, array $scene): string|bool
     {
         $sceneBody = $this->constrSceneBody($scene);
-        $response = $this->postUrl($this->apiUrl . "scenes/$idSpectacle/scene", $sceneBody);
+        $response = $this->postUrl($this->apiUrl . "/scenes?idSpectacle=$idSpectacle", $sceneBody);
 
         if ($response == false || $this->lastHttpCode >= 400) {
             return false;
@@ -442,7 +452,8 @@ class ServiceApi implements IService {
 
     public function putScene(int $idScene, array $scene): void
     {
-        throw new \Exception("Not implemented yet");
+        $sceneBody = $this->constrSceneBody($scene);
+        $this->putUrl($this->apiUrl . "scenes/$idScene", $sceneBody);
     }
 
     private function constrSceneBody(array $sceneData)
@@ -463,7 +474,7 @@ class ServiceApi implements IService {
 
     public function deleteScene(int $idScene): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->deleteUrl($this->apiUrl . "scenes/$idScene");
     }
 
     public function postFixtureToScene(int $idScene, int $idFixture, int $idMode): void
@@ -506,7 +517,7 @@ class ServiceApi implements IService {
                 $_SESSION['auth_token'] = $token;
                 $_SESSION['refresh_token'] = $data['refreshToken'];
 
-                $urlMe = $this->apiUrl . "auth/me";
+                $urlMe = $this->apiUrl . "auth/me/";
                 
                 $opts = [
                     "http" => [
@@ -600,7 +611,6 @@ class ServiceApi implements IService {
                 "header" => implode("\r\n", $headers),
                 "content" => $jsonPayload,
                 "ignore_errors" => true,
-                "follow_location" => false
             ]
         ];
 
@@ -612,7 +622,7 @@ class ServiceApi implements IService {
             $this->lastHttpCode = (int)$matches[1];
             foreach ($http_response_header as $header) {
                 if (stripos($header, 'Location:') === 0) {
-                    echo "Redirection vers : " . $header; // CECI EST CRUCIAL
+                    echo "Redirection vers : " . $header;
                 }
             }
         }
