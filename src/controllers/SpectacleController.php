@@ -123,7 +123,7 @@ class SpectacleController {
             $this->showSpectacleList();
             return;
         }
-        $fixtures = $this->service->getFixturePaginated(0, PHP_INT_MAX);
+        $fixtures = $this->service->getFixturePaginated(0, 1000);
 
         foreach($fixtures as $fixture) {
             $modes[$fixture->getId()] = $this->service->getAllModesByFixture($fixture->getId());

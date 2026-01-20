@@ -168,21 +168,15 @@ class ServiceApi implements IService {
 
     public function getAllModesByFixture(int $idFixture): array
     {
-        $response = $this->getUrl($this->apiUrl . "fixture/$idFixture/mode");
+        $response = $this->getUrl($this->apiUrl . "fixture/$idFixture/modes");
         if ($response === false) {
             return [];
         }
-        $factory = new ModeFactory();
         $data = json_decode($response, true);
         if (!empty($data)) {
-            $items = $data['items'];  
-            $modes = array_map(function($item) use ($factory) {
-                return $factory->create($item); 
-            }, $items);
-        } else {
-            $modes = [];
+            return $data;
         }
-        return $modes;
+        return [];
     }
 
     public function getCountFixtures(): int
