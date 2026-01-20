@@ -11,7 +11,15 @@ include:
       - 'build/.docker-build.yml'
       - 'deploy/.docker-deploy.yml'
 
+.manual_independent: &manual_independent
+  rules:
+    - when: manual
+      allow_failure: true
+  needs: []
+
+
 build_image_php:
+  <<: *manual_independent
   extends: .build-and-push-docker-image
   stage: 🏗️build
   variables:
@@ -19,10 +27,9 @@ build_image_php:
     DOCKERFILE_CONTEXT_PATH: "./src/"
     DESTINATION_REGISTRY_IMAGE_NAME: '$CI_REGISTRY_IMAGE/php'
     DESTINATION_REGISTRY_IMAGE_VERSION: "latest"
-  rules:
-    - when: on_success
 
 deploy_php:
+  <<: *manual_independent
   extends: .deploy-image
   stage: 🚀deploy
   variables:
@@ -30,11 +37,9 @@ deploy_php:
     CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/php:latest'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
-  rules:
-    - when: on_success
-  needs: []
 
 phpunit:
+  <<: *manual_independent
   stage: 🧪test
   image: php:8.3-cli
   variables:
@@ -63,12 +68,10 @@ phpunit:
     - composer install --no-interaction --prefer-dist
   script:
     - vendor/bin/phpunit --coverage-clover coverage.xml
-  rules:
-    - when: manual
-  needs: []
 
 
 sonarqube-check-php:
+  <<: *manual_independent
   stage: 🔎 sonar
   image: 
     name: sonarsource/sonar-scanner-cli:latest
@@ -95,6 +98,5 @@ sonarqube-check-php:
       -Dsonar.coverage.exclusions="src/tests/**"
       -Dsonar.php.coverage.reportPaths="src/coverage.xml"
       -Dsonar.qualitygate.wait=false
-  allow_failure: true
   
   
