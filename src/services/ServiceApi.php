@@ -458,28 +458,7 @@ class ServiceApi implements IService {
             "intensity" => $sceneData["intensity"],
             "date" => $sceneData["date"]
         ];
-        return $sceneBody;
-
-        foreach ($sceneData["fixtures"] as $fixture) {
-            $fixture_ = [
-                '$type' => 'spectacleFixture', // EN PREMIER
-                'id' => $fixture['id'],
-                'address' => $fixture['address'],
-                'modes' => []
-            ];
-
-            foreach ($fixture['modes'] as $mode) {
-                $mode_ = [
-                    '$type' => 'mode', // EN PREMIER
-                    'id' => $mode['id'],
-                    'channelValues' => $mode['channelValues']
-                ];
-                $fixture_['modes'][] = $mode_;
-            }
-            $sceneBody['elements'][] = $fixture_;
-        }
-        return $sceneBody;
-        
+        return $sceneBody;        
     }
 
     public function deleteScene(int $idScene): void
