@@ -7,6 +7,7 @@ use factories\FixtureFactory;
 use factories\ModeFactory;
 use factories\SceneFactory;
 use factories\SequenceFactory;
+use factories\ChannelFactory;
 
 class ServiceApi implements IService {
     private $apiUrl = 'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/api/v2/';
@@ -209,7 +210,21 @@ class ServiceApi implements IService {
 
     public function getFixtureNotInScene(int $idScene, int $idSpectacle): array
     {
-        throw new \Exception("Not implemented yet");
+        $reponse = $this->getUrl($this->apiUrl . "scene/$idScene/fixture/not-in?spectacleId=$idSpectacle");
+        if ($reponse === false) {
+            return [];
+        }
+        $factory = new FixtureFactory();
+        $data = json_decode($reponse, true);
+        if (!empty($data)) {
+            $fixtures = $data['items'];  
+            foreach($fixtures as $fixture) {
+                $fixtures = [$factory->create($fixture), 'model' => ['id' => $fixture['model']['id'], 'name' => $fixture['model']['name']]]; 
+            }
+        } else {
+            $fixtures = [];
+        }
+        return $fixtures;
     }
 
     public function getFixtureInScene(int $idScene): array
@@ -294,12 +309,29 @@ class ServiceApi implements IService {
 
     public function getFixtureSpectacleConfig(int $idSpectacleFixture): array
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->getUrl($this->apiUrl . "spectacles/fixture/$idSpectacleFixture/config");
+        if ($response === false) {
+            return [];
+        }
+        $data = json_decode($response, true);
+        if (!empty($data)) {
+            $channelFactory = new ChannelFactory();
+            $config = [];
+            foreach($data as $channel)
+            {
+                $config[] = $channelFactory->create($channel);
+            }
+            return $config;
+        }
+        return [];
     }
 
     public function putFixtureConfig(int $idSpectacleFixture, array $configs): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->putUrl($this->apiUrl . "spectacles/fixture/$idSpectacleFixture/config", 
+            ["id" => $configs['id'],
+            '$type' => 'Channel'],
+            );
     }
 
     public function runFixtureTest(int $idSpectacleFixture): void
@@ -365,12 +397,15 @@ class ServiceApi implements IService {
 
     public function addSceneToSequence(int $idSequence, int $idScene, int $place): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->postUrl($this->apiUrl . "sequences/scene/$idSequence", [
+            "idScene" => $idScene,
+            "place" => $place
+        ]);
     }
 
     public function removeSceneFromSequence(int $idScene): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->deleteUrl($this->apiUrl . "sequences/scene/$idScene");
     }
 
     public function updateSequenceOrder(int $idSequence, array $orderedIds): void {
@@ -414,7 +449,19 @@ class ServiceApi implements IService {
 
     public function getDetailScene(int $idScene): array
     {
-        throw new \Exception("Not implemented yet");
+        $reponse = $this->getUrl($this->apiUrl . "scenes/$idScene/detail");
+        if ($reponse === false) {
+            return [];
+        }
+        $data = json_decode($reponse, true);
+        if (!empty($data)) {
+            return ['value' => $data['channel']['value'],
+                    'id' => $data['channel']['id'],
+                    'type' => ChannelType::tryFrom($data['channel']['channelType']),
+                    'mName' => $data['modeName'],
+                    'fName' => $data['fixtureName']];
+        }
+        return [];
     }
 
     public function getCountScenes(int $idSpectacle): int
@@ -428,7 +475,21 @@ class ServiceApi implements IService {
 
     public function getScenesBySequence(int $idSequence): array
     {
-        throw new \Exception("Not implemented yet");
+        $reponse = $this->getUrl($this->apiUrl . "sequences/scene/$idSequence");
+        if ($reponse === false) {
+            return [];
+        }
+        $factory = new SceneFactory();
+        $data = json_decode($reponse, true);
+        if (!empty($data)) {
+            $items = $data['items'];  
+            $scenes = array_map(function($item) use ($factory) {
+                return $factory->create($item); 
+            }, $items);
+        } else {
+            $scenes = [];    
+        }
+        return $scenes;
     }
 
     public function postScene(int $idSpectacle, array $scene): string|bool
@@ -473,28 +534,50 @@ class ServiceApi implements IService {
 
     public function postFixtureToScene(int $idScene, int $idFixture, int $idMode): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->postUrl($this->apiUrl . "scenes/$idScene/fixture", [
+            "idFixture" => $idFixture,
+            "idMode" => $idMode
+        ]);
     }
 
     public function removeFixtureFromScene(int $idScene, int $idSpectacleFixture): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->deleteUrl($this->apiUrl . "scenes/$idScene/fixture/$idSpectacleFixture");
     }
 
     public function updateConfig(int $idScene, array $configs): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->putUrl($this->apiUrl . "scenes/$idScene/config", [
+            "configs" => $configs //liste de Channel
+        ]);
     }
 
     public function updateScene(int $idScene, array $scene)
     {
-        throw new \Exception("Not implemented yet");
+        $this->putScene($idScene, [
+            "id" => $idScene,
+            '$type' => "scene",
+            "name" => $scene["name"],
+            "time" => $scene["time"],
+            "fadeIn" => $scene["fadeIn"],
+            "fadeOut" => $scene["fadeOut"],
+            "intensity" => $scene["intensity"],
+            "date" => $scene["date"]
+        ]);
     }
 
-    public function runScene(int $idScene): void
-    {
-        throw new \Exception("Not implemented yet");
+    public function getValuesConfigScene(int $idScene): array{
+        $response = $this->getUrl($this->apiUrl . "scenes/$idScene/config/values");
+        if ($response === false) {
+            return [];
+        }
+        $data = json_decode($response, true);
+        if (!empty($data)) {
+            return $data;
+        }
+        return [];
     }
+
 
 
     // --- Authentification ---

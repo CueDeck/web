@@ -15,4 +15,5 @@ interface ISceneService {
     public function updateConfig(int $idScene, array $configs): void;
     public function updateScene(int $idScene, array $scene);
     public function runScene(int $idScene): void;
+    public function getValuesConfigScene(int $idScene): array; //renvoit une adresse, une valeur , un numChannel et isTechnical
 }

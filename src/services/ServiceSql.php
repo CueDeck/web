@@ -277,10 +277,9 @@ class ServiceSql implements IService {
         $sceneManager->updateScene($idScene, $scene);
     }
 
-    public function runScene(int $idScene): void
-    {
+    public function getValuesConfigScene(int $idScene): array{
         $sceneManager = new SceneManager();
-        $sceneManager->runScene($idScene);
+        return $sceneManager->getValuesConfigScene($idScene);
     }
 
 
