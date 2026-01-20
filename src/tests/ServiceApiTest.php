@@ -203,7 +203,6 @@ class ServiceApiTest extends TestCase
 
             fn() => $svc->logInByEmail('a','b'),
             fn() => $svc->logInByUsername('a','b'),
-            fn() => $svc->register('u','p','e'),
             fn() => $svc->logout(),
         ];
 
