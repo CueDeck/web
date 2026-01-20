@@ -54,6 +54,7 @@ class AuthController {
         }
         if (!$this->service->register($username, $password, $email))
         {
+            var_dump("fail register");
             echo $twig->render('SignInForm.twig', [
                 'errors' => ["Username or email already exists."],
                 'username' => $username,
@@ -114,7 +115,11 @@ class AuthController {
                     'username' => $username
                 ]);
             }
-            $this->goToUserHome();
+            //var_dump($_SESSION['id']);
+            var_dump($_SESSION['debug']);
+            //var_dump($_SESSION['debug2']);
+            //var_dump($_SESSION['auth_token']);
+            //$this->goToUserHome();
         } else {
             $dVueError[] = "Invalid email/username format.";
             echo $twig->render('LogInForm.twig', [
