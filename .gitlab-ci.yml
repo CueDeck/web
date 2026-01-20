@@ -32,6 +32,7 @@ deploy_php:
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
   rules:
     - when: on_success
+  needs: []
 
 phpunit:
   stage: 🧪test
@@ -64,6 +65,7 @@ phpunit:
     - vendor/bin/phpunit --coverage-clover coverage.xml
   rules:
     - when: manual
+  needs: []
 
 
 sonarqube-check-php:
@@ -94,4 +96,5 @@ sonarqube-check-php:
       -Dsonar.php.coverage.reportPaths="src/coverage.xml"
       -Dsonar.qualitygate.wait=false
   allow_failure: true
+  
   
