@@ -14,7 +14,6 @@
             <div>
                 <p> {{ fixture[0].getName() }} {{ fixture[0].getAddress() }} {{ fixture['mode'] }}
                     <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/change/deleteFixture/{{ fixture[0].getId() }}"><button>🗑️</button></a>
-                    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/change/updateFixtureForm/{{ fixture[0].getId() }}"><button>📝</button></a>
                     <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/change/showSpectacleFixtureConfig/{{ fixture[0].getId() }}"><button>⚙️</button></a>
                     <button id="btn-play-fixture"
                         data-fixture-id="{{ fixture[0].getId() }}"

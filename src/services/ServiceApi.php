@@ -16,7 +16,7 @@ class ServiceApi implements IService {
     // --- Spectacles ---
     public function getAllSpectacles(int $index, int $count): array
     {
-        $response = $this->getUrl($this->apiUrl . "spectacles?id=" . $_SESSION['id'] . "&index=$index&count=$count");
+        $response = $this->getUrl($this->apiUrl . "spectacle?id=" . $_SESSION['id'] . "&index=$index&count=$count");
         if ($response === false) {
             return [];
         }
@@ -35,7 +35,7 @@ class ServiceApi implements IService {
 
     public function getCountSpectacles(): int
     {
-        $response = $this->getUrl($this->apiUrl . "spectacles/count");
+        $response = $this->getUrl($this->apiUrl . "spectacle/count");
         if ($response === false) {
             return 0;
         }
@@ -44,7 +44,7 @@ class ServiceApi implements IService {
 
     public function getSpectacleById(int $id)
     {
-        $response = $this->getUrl($this->apiUrl . "spectacles/$id");
+        $response = $this->getUrl($this->apiUrl . "spectacle/$id");
         if (!$response === false) {
             $factory = new SpectacleFactory();
             $data = json_decode($response, true);
@@ -58,7 +58,7 @@ class ServiceApi implements IService {
 
     public function postSpectacle(string $name): string|bool
     {
-        $response = $this->postUrl($this->apiUrl . "spectacles?idUser=$_SESSION[id]", [
+        $response = $this->postUrl($this->apiUrl . "spectacle?idUser=$_SESSION[id]", [
             '$type' => "Spectacle",
             "name" => $name,
             "elements" => []
@@ -74,29 +74,29 @@ class ServiceApi implements IService {
 
     public function putSpectacle(int $id, string $name): void
     {
-        $this->putUrl($this->apiUrl . "spectacles/$id", [
+        $this->putUrl($this->apiUrl . "spectacle/$id", [
             "name" => $name
         ]);
     }
 
     public function deleteSpectacle(int $id): void
     {
-        $this->deleteUrl($this->apiUrl . "spectacles/$id");
+        $this->deleteUrl($this->apiUrl . "spectacle/$id");
     }
         
     public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): void
     {
-        $this->postUrl($this->apiUrl . "spectacles/$idSpectacle/fixture?idMode=$idMode&address=$address", []);
+        $this->postUrl($this->apiUrl . "spectacle/$idSpectacle/fixture?idMode=$idMode&address=$address", []);
     }
 
     public function deleteFixtureFromSpectacle(int $idFixture): void
     {
-        $this->deleteUrl($this->apiUrl . "spectacles/fixture/$idFixture");
+        $this->deleteUrl($this->apiUrl . "spectacle/fixture/$idFixture");
     }
 
     public function updateSpectacleOrder(int $idSpectacle, array $orderedIds): void
     {
-        $this->putUrl($this->apiUrl . "spectacles/$idSpectacle/fixture/order", [
+        $this->putUrl($this->apiUrl . "spectacle/$idSpectacle/fixture/order", [
             "orderedIds" => $orderedIds
         ]);
     }
@@ -306,7 +306,7 @@ class ServiceApi implements IService {
 
     public function getFixtureSpectacleConfig(int $idSpectacleFixture): array
     {
-        $response = $this->getUrl($this->apiUrl . "spectacles/fixture/$idSpectacleFixture/config");
+        $response = $this->getUrl($this->apiUrl . "spectacle/fixture/$idSpectacleFixture/config");
         if ($response === false) {
             return [];
         }
@@ -325,14 +325,14 @@ class ServiceApi implements IService {
 
     public function putFixtureConfig(int $idSpectacleFixture, array $configs): void
     {
-        $this->putUrl($this->apiUrl . "spectacles/fixture/$idSpectacleFixture/config", 
+        $this->putUrl($this->apiUrl . "spectacle/fixture/$idSpectacleFixture/config", 
             ["id" => $configs['id'],
             '$type' => 'Channel'],
             );
     }
 
     public function getValuesConfigSpectacleFixture(int $idFixture): array{
-        $response = $this->getUrl($this->apiUrl . "spectacles/fixture/$idFixture/config/values");
+        $response = $this->getUrl($this->apiUrl . "spectacle/fixture/$idFixture/config/values");
         if ($response === false) {
             return [];
         }
@@ -346,7 +346,7 @@ class ServiceApi implements IService {
     // --- Séquences ---
     public function getSequencesPaginated(int $idSpectacle, int $offset, int $limit): array
     {
-        $reponse = $this->getUrl($this->apiUrl . "sequences/$idSpectacle/sequence?index=$offset&count=$limit");
+        $reponse = $this->getUrl($this->apiUrl . "sequence/$idSpectacle/sequence?index=$offset&count=$limit");
         if ($reponse === false) {
             return [];
         }
@@ -365,7 +365,7 @@ class ServiceApi implements IService {
 
     public function getCountSequences(int $idSpectacle): int
     {
-        $response = $this->getUrl($this->apiUrl . "sequences/$idSpectacle/sequence/count");
+        $response = $this->getUrl($this->apiUrl . "sequence/$idSpectacle/sequence/count");
         if ($response === false) {
             return 0;
         }
@@ -374,7 +374,7 @@ class ServiceApi implements IService {
 
     public function getSequenceById(int $idSequence)
     {
-        $reponse = $this->getUrl($this->apiUrl . "sequences/$idSequence");
+        $reponse = $this->getUrl($this->apiUrl . "sequence/$idSequence");
         if (!$reponse === false) {
             $factory = new SequenceFactory();
             $data = json_decode($reponse, true);
@@ -386,7 +386,7 @@ class ServiceApi implements IService {
 
     public function postSequence(int $idSpectacle, array $sequenceData): void
     {
-        $this->postUrl($this->apiUrl . "sequences/$idSpectacle/sequence", $sequenceData);
+        $this->postUrl($this->apiUrl . "sequence/$idSpectacle/sequence", $sequenceData);
     }
 
     public function putSequence(int $idSequence, array $sequenceData): void
@@ -396,12 +396,12 @@ class ServiceApi implements IService {
 
     public function deleteSequence(int $idSequence): void
     {
-        $this->deleteUrl($this->apiUrl . "sequences/$idSequence");
+        $this->deleteUrl($this->apiUrl . "sequence/$idSequence");
     }
 
     public function addSceneToSequence(int $idSequence, int $idScene, int $place): void
     {
-        $this->postUrl($this->apiUrl . "sequences/scene/$idSequence", [
+        $this->postUrl($this->apiUrl . "sequence/scene/$idSequence", [
             "idScene" => $idScene,
             "place" => $place
         ]);
@@ -409,11 +409,11 @@ class ServiceApi implements IService {
 
     public function removeSceneFromSequence(int $idScene): void
     {
-        $this->deleteUrl($this->apiUrl . "sequences/scene/$idScene");
+        $this->deleteUrl($this->apiUrl . "sequence/scene/$idScene");
     }
 
     public function updateSequenceOrder(int $idSequence, array $orderedIds): void {
-        $this->putUrl($this->apiUrl . "sequences/$idSequence/sequence/order", [
+        $this->putUrl($this->apiUrl . "sequence/$idSequence/sequence/order", [
             "orderedIds" => $orderedIds
         ]);
     }
@@ -421,7 +421,7 @@ class ServiceApi implements IService {
     // --- Scènes ---
     public function getScenesPaginated(int $idSpectacle, int $offset, int $count): array
     {
-        $reponse = $this->getUrl($this->apiUrl . "scenes/?id=$idSpectacle&index=$offset&count=$count");
+        $reponse = $this->getUrl($this->apiUrl . "scene/?id=$idSpectacle&index=$offset&count=$count");
         if ($reponse === false) {
             return [];
         }
@@ -440,7 +440,7 @@ class ServiceApi implements IService {
 
     public function getSceneById(int $idScene)
     {
-        $reponse = $this->getUrl($this->apiUrl . "scenes/$idScene");
+        $reponse = $this->getUrl($this->apiUrl . "scene/$idScene");
         if (!$reponse === false) {
             $factory = new SceneFactory();
             $data = json_decode($reponse, true);
@@ -453,7 +453,7 @@ class ServiceApi implements IService {
 
     public function getDetailScene(int $idScene): array
     {
-        $reponse = $this->getUrl($this->apiUrl . "scenes/$idScene/detail");
+        $reponse = $this->getUrl($this->apiUrl . "scene/$idScene/detail");
         if ($reponse === false) {
             return [];
         }
@@ -470,7 +470,7 @@ class ServiceApi implements IService {
 
     public function getCountScenes(int $idSpectacle): int
     {
-        $reponse = $this->getUrl($this->apiUrl . "scenes/$idSpectacle/scene/count");
+        $reponse = $this->getUrl($this->apiUrl . "scene/$idSpectacle/scene/count");
         if ($reponse === false) {
             return 0;
         }
@@ -479,7 +479,7 @@ class ServiceApi implements IService {
 
     public function getScenesBySequence(int $idSequence): array
     {
-        $reponse = $this->getUrl($this->apiUrl . "sequences/scene/$idSequence");
+        $reponse = $this->getUrl($this->apiUrl . "sequence/scene/$idSequence");
         if ($reponse === false) {
             return [];
         }
@@ -499,7 +499,7 @@ class ServiceApi implements IService {
     public function postScene(int $idSpectacle, array $scene): string|bool
     {
         $sceneBody = $this->constrSceneBody($scene);
-        $response = $this->postUrl($this->apiUrl . "/scenes?idSpectacle=$idSpectacle", $sceneBody);
+        $response = $this->postUrl($this->apiUrl . "/scene?idSpectacle=$idSpectacle", $sceneBody);
 
         if ($response == false || $this->lastHttpCode >= 400) {
             return false;
@@ -512,7 +512,7 @@ class ServiceApi implements IService {
     public function putScene(int $idScene, array $scene): void
     {
         $sceneBody = $this->constrSceneBody($scene);
-        $this->putUrl($this->apiUrl . "scenes/$idScene", $sceneBody);
+        $this->putUrl($this->apiUrl . "scene/$idScene", $sceneBody);
     }
 
     private function constrSceneBody(array $sceneData)
@@ -533,12 +533,12 @@ class ServiceApi implements IService {
 
     public function deleteScene(int $idScene): void
     {
-        $this->deleteUrl($this->apiUrl . "scenes/$idScene");
+        $this->deleteUrl($this->apiUrl . "scene/$idScene");
     }
 
     public function postFixtureToScene(int $idScene, int $idFixture, int $idMode): void
     {
-        $this->postUrl($this->apiUrl . "scenes/$idScene/fixture", [
+        $this->postUrl($this->apiUrl . "scene/$idScene/fixture", [
             "idFixture" => $idFixture,
             "idMode" => $idMode
         ]);
@@ -546,12 +546,12 @@ class ServiceApi implements IService {
 
     public function removeFixtureFromScene(int $idScene, int $idSpectacleFixture): void
     {
-        $this->deleteUrl($this->apiUrl . "scenes/$idScene/fixture/$idSpectacleFixture");
+        $this->deleteUrl($this->apiUrl . "scene/$idScene/fixture/$idSpectacleFixture");
     }
 
     public function updateConfig(int $idScene, array $configs): void
     {
-        $this->putUrl($this->apiUrl . "scenes/$idScene/config", [
+        $this->putUrl($this->apiUrl . "scene/$idScene/config", [
             "configs" => $configs //liste de Channel
         ]);
     }
@@ -571,7 +571,7 @@ class ServiceApi implements IService {
     }
 
     public function getValuesConfigScene(int $idScene): array{
-        $response = $this->getUrl($this->apiUrl . "scenes/$idScene/config/values");
+        $response = $this->getUrl($this->apiUrl . "scene/$idScene/config/values");
         if ($response === false) {
             return [];
         }
