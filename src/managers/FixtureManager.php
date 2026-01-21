@@ -69,7 +69,7 @@ class FixtureManager
         $fixtures = [];
         foreach($result as $res)
         {
-            $fixtures[] = [$factory->create($res), 'model' => $res['mName']];
+            $fixtures[] = [$factory->create($res), 'mode' => $res['mName']];
 
         }
         return $fixtures;

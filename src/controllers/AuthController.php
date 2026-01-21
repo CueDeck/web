@@ -115,10 +115,6 @@ class AuthController {
                     'username' => $username
                 ]);
             }
-            var_dump($_SESSION['id']);
-            var_dump($_SESSION['debug']);
-            //var_dump($_SESSION['debug2']);
-            //var_dump($_SESSION['auth_token']);
             $this->goToUserHome();
         } else {
             $dVueError[] = "Invalid email/username format.";

@@ -63,7 +63,6 @@ class ServiceApi implements IService {
             "name" => $name,
             "elements" => []
         ]);
-        var_dump($response);
 
         if ($response == false || $this->lastHttpCode >= 400) {
             return false;
@@ -87,10 +86,7 @@ class ServiceApi implements IService {
         
     public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): void
     {
-        $this->postUrl($this->apiUrl . "spectacles/$idSpectacle/fixture", [
-            "ModeId" => $idMode,
-            "address" => $address
-        ]);
+        $this->postUrl($this->apiUrl . "spectacles/$idSpectacle/fixture?idMode=$idMode&address=$address", []);
     }
 
     public function deleteFixtureFromSpectacle(int $idFixture): void
@@ -191,22 +187,24 @@ class ServiceApi implements IService {
 
     public function getFixturesBySpectacle(int $idSpectacle): array
     {
-        $reponse = $this->getUrl($this->apiUrl . "spectacles/$idSpectacle/fixture");
+        $reponse = $this->getUrl($this->apiUrl . "fixture/spectacle/$idSpectacle");
         if ($reponse === false) {
             return [];
         }
         $factory = new FixtureFactory();
         $data = json_decode($reponse, true);
         if (!empty($data)) {
-            $items = $data['items'];  
-            $fixtures = array_map(function($item) use ($factory) {
-                return $factory->create($item); 
-            }, $items);
+            
+            foreach ($data as $fixture) {
+                $fixtures[] = [$factory->create($fixture), 'mode' => $fixture['elements'][0]['name']]; 
+            } 
         } else {
             $fixtures = [];    
         }
         return $fixtures;
     }
+
+
 
     public function getFixtureNotInScene(int $idScene, int $idSpectacle): array
     {
@@ -214,16 +212,15 @@ class ServiceApi implements IService {
         if ($reponse === false) {
             return [];
         }
+        $fixtures = [];
         $factory = new FixtureFactory();
         $data = json_decode($reponse, true);
-        if (!empty($data)) {
-            $fixtures = $data['items'];  
-            foreach($fixtures as $fixture) {
-                $fixtures = [$factory->create($fixture), 'model' => ['id' => $fixture['model']['id'], 'name' => $fixture['model']['name']]]; 
+        if (!empty($data)) {  
+            foreach($data as $fixture) {
+                $fixtures[] = [$factory->create($fixture), 'mode' => $fixture['elements'][0]['name']]; 
             }
-        } else {
-            $fixtures = [];
         }
+        
         return $fixtures;
     }
 
