@@ -142,10 +142,9 @@ class ServiceSql implements IService {
         $fixtureManager->putSpectacleFixtureConfig($idSpectacleFixture, $configs);
     }
 
-    public function runFixtureTest(int $idSpectacleFixture): void
-    {
+    public function getValuesConfigSpectacleFixture(int $idFixture): array{
         $fixtureManager = new FixtureManager();
-        $fixtureManager->runFixture($idSpectacleFixture);
+        return $fixtureManager->getValuesConfigSpectacleFixture($idFixture);
     }
 
     // --- Séquences ---

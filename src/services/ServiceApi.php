@@ -334,9 +334,16 @@ class ServiceApi implements IService {
             );
     }
 
-    public function runFixtureTest(int $idSpectacleFixture): void
-    {
-        throw new \Exception("Not implemented yet");
+    public function getValuesConfigSpectacleFixture(int $idFixture): array{
+        $response = $this->getUrl($this->apiUrl . "spectacles/fixture/$idFixture/config/values");
+        if ($response === false) {
+            return [];
+        }
+        $data = json_decode($response, true);
+        if (!empty($data)) {
+            return $data;
+        }
+        return [];
     }
 
     // --- Séquences ---

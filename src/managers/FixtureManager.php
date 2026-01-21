@@ -215,21 +215,9 @@ class FixtureManager
         }
     }
 
-    public function runFixture(int $idFixture): void 
+    public function getValuesConfigSpectacleFixture(int $idFixture): array
     {
-        $host = "127.0.0.1";
-        $port = 6454;
-        $sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
-
-        $processManager = new ProcessManager();
-        $dmx_value = array_fill(0, 512, 0);
-        $configs = $this->fGateway->getValuesConfigSpectacleFixture($idFixture);
-        foreach($configs as $config)
-        {
-            $dmx_value[$config['address'] + $config['numChannel']] = (int)$config['value'];
-        }
-        $data = $processManager->buildArtNetPacket($dmx_value);
-        socket_sendto($sock, $data, strlen($data), 0, $host, $port);
-        socket_close($sock);
+        return $this->fGateway->getValuesConfigSpectacleFixture($idFixture);
     }
+
 }
