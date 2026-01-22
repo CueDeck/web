@@ -172,7 +172,7 @@ class SequenceController
             return;
         }
 
-        $scenes = $this->service->getScenesPaginated($idSpectacle, 0, PHP_INT_MAX);
+        $scenes = $this->service->getScenesPaginated($idSpectacle, 0, 1000);
 
         echo $twig->render('sequence/SequenceAddSceneForm.twig', 
         ['idSpectacle' => $idSpectacle, 'idSequence' => $idSequence, 'scenes' => $scenes, 'place' => $place]);

@@ -26,7 +26,6 @@ class SpectacleController {
         $spectacles = $this->service->getAllSpectacles($offset, $limit);
         $totalSpectacles = $this->service->getCountSpectacles();
         $totalPages = ceil($totalSpectacles / $limit);
-        //var_dump($spectacles);
 
         echo $twig->render('spectacle/SpectaclesList.twig', ['spectacles' => $spectacles, 'totalPages' => $totalPages, 'currentPage' => $page]);
     }
@@ -289,7 +288,7 @@ class SpectacleController {
             usleep(100000);
         }
 
-        $this->service->runFixtureTest($idSpectacleFixture);
+        $processManager->runFixture($idSpectacleFixture);
         
         header('Content-Type: application/json');
         echo json_encode(['status' => 'success']);

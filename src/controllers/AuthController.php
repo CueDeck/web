@@ -54,7 +54,6 @@ class AuthController {
         }
         if (!$this->service->register($username, $password, $email))
         {
-            var_dump("fail register");
             echo $twig->render('SignInForm.twig', [
                 'errors' => ["Username or email already exists."],
                 'username' => $username,

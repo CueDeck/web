@@ -345,17 +345,22 @@ class ServiceApi implements IService {
     // --- Séquences ---
     public function getSequencesPaginated(int $idSpectacle, int $offset, int $limit): array
     {
-        $reponse = $this->getUrl($this->apiUrl . "sequence/$idSpectacle/sequence?index=$offset&count=$limit");
+        $reponse = $this->getUrl($this->apiUrl . "sequence?id=$idSpectacle&index=$offset&count=$limit");
         if ($reponse === false) {
             return [];
-        }
+        } 
         $factory = new SequenceFactory();
         $data = json_decode($reponse, true);
         if (!empty($data)) {
-            $items = $data['items'];  
-            $sequences = array_map(function($item) use ($factory) {
-                return $factory->create($item); 
-            }, $items);
+            $items = $data['items'];
+            $sequences = [];
+            $place = 0;
+            foreach($items as $item){
+                $item['dateCreation'] = $item['creationDate'];
+                $item['dateLastModif'] = $item['lastModifiedDate'];
+                $item['place'] = $place++;
+                $sequences[] = $factory->create($item);
+            }
         } else {
             $sequences = [];    
         }
@@ -364,7 +369,7 @@ class ServiceApi implements IService {
 
     public function getCountSequences(int $idSpectacle): int
     {
-        $response = $this->getUrl($this->apiUrl . "sequence/$idSpectacle/sequence/count");
+        $response = $this->getUrl($this->apiUrl . "sequence/count/$idSpectacle");
         if ($response === false) {
             return 0;
         }
@@ -400,10 +405,7 @@ class ServiceApi implements IService {
 
     public function addSceneToSequence(int $idSequence, int $idScene, int $place): void
     {
-        $this->postUrl($this->apiUrl . "sequence/scene/$idSequence", [
-            "idScene" => $idScene,
-            "place" => $place
-        ]);
+        $this->postUrl($this->apiUrl . "sequence/$idSequence/scene?idScene=$idScene", []);
     }
 
     public function removeSceneFromSequence(int $idScene): void
@@ -482,14 +484,14 @@ class ServiceApi implements IService {
 
     public function getScenesBySequence(int $idSequence): array
     {
-        $reponse = $this->getUrl($this->apiUrl . "sequence/scene/$idSequence");
+        $reponse = $this->getUrl($this->apiUrl . "sequence/$idSequence");
         if ($reponse === false) {
             return [];
         }
         $factory = new SceneFactory();
         $data = json_decode($reponse, true);
         if (!empty($data)) {
-            $items = $data['items'];  
+            $items = $data['elements'];  
             $scenes = array_map(function($item) use ($factory) {
                 return $factory->create($item); 
             }, $items);
@@ -703,7 +705,6 @@ class ServiceApi implements IService {
         ];
 
         $context = stream_context_create($options);
-        var_dump($options);
         $response = file_get_contents($url, false, $context);
 
         if (isset($http_response_header)) {
@@ -722,6 +723,7 @@ class ServiceApi implements IService {
                 return $this->request($method, $url, $data, true);
             }
         }
+        var_dump($this->lastHttpCode);
 
         return $response;
     }
