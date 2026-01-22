@@ -208,7 +208,7 @@ class ServiceApi implements IService {
 
     public function getFixtureNotInScene(int $idScene, int $idSpectacle): array
     {
-        $reponse = $this->getUrl($this->apiUrl . "scene/$idScene/fixture/not-in?spectacleId=$idSpectacle");
+        $reponse = $this->getUrl($this->apiUrl . "fixture/unused?spectacleId=$idSpectacle&sceneId=$idScene");
         if ($reponse === false) {
             return [];
         }
@@ -217,10 +217,9 @@ class ServiceApi implements IService {
         $data = json_decode($reponse, true);
         if (!empty($data)) {  
             foreach($data as $fixture) {
-                $fixtures[] = [$factory->create($fixture), 'mode' => $fixture['elements'][0]['name']]; 
+                $fixtures[] = [$factory->create($fixture), 'mode' => ['id' => $fixture['elements'][0]['id'], 'name' => $fixture['elements'][0]['name']]]; 
             }
         }
-        
         return $fixtures;
     }
 
@@ -458,12 +457,16 @@ class ServiceApi implements IService {
             return [];
         }
         $data = json_decode($reponse, true);
-        if (!empty($data)) {
-            return ['value' => $data['channel']['value'],
-                    'id' => $data['channel']['id'],
-                    'type' => ChannelType::tryFrom($data['channel']['channelType']),
-                    'mName' => $data['modeName'],
-                    'fName' => $data['fixtureName']];
+        if (!empty($data['channels'])) {
+            foreach($data['channels'] as $channel) {
+                $channels[] = 
+                    ['value' => $channel['value'],
+                    'id' => $channel['channelId'],
+                    'type' => $channel['channelType'],
+                    'mName' => $channel['modeName'],
+                    'fName' => $channel['fixtureName']];
+            }
+            return $channels;
         }
         return [];
     }
@@ -538,10 +541,7 @@ class ServiceApi implements IService {
 
     public function postFixtureToScene(int $idScene, int $idFixture, int $idMode): void
     {
-        $this->postUrl($this->apiUrl . "scene/$idScene/fixture", [
-            "idFixture" => $idFixture,
-            "idMode" => $idMode
-        ]);
+        $this->postUrl($this->apiUrl . "scene/$idScene/fixtures?fixtureId=$idFixture&modeId=$idMode", []);
     }
 
     public function removeFixtureFromScene(int $idScene, int $idSpectacleFixture): void
@@ -551,9 +551,16 @@ class ServiceApi implements IService {
 
     public function updateConfig(int $idScene, array $configs): void
     {
-        $this->putUrl($this->apiUrl . "scene/$idScene/config", [
-            "configs" => $configs //liste de Channel
-        ]);
+        $content = [];
+        foreach ($configs as $key => $config) {
+            $content[] = [
+                "channelId" => (int)$key,
+                "value" => (int)$config
+            ];
+        }
+        $this->putUrl($this->apiUrl . "scene/$idScene/channels", 
+            $content
+        );
     }
 
     public function updateScene(int $idScene, array $scene)
@@ -696,6 +703,7 @@ class ServiceApi implements IService {
         ];
 
         $context = stream_context_create($options);
+        var_dump($options);
         $response = file_get_contents($url, false, $context);
 
         if (isset($http_response_header)) {
