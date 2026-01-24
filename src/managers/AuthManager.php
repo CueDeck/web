@@ -53,7 +53,6 @@ class AuthManager {
     {
         session_unset();
         session_destroy();
-        $_SESSION = [];
     }
 
     public function register(string $username, string $password, string $email): bool 

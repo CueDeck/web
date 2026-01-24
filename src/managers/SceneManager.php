@@ -100,87 +100,9 @@ class SceneManager
         $this->sceneGateway->putScene($idScene, $scene);
     }
 
-    public function runScene(int $idScene): void
+    public function getValuesConfigScene(int $idScene): array
     {
-        $host = "127.0.0.1";
-        $port = 6454;
-        $sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
-        $numberOfStep = 50;
-
-        $processManager = new ProcessManager();
-
-        $dmx_value = array_fill(0, 512, [0, false]);
-        $scene = $this->getSceneById($idScene);
-        $configs = $this->sceneGateway->getValuesConfigScene($idScene);
-        foreach($configs as $config)
-        {
-            $dmx_value[$config['address'] + $config['numChannel']] = 
-                [(int)$config['value'], (bool)$config['isTechnical']];
-        }
-
-        $sleepTime = $scene->getFadeIn() > 0 ? (int)(($scene->getFadeIn() / $numberOfStep) * 1000) : 0;
-        if ($sleepTime == 0)
-        {
-            for ($i = 0; $i < 512; $i++)
-            {
-                $dmx_value[$i] = $dmx_value[$i][0];
-            }
-            $data = $processManager->buildArtNetPacket($dmx_value);
-            socket_sendto($sock, $data, strlen($data), 0, $host, $port);
-        } else 
-        {
-            for ($step = 1; $step <= $numberOfStep; $step+=1)
-            {
-                $frame_data = array_fill(0, 512, [0, false]);
-                $ratio = $step /$numberOfStep;
-
-                for ($i = 0; $i < 512; $i++)
-                {
-                    if ($dmx_value[$i][1])
-                    {
-                        $frame_data[$i] = $dmx_value[$i][0];
-                    } else
-                    {
-                        $frame_data[$i] = $dmx_value[$i][0]  * $ratio;
-                    }
-                    
-                }
-
-                $data = $processManager->buildArtNetPacket($frame_data);
-
-                socket_sendto($sock, $data, strlen($data), 0, $host, $port);
-                usleep($sleepTime);
-            }
-        }
-        usleep($scene->getTime() * 1000000);
-
-
-        $sleepTime = $scene->getFadeOut() > 0 ? (int)(($scene->getFadeOut() / $numberOfStep) * 1000) : 0;
-        if ($sleepTime != 0)
-        {
-            for ($step = $numberOfStep; $step >= 0; $step-=1)
-            {
-                $frame_data = array_fill(0, 512, 0);
-                $ratio = $step / $numberOfStep;
-
-                for ($i = 0; $i < 512; $i++)
-                {
-                    if ($dmx_value[$i][1])
-                    {
-                        $frame_data[$i] = ($step == 0) ? 0 : $dmx_value[$i][0];
-                    } else
-                    {
-                        $frame_data[$i] = $dmx_value[$i][0]  * $ratio;
-                    }
-                }
-
-                $data = $processManager->buildArtNetPacket($frame_data);
-                socket_sendto($sock, $data, strlen($data), 0, $host, $port);
-                usleep($sleepTime);
-            }
-        }
-
-        socket_close($sock);
+        return $this->sceneGateway->getValuesConfigScene($idScene);
     }
 
 }

@@ -13,10 +13,16 @@ class ServiceSql implements IService {
 
 
     // --- Spectacles ---
-    public function getAllSpectacles(): array
+    public function getAllSpectacles(int $index, int $count): array
     {
         $spectacleManager = new SpectacleManager();
-        return $spectacleManager->getAllSpectacles();
+        return $spectacleManager->getAllSpectacles($index, $count);
+    }
+
+    public function getCountSpectacles(): int
+    {
+        $spectacleManager = new SpectacleManager();
+        return $spectacleManager->getCountSpectacles();
     }
 
     public function getSpectacleById(int $id)
@@ -136,10 +142,9 @@ class ServiceSql implements IService {
         $fixtureManager->putSpectacleFixtureConfig($idSpectacleFixture, $configs);
     }
 
-    public function runFixtureTest(int $idSpectacleFixture): void
-    {
+    public function getValuesConfigSpectacleFixture(int $idFixture): array{
         $fixtureManager = new FixtureManager();
-        $fixtureManager->runFixture($idSpectacleFixture);
+        return $fixtureManager->getValuesConfigSpectacleFixture($idFixture);
     }
 
     // --- Séquences ---
@@ -271,10 +276,9 @@ class ServiceSql implements IService {
         $sceneManager->updateScene($idScene, $scene);
     }
 
-    public function runScene(int $idScene): void
-    {
+    public function getValuesConfigScene(int $idScene): array{
         $sceneManager = new SceneManager();
-        $sceneManager->runScene($idScene);
+        return $sceneManager->getValuesConfigScene($idScene);
     }
 
 

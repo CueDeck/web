@@ -2,58 +2,109 @@
 namespace services;
 
 use entities\ChannelType;
+use factories\SpectacleFactory;
 use factories\FixtureFactory;
 use factories\ModeFactory;
+use factories\SceneFactory;
+use factories\SequenceFactory;
+use factories\ChannelFactory;
 
 class ServiceApi implements IService {
-    private $apiUrl = 'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/';
+    private $apiUrl = 'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/api/v2/';
     private ?int $lastHttpCode = null;
 
     // --- Spectacles ---
-    public function getAllSpectacles(): array
+    public function getAllSpectacles(int $index, int $count): array
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->getUrl($this->apiUrl . "spectacle?id=" . $_SESSION['id'] . "&index=$index&count=$count");
+        if ($response === false) {
+            return [];
+        }
+        $factory = new SpectacleFactory();
+        $data = json_decode($response, true);
+        if (!empty($data)) {
+            $items = $data['items'];  
+            $spectacles = array_map(function($item) use ($factory) {
+                return $factory->create($item); 
+            }, $items);
+        } else {
+            $spectacles = [];
+        }
+        return $spectacles;
+    }
+
+    public function getCountSpectacles(): int
+    {
+        $response = $this->getUrl($this->apiUrl . "spectacle/count");
+        if ($response === false) {
+            return 0;
+        }
+        return (int)$response;
     }
 
     public function getSpectacleById(int $id)
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->getUrl($this->apiUrl . "spectacle/$id");
+        if (!$response === false) {
+            $factory = new SpectacleFactory();
+            $data = json_decode($response, true);
+            if (!empty($data)) {
+                return $factory->create($data);
+            }
+        }
+        return null;
+        
     }
 
     public function postSpectacle(string $name): string|bool
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->postUrl($this->apiUrl . "spectacle?idUser=$_SESSION[id]", [
+            '$type' => "Spectacle",
+            "name" => $name,
+            "elements" => []
+        ]);
+
+        if ($response == false || $this->lastHttpCode >= 400) {
+            return false;
+        }
+
+        $data = json_decode($response, true);
+        return $data['id'] ?? false;
     }
 
     public function putSpectacle(int $id, string $name): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->putUrl($this->apiUrl . "spectacle/$id", [
+            "name" => $name
+        ]);
     }
 
     public function deleteSpectacle(int $id): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->deleteUrl($this->apiUrl . "spectacle/$id");
     }
         
     public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->postUrl($this->apiUrl . "spectacle/$idSpectacle/fixture?idMode=$idMode&address=$address", []);
     }
 
     public function deleteFixtureFromSpectacle(int $idFixture): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->deleteUrl($this->apiUrl . "spectacle/fixture/$idFixture");
     }
 
     public function updateSpectacleOrder(int $idSpectacle, array $orderedIds): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->putUrl($this->apiUrl . "spectacle/$idSpectacle/fixture/order", [
+            "orderedIds" => $orderedIds
+        ]);
     }
 
     // --- Fixtures ---
     public function getFixturePaginated(int $offset, int $limit): array
     {
-        $response = $this->getUrl($this->apiUrl . "api/v2/fixture?id=" . $_SESSION['id'] . "&index=$offset&count=$limit");
+        $response = $this->getUrl($this->apiUrl . "fixture?id=" . $_SESSION['id'] . "&index=$offset&count=$limit");
         if ($response === false) {
             return [];
         }
@@ -72,7 +123,7 @@ class ServiceApi implements IService {
 
     public function getFixtureById(int $idFixture): array
     {
-        $response = $this->getUrl($this->apiUrl . "api/v2/fixture/$idFixture");
+        $response = $this->getUrl($this->apiUrl . "fixture/$idFixture");
         if ($response === false) {
             return [];
         }
@@ -114,26 +165,20 @@ class ServiceApi implements IService {
 
     public function getAllModesByFixture(int $idFixture): array
     {
-        $response = $this->getUrl($this->apiUrl . "api/v2/fixture/$idFixture/mode");
+        $response = $this->getUrl($this->apiUrl . "fixture/$idFixture/modes");
         if ($response === false) {
             return [];
         }
-        $factory = new ModeFactory();
         $data = json_decode($response, true);
         if (!empty($data)) {
-            $items = $data['items'];  
-            $modes = array_map(function($item) use ($factory) {
-                return $factory->create($item); 
-            }, $items);
-        } else {
-            $modes = [];
+            return $data;
         }
-        return $modes;
+        return [];
     }
 
     public function getCountFixtures(): int
     {
-        $response = $this->getUrl($this->apiUrl . "api/v2/fixture/count");
+        $response = $this->getUrl($this->apiUrl . "fixture/count");
         if ($response === false) {
             return 0;
         }
@@ -142,17 +187,45 @@ class ServiceApi implements IService {
 
     public function getFixturesBySpectacle(int $idSpectacle): array
     {
-        throw new \Exception("Not implemented yet");
+        $reponse = $this->getUrl($this->apiUrl . "fixture/spectacle/$idSpectacle");
+        if ($reponse === false) {
+            return [];
+        }
+        $factory = new FixtureFactory();
+        $data = json_decode($reponse, true);
+        if (!empty($data)) {
+            
+            foreach ($data as $fixture) {
+                $fixtures[] = [$factory->create($fixture), 'mode' => $fixture['elements'][0]['name']]; 
+            } 
+        } else {
+            $fixtures = [];    
+        }
+        return $fixtures;
     }
+
+
 
     public function getFixtureNotInScene(int $idScene, int $idSpectacle): array
     {
-        throw new \Exception("Not implemented yet");
+        $reponse = $this->getUrl($this->apiUrl . "fixture/unused?spectacleId=$idSpectacle&sceneId=$idScene");
+        if ($reponse === false) {
+            return [];
+        }
+        $fixtures = [];
+        $factory = new FixtureFactory();
+        $data = json_decode($reponse, true);
+        if (!empty($data)) {  
+            foreach($data as $fixture) {
+                $fixtures[] = [$factory->create($fixture), 'mode' => ['id' => $fixture['elements'][0]['id'], 'name' => $fixture['elements'][0]['name']]]; 
+            }
+        }
+        return $fixtures;
     }
 
     public function getFixtureInScene(int $idScene): array
     {
-        $response = $this->getUrl($this->apiUrl . "api/v2/scene/$idScene/fixture");
+        $response = $this->getUrl($this->apiUrl . "scene/$idScene/fixture");
         if ($response === false) {
             return [];
         }
@@ -173,10 +246,9 @@ class ServiceApi implements IService {
     {
         
         $fixtureBody = $this->constrFixtureBody($fixtureData);
+        $response = $this->postUrl($this->apiUrl . "fixture?userId=$_SESSION[id]", $fixtureBody);
 
-        $response = $this->postUrl($this->apiUrl . "api/v2/fixture", $fixtureBody);
-
-        if ($response === false) {
+        if ($response == false || $this->lastHttpCode >= 400) {
             return false;
         }
 
@@ -188,7 +260,7 @@ class ServiceApi implements IService {
     {
         $fixtureBody = $this->constrFixtureBody($fixtureData);
 
-        $this->putUrl($this->apiUrl . "api/v2/fixture/$idFixture", $fixtureBody);
+        $this->putUrl($this->apiUrl . "fixture/$idFixture", $fixtureBody);
 
     }
 
@@ -228,221 +300,447 @@ class ServiceApi implements IService {
 
     public function deleteFixture(int $idFixture): void
     {
-        $this->deleteUrl($this->apiUrl . "api/v2/fixture/$idFixture");
+        $this->deleteUrl($this->apiUrl . "fixture/$idFixture");
     }
 
     public function getFixtureSpectacleConfig(int $idSpectacleFixture): array
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->getUrl($this->apiUrl . "spectacle/fixture/$idSpectacleFixture/config");
+        if ($response === false) {
+            return [];
+        }
+        $data = json_decode($response, true);
+        if (!empty($data)) {
+            $channelFactory = new ChannelFactory();
+            $config = [];
+            foreach($data as $channel)
+            {
+                $config[] = $channelFactory->create($channel);
+            }
+            return $config;
+        }
+        return [];
     }
 
     public function putFixtureConfig(int $idSpectacleFixture, array $configs): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->putUrl($this->apiUrl . "spectacle/fixture/$idSpectacleFixture/config", 
+            ["id" => $configs['id'],
+            '$type' => 'Channel'],
+            );
     }
 
-    public function runFixtureTest(int $idSpectacleFixture): void
-    {
-        throw new \Exception("Not implemented yet");
+    public function getValuesConfigSpectacleFixture(int $idFixture): array{
+        $response = $this->getUrl($this->apiUrl . "spectacle/fixture/$idFixture/config/values");
+        if ($response === false) {
+            return [];
+        }
+        $data = json_decode($response, true);
+        if (!empty($data)) {
+            return $data;
+        }
+        return [];
     }
 
     // --- Séquences ---
     public function getSequencesPaginated(int $idSpectacle, int $offset, int $limit): array
     {
-        throw new \Exception("Not implemented yet");
+        $reponse = $this->getUrl($this->apiUrl . "sequence?id=$idSpectacle&index=$offset&count=$limit");
+        if ($reponse === false) {
+            return [];
+        } 
+        $factory = new SequenceFactory();
+        $data = json_decode($reponse, true);
+        if (!empty($data)) {
+            $items = $data['items'];
+            $sequences = [];
+            $place = 0;
+            foreach($items as $item){
+                $item['dateCreation'] = $item['creationDate'];
+                $item['dateLastModif'] = $item['lastModifiedDate'];
+                $item['place'] = $place++;
+                $sequences[] = $factory->create($item);
+            }
+        } else {
+            $sequences = [];    
+        }
+        return $sequences;   
     }
 
     public function getCountSequences(int $idSpectacle): int
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->getUrl($this->apiUrl . "sequence/count/$idSpectacle");
+        if ($response === false) {
+            return 0;
+        }
+        return (int)$response;
     }
 
     public function getSequenceById(int $idSequence)
     {
-        throw new \Exception("Not implemented yet");
+        $reponse = $this->getUrl($this->apiUrl . "sequence/$idSequence");
+        if (!$reponse === false) {
+            $factory = new SequenceFactory();
+            $data = json_decode($reponse, true);
+            if (!empty($data)) {
+                return $factory->create($data);
+            }
+        }
     }
 
     public function postSequence(int $idSpectacle, array $sequenceData): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->postUrl($this->apiUrl . "sequence/$idSpectacle/sequence", $sequenceData);
     }
 
     public function putSequence(int $idSequence, array $sequenceData): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->putUrl($this->apiUrl . "sequence/$idSequence", $sequenceData);
     }
 
     public function deleteSequence(int $idSequence): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->deleteUrl($this->apiUrl . "sequence/$idSequence");
     }
 
     public function addSceneToSequence(int $idSequence, int $idScene, int $place): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->postUrl($this->apiUrl . "sequence/$idSequence/scene?idScene=$idScene", []);
     }
 
     public function removeSceneFromSequence(int $idScene): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->deleteUrl($this->apiUrl . "sequence/scene/$idScene");
     }
 
     public function updateSequenceOrder(int $idSequence, array $orderedIds): void {
-        throw new \Exception("Not implemented yet");
+        $this->putUrl($this->apiUrl . "sequence/$idSequence/sequence/order", [
+            "orderedIds" => $orderedIds
+        ]);
     }
 
     // --- Scènes ---
-    public function getScenesPaginated(int $idSpectacle, int $offset, int $limit): array
+    public function getScenesPaginated(int $idSpectacle, int $offset, int $count): array
     {
-        throw new \Exception("Not implemented yet");
+        $reponse = $this->getUrl($this->apiUrl . "scene/?id=$idSpectacle&index=$offset&count=$count");
+        if ($reponse === false) {
+            return [];
+        }
+        $factory = new SceneFactory();
+        $data = json_decode($reponse, true);
+        if (!empty($data)) {
+            $items = $data['items'];  
+            $scenes = array_map(function($item) use ($factory) {
+                return $factory->create($item); 
+            }, $items);
+        } else {
+            $scenes = [];    
+        }
+        return $scenes;
     }
 
     public function getSceneById(int $idScene)
     {
-        throw new \Exception("Not implemented yet");
+        $reponse = $this->getUrl($this->apiUrl . "scene/$idScene");
+        if (!$reponse === false) {
+            $factory = new SceneFactory();
+            $data = json_decode($reponse, true);
+            if (!empty($data)) {
+                return ($factory->create($data));
+            }
+        }
+        return null;
     }
 
     public function getDetailScene(int $idScene): array
     {
-        throw new \Exception("Not implemented yet");
+        $reponse = $this->getUrl($this->apiUrl . "scene/$idScene/detail");
+        if ($reponse === false) {
+            return [];
+        }
+        $data = json_decode($reponse, true);
+        if (!empty($data['channels'])) {
+            foreach($data['channels'] as $channel) {
+                $channels[] = 
+                    ['value' => $channel['value'],
+                    'id' => $channel['channelId'],
+                    'type' => $channel['channelType'],
+                    'mName' => $channel['modeName'],
+                    'fName' => $channel['fixtureName']];
+            }
+            return $channels;
+        }
+        return [];
     }
 
     public function getCountScenes(int $idSpectacle): int
     {
-        throw new \Exception("Not implemented yet");
+        $reponse = $this->getUrl($this->apiUrl . "scene/$idSpectacle/scene/count");
+        if ($reponse === false) {
+            return 0;
+        }
+        return (int)$reponse;
     }
 
     public function getScenesBySequence(int $idSequence): array
     {
-        throw new \Exception("Not implemented yet");
+        $reponse = $this->getUrl($this->apiUrl . "sequence/$idSequence");
+        if ($reponse === false) {
+            return [];
+        }
+        $factory = new SceneFactory();
+        $data = json_decode($reponse, true);
+        if (!empty($data)) {
+            $items = $data['elements'];  
+            $scenes = array_map(function($item) use ($factory) {
+                return $factory->create($item); 
+            }, $items);
+        } else {
+            $scenes = [];    
+        }
+        return $scenes;
     }
 
     public function postScene(int $idSpectacle, array $scene): string|bool
     {
-        throw new \Exception("Not implemented yet");
+        $sceneBody = $this->constrSceneBody($scene);
+        $response = $this->postUrl($this->apiUrl . "/scene?idSpectacle=$idSpectacle", $sceneBody);
+
+        if ($response == false || $this->lastHttpCode >= 400) {
+            return false;
+        }
+
+        $data = json_decode($response, true);
+        return $data['id'] ?? false;
     }
 
     public function putScene(int $idScene, array $scene): void
     {
-        throw new \Exception("Not implemented yet");
+        $sceneBody = $this->constrSceneBody($scene);
+        $this->putUrl($this->apiUrl . "scene/$idScene", $sceneBody);
+    }
+
+    private function constrSceneBody(array $sceneData)
+    {
+        $sceneBody = [
+            "id" => 0,
+            '$type' => "scene",
+            "name" => $sceneData["name"],
+            "elements" => [],
+            "time" => $sceneData["time"],
+            "fadeIn" => $sceneData["fadeIn"],
+            "fadeOut" => $sceneData["fadeOut"],
+            "intensity" => $sceneData["intensity"],
+            "date" => $sceneData["date"]
+        ];
+        return $sceneBody;        
     }
 
     public function deleteScene(int $idScene): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->deleteUrl($this->apiUrl . "scene/$idScene");
     }
 
     public function postFixtureToScene(int $idScene, int $idFixture, int $idMode): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->postUrl($this->apiUrl . "scene/$idScene/fixtures?fixtureId=$idFixture&modeId=$idMode", []);
     }
 
     public function removeFixtureFromScene(int $idScene, int $idSpectacleFixture): void
     {
-        throw new \Exception("Not implemented yet");
+        $this->deleteUrl($this->apiUrl . "scene/$idScene/fixture/$idSpectacleFixture");
     }
 
     public function updateConfig(int $idScene, array $configs): void
     {
-        throw new \Exception("Not implemented yet");
+        $content = [];
+        foreach ($configs as $key => $config) {
+            $content[] = [
+                "channelId" => (int)$key,
+                "value" => (int)$config
+            ];
+        }
+        $this->putUrl($this->apiUrl . "scene/$idScene/channels", 
+            $content
+        );
     }
 
     public function updateScene(int $idScene, array $scene)
     {
-        throw new \Exception("Not implemented yet");
+        $this->putScene($idScene, [
+            "id" => $idScene,
+            '$type' => "scene",
+            "name" => $scene["name"],
+            "time" => $scene["time"],
+            "fadeIn" => $scene["fadeIn"],
+            "fadeOut" => $scene["fadeOut"],
+            "intensity" => $scene["intensity"],
+            "date" => $scene["date"]
+        ]);
     }
 
-    public function runScene(int $idScene): void
-    {
-        throw new \Exception("Not implemented yet");
+    public function getValuesConfigScene(int $idScene): array{
+        $response = $this->getUrl($this->apiUrl . "scene/$idScene/config/values");
+        if ($response === false) {
+            return [];
+        }
+        $data = json_decode($response, true);
+        if (!empty($data)) {
+            return $data;
+        }
+        return [];
     }
+
 
 
     // --- Authentification ---
     public function logInByEmail(string $email, string $password): bool
     {
-        throw new \Exception("Not implemented yet");
+        $response = $this->postUrl($this->apiUrl . "auth/login", [
+            "email" => $email,
+            "password" => $password
+            ]);
+        if ($response !== false && $this->lastHttpCode === 200) {
+            $data = json_decode($response, true);
+            if (isset($data['accessToken'])) {
+                $token = $data['accessToken'];
+                $_SESSION['auth_token'] = $token;
+                $_SESSION['refresh_token'] = $data['refreshToken'];
+
+                $urlMe = $this->apiUrl . "auth/me/";
+                
+                $opts = [
+                    "http" => [
+                        "method" => "GET",
+                        "header" => "Authorization: Bearer " . trim($token) . "\r\n" .
+                                    "Accept: application/json\r\n",
+                        "ignore_errors" => true,
+                        "follow_location" => false
+                    ]
+                ];
+                $context = stream_context_create($opts);
+                $meResponse = file_get_contents($urlMe, false, $context);
+
+                $_SESSION['id'] = "pas auth me";
+                $_SESSION['debug'] = $http_response_header;
+
+                if ($meResponse !== false && $this->lastHttpCode === 200) {
+                    $meData = json_decode($meResponse, true);
+                    $_SESSION['id'] = $meData['id'];
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public function logInByUsername(string $username, string $password): bool {
         throw new \Exception("Not implemented yet");
     }
 
+    private function refresh(): bool
+    {
+        if (!isset($_SESSION['refresh_token'])) return false;
+
+        $response = $this->request(
+            "POST",
+            $this->apiUrl . "auth/refresh", [
+            "refreshToken" => $_SESSION['refresh_token']],
+            true);
+
+        if ($response !== false && $this->lastHttpCode === 200)
+        {
+            $data = json_decode($response, true);
+            $_SESSION['auth_token'] = $data['accessToken'] ?? null;
+            if (isset($data['refreshToken']))
+            {
+                $_SESSION['refresh_token'] = $data['refreshToken'];
+            }
+            return true;
+        }
+        return false;
+    }
+
     public function register(string $username, string $password, string $email): bool {
         $response = $this->postUrl($this->apiUrl . "auth/register", [
-            "username" => $username,
+            "email" => $email,
             "password" => $password,
-            "email" => $email
+            "username" => $username,
         ]);
     
         return $response !== false && ($this->lastHttpCode === 200 || $this->lastHttpCode === 201);
     }
 
     public function logout(): void {
-        throw new \Exception("Not implemented yet");
+        $this->lastHttpCode = null;
+        session_unset();
+        session_destroy();
     }
 
-    private function getUrl(string $url) {
-        $options = [
-            "http" => [
-                "method" => "GET",
-                "header" => "Accept: application/json\r\n" .
-                            "Content-Type: application/json\r\n",
-                "ignore_errors" => true // Permet de récupérer le corps même si l'erreur est 404 ou 500
-            ]
+    private function request(string $method, string $url, ?array $data = null, bool $retry = false, ?string $token = null) {
+        $jsonPayload = $data ? json_encode($data) : null;
+        
+        $headers = [
+            "Accept: application/json",
+            "Content-Type: application/json",
         ];
-        $context = stream_context_create($options);
-        return file_get_contents($url, false, $context);
-    }
 
-    private function postUrl(string $url, array $data) {
-        $jsonPayload = json_encode($data);
+        if ($jsonPayload) {
+            $headers[] = "Content-Length: " . strlen($jsonPayload);
+        }
+
+        $activeToken = $token ?? ($_SESSION['auth_token'] ?? null);
+
+        if ($activeToken) {
+            $headers[] = "Authorization: Bearer " . trim($activeToken);
+        }
+
         $options = [
             "http" => [
-                "method" => "POST",
-                "header" => "Accept: application/json\r\n" .
-                            "Content-Type: application/json\r\n".
-                            "Content-Length: " . strlen($jsonPayload) . "\r\n",
-                "content" => $jsonPayload  ,
-                "ignore_errors" => true 
+                "method" => $method,
+                "header" => implode("\r\n", $headers),
+                "content" => $jsonPayload,
+                "ignore_errors" => true,
             ]
         ];
+
         $context = stream_context_create($options);
-        $reponse = file_get_contents($url, false, $context);
+        $response = file_get_contents($url, false, $context);
 
         if (isset($http_response_header)) {
             preg_match('{HTTP\/\S*\s(\d{3})}', $http_response_header[0], $matches);
             $this->lastHttpCode = (int)$matches[1];
+            foreach ($http_response_header as $header) {
+                if (stripos($header, 'Location:') === 0) {
+                    echo "Redirection vers : " . $header;
+                }
+            }
         }
-        return $reponse;
+    
+
+        if ($this->lastHttpCode === 401 && !$retry && isset($_SESSION['refresh_token'])) {
+            if ($this->refresh()) {
+                return $this->request($method, $url, $data, true);
+            }
+        }
+        var_dump($this->lastHttpCode);
+
+        return $response;
+    }
+
+    private function getUrl(string $url) {
+        return $this->request("GET", $url);
+    }
+
+    private function postUrl(string $url, array $data) {
+        return $this->request("POST", $url, $data);
     }
 
     private function putUrl(string $url, array $data) {
-        $jsonPayload = json_encode($data);
-        $options = [
-            "http" => [
-                "method" => "PUT",
-                "header" => "Accept: application/json\r\n" .
-                            "Content-Type: application/json\r\n".
-                            "Content-Length: " . strlen($jsonPayload) . "\r\n",
-                "content" => $jsonPayload  ,
-                "ignore_errors" => true 
-            ]
-        ];
-        $context = stream_context_create($options);
-        return file_get_contents($url, false, $context);
+        return $this->request("PUT", $url, $data);
     }
 
     private function deleteUrl(string $url) {
-        $options = [
-            "http" => [
-                "method" => "DELETE",
-                "header" => "Accept: application/json\r\n" .
-                            "Content-Type: application/json\r\n",
-                "ignore_errors" => true 
-            ]
-        ];
-        $context = stream_context_create($options);
-        return file_get_contents($url, false, $context);
+        return $this->request("DELETE", $url);
     }
 }

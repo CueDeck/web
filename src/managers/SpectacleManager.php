@@ -29,15 +29,20 @@ class SpectacleManager
         $this->factory = new SpectacleFactory();
     }
 
-    public function getAllSpectacles(): array
+    public function getAllSpectacles(int $index, int $count): array
     {
-        $results = $this->spectacleGateway->getAllSpectacles($_SESSION['id']);
+        $results = $this->spectacleGateway->getAllSpectacles($_SESSION['id'], $index, $count);
         $spectacles = [];
         foreach($results as $result)
         {
             $spectacles[] = $this->factory->create($result);
         }
         return $spectacles;
+    }
+
+    public function getCountSpectacles(): int
+    {
+        return $this->spectacleGateway->getCount($_SESSION['id'], 0, PHP_INT_MAX);
     }
 
     public function getSpectacleById(int $idSpectacle)

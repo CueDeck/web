@@ -1,10 +1,21 @@
 <?php
 namespace managers;
 
+use services\IService;
+use services\ServiceApi;
+
 class ProcessManager
 {
+    private IService $service;
+    private string $host = "127.0.0.1";
+
+    public function __construct() {
+        $this->service = new ServiceApi();
+        // $this->service = new ServiceSql();
+    }
+
     public function isRunning($pid)
-{
+    {
         if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN')
         {
             $out = [];
@@ -86,4 +97,101 @@ class ProcessManager
         
         $this->runInBackground($command);
     }
+
+    public function runScene(int $idScene): void
+    {
+        $host = $this->host;
+        $port = 6454;
+        $sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
+        $numberOfStep = 50;
+
+        $dmx_value = array_fill(0, 512, [0, false]);
+        $scene = $this->service->getSceneById($idScene);
+        $configs = $this->service->getValuesConfigScene($idScene);
+        foreach($configs as $config)
+        {
+            $dmx_value[$config['address'] + $config['numChannel']] = 
+                [(int)$config['value'], (bool)$config['isTechnical']];
+        }
+
+        $sleepTime = $scene->getFadeIn() > 0 ? (int)(($scene->getFadeIn() / $numberOfStep) * 1000) : 0;
+        if ($sleepTime == 0)
+        {
+            for ($i = 0; $i < 512; $i++)
+            {
+                $dmx_value[$i] = $dmx_value[$i][0];
+            }
+            $data = $this->buildArtNetPacket($dmx_value);
+            socket_sendto($sock, $data, strlen($data), 0, $host, $port);
+        } else 
+        {
+            for ($step = 1; $step <= $numberOfStep; $step+=1)
+            {
+                $frame_data = array_fill(0, 512, [0, false]);
+                $ratio = $step /$numberOfStep;
+
+                for ($i = 0; $i < 512; $i++)
+                {
+                    if ($dmx_value[$i][1])
+                    {
+                        $frame_data[$i] = $dmx_value[$i][0];
+                    } else
+                    {
+                        $frame_data[$i] = $dmx_value[$i][0]  * $ratio;
+                    }
+                    
+                }
+
+                $data = $this->buildArtNetPacket($frame_data);
+
+                socket_sendto($sock, $data, strlen($data), 0, $host, $port);
+                usleep($sleepTime);
+            }
+        }
+        usleep($scene->getTime() * 1000000);
+
+
+        $sleepTime = $scene->getFadeOut() > 0 ? (int)(($scene->getFadeOut() / $numberOfStep) * 1000) : 0;
+        if ($sleepTime != 0)
+        {
+            for ($step = $numberOfStep; $step >= 0; $step-=1)
+            {
+                $frame_data = array_fill(0, 512, 0);
+                $ratio = $step / $numberOfStep;
+
+                for ($i = 0; $i < 512; $i++)
+                {
+                    if ($dmx_value[$i][1])
+                    {
+                        $frame_data[$i] = ($step == 0) ? 0 : $dmx_value[$i][0];
+                    } else
+                    {
+                        $frame_data[$i] = $dmx_value[$i][0]  * $ratio;
+                    }
+                }
+
+                $data = $this->buildArtNetPacket($frame_data);
+                socket_sendto($sock, $data, strlen($data), 0, $host, $port);
+                usleep($sleepTime);
+            }
+        }
+        socket_close($sock);
+    }
+
+    public function runFixture(int $idFixture): void 
+    {
+        $host = $this->host;
+        $port = 6454;
+        $sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
+        $dmx_value = array_fill(0, 512, 0);
+        $configs = $this->service->getValuesConfigSpectacleFixture($idFixture);
+        foreach($configs as $config)
+        {
+            $dmx_value[$config['address'] + $config['numChannel']] = (int)$config['value'];
+        }
+        $data = $this->buildArtNetPacket($dmx_value);
+        socket_sendto($sock, $data, strlen($data), 0, $host, $port);
+        socket_close($sock);
+    }
+
 }
