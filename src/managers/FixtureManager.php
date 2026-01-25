@@ -195,7 +195,7 @@ class FixtureManager
         $this->fGateway->deleteFixture($idFixture);
     }
 
-    public function getSpectacleFixtureCongig(int $idSpectacleFixture) : array
+    public function getSpectacleFixtureConfig(int $idSpectacleFixture) : array
     {
         $result = $this->cGateway->getSpectacleFixtureConfig($idSpectacleFixture);
         $channelFactory = new ChannelFactory();
