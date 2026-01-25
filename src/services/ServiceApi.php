@@ -1,6 +1,7 @@
 <?php
 namespace services;
 
+use entities\Channel;
 use entities\ChannelType;
 use factories\SpectacleFactory;
 use factories\FixtureFactory;
@@ -305,21 +306,21 @@ class ServiceApi implements IService {
 
     public function getFixtureSpectacleConfig(int $idSpectacleFixture): array
     {
-        $response = $this->getUrl($this->apiUrl . "spectacle/fixture/$idSpectacleFixture/config");
-        if ($response === false) {
-            return [];
+        $response = $this->getValuesConfigSpectacleFixture($idSpectacleFixture);
+        $channels = [];
+        $factory = new ChannelFactory();
+        foreach ($response as $channel) {
+            $channels[] = $factory->create([
+                'id' => $channel['channelId'],
+                'address' => $channel['address'],
+                'numChannel' => $channel['numChannel'],
+                'isTechnical' => $channel['isTechnical'],
+                'type' => $channel['channelType']
+            ]);
         }
-        $data = json_decode($response, true);
-        if (!empty($data)) {
-            $channelFactory = new ChannelFactory();
-            $config = [];
-            foreach($data as $channel)
-            {
-                $config[] = $channelFactory->create($channel);
-            }
-            return $config;
-        }
-        return [];
+        
+        
+        return $channels;
     }
 
     public function putFixtureConfig(int $idSpectacleFixture, array $configs): void
@@ -331,7 +332,7 @@ class ServiceApi implements IService {
     }
 
     public function getValuesConfigSpectacleFixture(int $idFixture): array{
-        $response = $this->getUrl($this->apiUrl . "spectacle/fixture/$idFixture/config/values");
+        $response = $this->getUrl($this->apiUrl . "fixture/$idFixture/configurations");
         if ($response === false) {
             return [];
         }
@@ -462,12 +463,17 @@ class ServiceApi implements IService {
         if (!empty($data['channels'])) {
             foreach($data['channels'] as $channel) {
                 $channels[] = 
-                    ['value' => $channel['value'],
+                    ['value' => $channel['value'],  
                     'id' => $channel['channelId'],
                     'type' => $channel['channelType'],
                     'mName' => $channel['modeName'],
-                    'fName' => $channel['fixtureName']];
+                    'fName' => $channel['fixtureName'],
+                    'numChannel' => $channel['numChannel'],
+                    'address' => $channel['address'],
+                    'isTechnical' => $channel['isTechnical']
+                    ];
             }
+            var_dump($channels);
             return $channels;
         }
         return [];
@@ -580,13 +586,18 @@ class ServiceApi implements IService {
     }
 
     public function getValuesConfigScene(int $idScene): array{
-        $response = $this->getUrl($this->apiUrl . "scene/$idScene/config/values");
-        if ($response === false) {
-            return [];
-        }
-        $data = json_decode($response, true);
-        if (!empty($data)) {
-            return $data;
+        $response = $this->getDetailScene($idScene);
+        if (!empty($response)) {
+            $values = [];
+            foreach($response as $channel) {
+                $values[] = 
+                    ['address' => $channel['address'],
+                    'numChannel' => $channel['numChannel'],
+                    'value' => $channel['value'],
+                    'isTechnical' => $channel['isTechnical']
+                    ];
+            }
+            return $values;
         }
         return [];
     }
@@ -685,6 +696,9 @@ class ServiceApi implements IService {
             "Content-Type: application/json",
         ];
 
+        // LOG: Afficher la requête
+        error_log("[API] $method " . $url);
+
         if ($jsonPayload) {
             $headers[] = "Content-Length: " . strlen($jsonPayload);
         }
@@ -693,8 +707,42 @@ class ServiceApi implements IService {
 
         if ($activeToken) {
             $headers[] = "Authorization: Bearer " . trim($activeToken);
+            error_log("[API] Token present: YES");
+        } else {
+            error_log("[API] Token present: NO");
         }
 
+        // Utiliser cURL pour une meilleure gestion HTTPS
+        if (extension_loaded('curl')) {
+            error_log("[API] Using cURL");
+            $ch = curl_init($url);
+            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_HEADER, true);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+            
+            if ($jsonPayload) {
+                curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonPayload);
+            }
+            
+            $response = curl_exec($ch);
+            $this->lastHttpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $header_size = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+            $curlError = curl_error($ch);
+            
+            error_log("[API] Response Code: " . $this->lastHttpCode);
+            if ($curlError) {
+                error_log("[API] cURL Error: " . $curlError);
+            }
+            
+            // Séparer les headers de la réponse
+            return substr($response, $header_size);
+        }
+
+        // Fallback sur file_get_contents
+        error_log("[API] Using file_get_contents (fallback)");
         $options = [
             "http" => [
                 "method" => $method,
@@ -705,25 +753,34 @@ class ServiceApi implements IService {
         ];
 
         $context = stream_context_create($options);
-        $response = file_get_contents($url, false, $context);
+        error_log("[API] Attempting request to: " . $url);
+        $response = @file_get_contents($url, false, $context);
+
+        if ($response === false) {
+            error_log("[API] file_get_contents returned FALSE");
+            $error = error_get_last();
+            if ($error) {
+                error_log("[API] Last error: " . $error['message']);
+            }
+        } else {
+            error_log("[API] file_get_contents returned data: " . strlen($response) . " bytes");
+        }
 
         if (isset($http_response_header)) {
+            error_log("[API] HTTP Headers received");
             preg_match('{HTTP\/\S*\s(\d{3})}', $http_response_header[0], $matches);
-            $this->lastHttpCode = (int)$matches[1];
-            foreach ($http_response_header as $header) {
-                if (stripos($header, 'Location:') === 0) {
-                    echo "Redirection vers : " . $header;
-                }
-            }
+            $this->lastHttpCode = (int)($matches[1] ?? 0);
+            error_log("[API] Response Code: " . $this->lastHttpCode);
+        } else {
+            error_log("[API] No HTTP headers available");
+            $this->lastHttpCode = null;
         }
-    
 
         if ($this->lastHttpCode === 401 && !$retry && isset($_SESSION['refresh_token'])) {
             if ($this->refresh()) {
                 return $this->request($method, $url, $data, true);
             }
         }
-        var_dump($this->lastHttpCode);
 
         return $response;
     }

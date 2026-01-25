@@ -141,6 +141,7 @@ class SceneController
         }
 
         $detailScene = $this->service->getDetailScene($idScene);
+        var_dump($detailScene);
         echo $twig->render('scene/SceneDetail.twig', ['detailScene' => $detailScene, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }
 
@@ -289,7 +290,6 @@ class SceneController
             // On attend un court instant pour libérer le port socket si nécessaire
             usleep(100000);
         }
-
         $processManager->luch('RunScene.php', $idScene);
         
         header('Content-Type: application/json');

@@ -18,7 +18,7 @@ class SpectacleGateway extends Gateway
     {
         $query = "SELECT * FROM Spectacle s
         JOIN UserSpectacle us ON s.id = us.idSpectacle and us.idUser = :idUser
-        LIMIT :index, OffSET :count";
+        LIMIT :count OFFSET :index";
         $this->co->executeQuery($query, [':idUser' => [$idUser, PDO::PARAM_INT],
                                          ':index' => [$index, PDO::PARAM_INT],
                                          ':count' => [$count, PDO::PARAM_INT]]);

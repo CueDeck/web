@@ -12,6 +12,7 @@ class SceneFactory implements IFactory
         $object['fadeOut'] = $object['fadeOut'] ?? 0;
         $object['intensity'] = $object['intensity'] ?? 255;
         $object['date'] = $object['date'] ?? date('Y-m-d');
+        $object['elements'] = $object['elements'] ?? [];
         return new Scene($object);
     }
 }

@@ -3,26 +3,34 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use managers\SceneManager;
-use managers\SequenceManager;
-use managers\SpectacleManager;
+use managers\ProcessManager;
+use services\ServiceApi;
 
 $threadPidFile = __DIR__ . '/thread.pid';
 
 file_put_contents($threadPidFile, getmypid());
-$sceneManager = new SceneManager();
-$sequencesManager = new SequenceManager();
-$spectacleManager = new SpectacleManager();
-$sequencesData = $sequencesManager->getPaginated($argv[1], 0, PHP_INT_MAX);
+
+// Récupérer le token d'authentification passé en paramètre
+$authToken = $argv[2] ?? null;
+
+// Reconstituer la session avec le token
+if ($authToken) {
+    session_start();
+    $_SESSION['auth_token'] = $authToken;
+}
+
+$manager = new ProcessManager();
+$service = new ServiceApi();
+$sequencesData = $service->getSequencesPaginated($argv[1], 0, 1000);
 try {
     foreach ($sequencesData as $sequence) {
         
-        $sceneData = $sequencesManager->getBySequenceId($sequence->getId());
+        $sceneData = $service->getScenesBySequence($sequence->getId());
         foreach ($sceneData as $scene) {
             // vérifier si on doit s'arrêter
             if (!file_exists($threadPidFile)) {break 2; }
 
-            $sceneManager->runScene($scene->getId());
+            $manager->runScene($scene->getId());
         }
     }
 } finally {

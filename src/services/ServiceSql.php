@@ -133,7 +133,7 @@ class ServiceSql implements IService {
     public function getFixtureSpectacleConfig(int $idSpectacleFixture): array
     {
         $fixtureManager = new FixtureManager();
-        return $fixtureManager->getSpectacleFixtureCongig($idSpectacleFixture);
+        return $fixtureManager->getSpectacleFixtureConfig($idSpectacleFixture);
     }
 
     public function putFixtureConfig(int $idSpectacleFixture, array $configs): void

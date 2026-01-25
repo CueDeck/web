@@ -91,8 +91,12 @@ class ProcessManager
         $workerPath = realpath(__DIR__ . "/../threads/" . $programme);
         $logPath = dirname($workerPath) . DIRECTORY_SEPARATOR . "error.log";
 
-        $command = $phpExec . " -d extension_dir=\"" . $extDir . "\"" . " -d extension=pdo_mysql "
-         . escapeshellarg($workerPath) . " " . escapeshellarg($id) . " > " 
+        // Passer le token d'authentification en variable d'environnement
+        $authToken = $_SESSION['auth_token'] ?? '';
+        
+        $command = $phpExec . " -d extension_dir=\"" . $extDir . "\"" 
+         . " -d extension=pdo_mysql -d extension=openssl -d extension=curl "
+         . escapeshellarg($workerPath) . " " . escapeshellarg($id) . " " . escapeshellarg($authToken) . " > " 
          . escapeshellarg($logPath) . " 2>&1";
         
         $this->runInBackground($command);
@@ -100,6 +104,8 @@ class ProcessManager
 
     public function runScene(int $idScene): void
     {
+        error_log("[ProcessManager] Starting runScene with ID: $idScene");
+        
         $host = $this->host;
         $port = 6454;
         $sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
@@ -107,6 +113,12 @@ class ProcessManager
 
         $dmx_value = array_fill(0, 512, [0, false]);
         $scene = $this->service->getSceneById($idScene);
+        
+        if ($scene === null) {
+            error_log("[ProcessManager] ERROR: Scene with ID $idScene not found or API is unreachable");
+            throw new \Exception("Scene with ID $idScene not found or API is unreachable");
+        }
+        
         $configs = $this->service->getValuesConfigScene($idScene);
         foreach($configs as $config)
         {
