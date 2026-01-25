@@ -270,7 +270,7 @@ class ServiceApi implements IService {
             "id" => 0,
             '$type' => "fixture",
             "name" => $fixtureData["name"],
-            "elements" => [],
+            "elements" => $fixtureData["modes"] ?? [],
             "manufacturer" => $fixtureData["manufacturer"],
             "reference" => $fixtureData["reference"],
             "address" => 0
@@ -391,7 +391,7 @@ class ServiceApi implements IService {
 
     public function postSequence(int $idSpectacle, array $sequenceData): void
     {
-        $this->postUrl($this->apiUrl . "sequence/$idSpectacle/sequence", $sequenceData);
+        $this->postUrl($this->apiUrl . "sequence?idSpectacle=$idSpectacle", $sequenceData);
     }
 
     public function putSequence(int $idSequence, array $sequenceData): void
@@ -415,7 +415,7 @@ class ServiceApi implements IService {
     }
 
     public function updateSequenceOrder(int $idSequence, array $orderedIds): void {
-        $this->putUrl($this->apiUrl . "sequence/$idSequence/sequence/order", [
+        $this->putUrl($this->apiUrl . "sequence/$idSequence/reorder", [
             "orderedIds" => $orderedIds
         ]);
     }
@@ -481,7 +481,7 @@ class ServiceApi implements IService {
 
     public function getCountScenes(int $idSpectacle): int
     {
-        $reponse = $this->getUrl($this->apiUrl . "scene/$idSpectacle/scene/count");
+        $reponse = $this->getUrl($this->apiUrl . "scene/count?spectacleId=$idSpectacle");
         if ($reponse === false) {
             return 0;
         }
@@ -490,19 +490,18 @@ class ServiceApi implements IService {
 
     public function getScenesBySequence(int $idSequence): array
     {
-        $reponse = $this->getUrl($this->apiUrl . "sequence/$idSequence");
+        $reponse = $this->getUrl($this->apiUrl . "scene/sequence/$idSequence");
         if ($reponse === false) {
             return [];
         }
         $factory = new SceneFactory();
         $data = json_decode($reponse, true);
-        if (!empty($data)) {
-            $items = $data['elements'];  
-            $scenes = array_map(function($item) use ($factory) {
-                return $factory->create($item); 
-            }, $items);
-        } else {
-            $scenes = [];    
+        $scenes = [];
+        var_dump($data);
+        if (!empty($data["items"])) {
+            foreach ($data["items"] as $scene) {
+                $scenes[$scene["idSequenceScene"]] = $factory->create($scene["scene"]);
+            }
         }
         return $scenes;
     }
@@ -690,6 +689,7 @@ class ServiceApi implements IService {
 
     private function request(string $method, string $url, ?array $data = null, bool $retry = false, ?string $token = null) {
         $jsonPayload = $data ? json_encode($data) : null;
+        var_dump($jsonPayload);
         
         $headers = [
             "Accept: application/json",
@@ -736,6 +736,7 @@ class ServiceApi implements IService {
             if ($curlError) {
                 error_log("[API] cURL Error: " . $curlError);
             }
+            var_dump($this->lastHttpCode);
             
             // Séparer les headers de la réponse
             return substr($response, $header_size);
