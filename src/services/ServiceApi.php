@@ -743,7 +743,6 @@ class ServiceApi implements IService {
             if ($curlError) {
                 error_log("[API] cURL Error: " . $curlError);
             }
-            var_dump($this->lastHttpCode);
             
             // Séparer les headers de la réponse
             return substr($response, $header_size);

@@ -238,7 +238,6 @@ class SpectacleController {
         }
 
         $fixtureConfig = $this->service->getFixtureSpectacleConfig($idFixture);
-        var_dump($fixtureConfig);
 
         echo $twig->render('fixture/SpectacleFixtureConfig.twig',
          ['fixtureConfig' => $fixtureConfig, 'idSpectacle' => $idSpectacle, 'idFixture' => $idFixture]);

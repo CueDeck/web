@@ -115,7 +115,6 @@ class AuthController {
                 ]);
                 return;
             }
-            var_dump("avant rediretion");
             $this->goToUserHome();
         } else {
             $dVueError[] = "Invalid email/username format.";
