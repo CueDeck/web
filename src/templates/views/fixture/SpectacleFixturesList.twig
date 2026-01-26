@@ -24,7 +24,7 @@
                         <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/change/showSpectacleFixtureConfig/{{ fixture[0].getId() }}" class="h-7 w-7 flex items-center justify-center rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 transition-colors" title="Config">
                             <span class="text-base">⚙️</span>
                         </a>
-                        <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/change/deleteFixture/{{ fixture[0].getId() }}" class="h-7 w-7 flex items-center justify-center rounded hover:bg-red-500/10 dark:hover:bg-red-900/50 hover:text-red-500 dark:hover:text-red-400 text-slate-400 transition-colors" title="Supprimer">
+                        <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/change/deleteFixture/{{ fixture[0].getId() }}" class="h-7 w-7 flex items-center justify-center rounded hover:bg-red-500/10 dark:hover:bg-red-900/50 hover:text-red-500 dark:hover:text-red-400 text-slate-400 transition-colors" title="Delete">
                             <span class="text-base">🗑️</span>
                         </a>
                         <button type="button" id="btn-play-fixture" data-fixture-id="{{ fixture[0].getId() }}" data-url="{{ path }}/user/spectacle/{{ idSpectacle }}/fixture/change/runFixtureTest/{{ fixture[0].getId() }}" class="h-7 w-7 flex items-center justify-center rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 transition-colors" title="Test">
@@ -35,7 +35,7 @@
 
                 <div>
                     <h3 class="font-bold text-slate-800 dark:text-white truncate text-lg" title="{{ fixture[0].getName() }}">{{ fixture[0].getName() }}</h3>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-3"> Adresse : {{ fixture[0].getAddress() }}</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-3"> Address : {{ fixture[0].getAddress() }}</p>
                     <span class="font-mono text-xs bg-slate-100 dark:bg-black/30 px-2 py-1 rounded border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 inline-block">
                         Mode : {{ fixture['mode'] }}
                     </span>
