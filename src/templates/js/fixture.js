@@ -19,7 +19,6 @@ document.addEventListener('DOMContentLoaded', function() {
             channelDiv.style.marginLeft = '20px';
             channelDiv.style.marginTop = '8px';
             
-            // 💡 CORRECTION : Utiliser une seule variable pour construire le HTML
             let channelHtml = `
                 <label for="channel_type_${modeIndex}_${j}">Type Canal ${j+1} :</label>
                 <select id="channel_type_${modeIndex}_${j}"  

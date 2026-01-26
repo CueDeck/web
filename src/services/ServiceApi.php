@@ -247,6 +247,7 @@ class ServiceApi implements IService {
     {
         
         $fixtureBody = $this->constrFixtureBody($fixtureData);
+        var_dump($fixtureBody);
         $response = $this->postUrl($this->apiUrl . "fixture?userId=$_SESSION[id]", $fixtureBody);
 
         if ($response == false || $this->lastHttpCode >= 400) {
@@ -289,7 +290,7 @@ class ServiceApi implements IService {
                 $mode_['elements'][] = [
                     '$type' => 'channel', // EN PREMIER
                     'id' => 0,
-                    'value' => $index + 1,
+                    'value' => $index,
                     'channelType' => $channel['type'] ?? 'DIMMER',
                     'isTechnical' => isset($channel['isTechnical']) ? (bool)$channel['isTechnical'] : true
                 ];
