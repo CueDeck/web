@@ -11,8 +11,8 @@ class AuthController {
     private IService $service;
     private const string INVALID_PWD = "Invalid password.";
     public function __construct() {
-        //$this->service = new ServiceSql();
-        $this->service = new ServiceApi();
+        $this->service = new ServiceSql();
+        //$this->service = new ServiceApi();
     }
 
     public function goToHome(){
@@ -21,7 +21,7 @@ class AuthController {
     }
 
     public function goToUserHome(){
-        header('Location:' . $GLOBALS['path']. '/user/fixture/showPaginated');
+        echo "<script>window.location.href='". $GLOBALS['path'] ."/user/fixture/showPaginated';</script>";
         exit();
 
     }

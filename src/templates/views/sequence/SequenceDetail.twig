@@ -6,7 +6,9 @@
     <script src="{{ path }}/templates/js/sequenceDetail.js"></script>
 
     <h1>Detail of sequence</h1>
-    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/addSceneForm/{{ idSequence }}/{{ nbScenes }}">Add a scene</a>
+    <a href="{{ path }}/user/spectacle/{{ idSpectacle }}/sequence/change/addSceneForm/{{ idSequence }}/{{ nbScenes }}" class="inline-flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-full shadow-[0_0_15px_rgba(37,99,235,0.4)] hover:shadow-[0_0_25px_rgba(37,99,235,0.6)] transition-all transform hover:-translate-y-0.5">
+        <span>+</span> Add a scene
+    </a>
 
     <button id="btn-play-sequence"
          data-sequence-id="{{ idSequence }}"
