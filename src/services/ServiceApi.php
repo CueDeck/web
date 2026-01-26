@@ -11,8 +11,7 @@ use factories\SequenceFactory;
 use factories\ChannelFactory;
 
 class ServiceApi implements IService {
-    private $apiUrl = 'https://localhost:7284/api/v2/';
-    //private $apiUrl = 'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/api/v2/';
+    private $apiUrl = 'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/api/v2/';
     private ?int $lastHttpCode = null;
 
     // --- Spectacles ---
