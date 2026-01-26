@@ -247,7 +247,7 @@ class ServiceApi implements IService {
     {
         
         $fixtureBody = $this->constrFixtureBody($fixtureData);
-        var_dump($fixtureBody);
+        
         $response = $this->postUrl($this->apiUrl . "fixture?userId=$_SESSION[id]", $fixtureBody);
 
         if ($response == false || $this->lastHttpCode >= 400) {
@@ -261,6 +261,7 @@ class ServiceApi implements IService {
     public function putFixture(int $idFixture, array $fixtureData): void
     {
         $fixtureBody = $this->constrFixtureBody($fixtureData);
+        var_dump($fixtureBody);
 
         $this->putUrl($this->apiUrl . "fixture/$idFixture", $fixtureBody);
 
@@ -271,7 +272,7 @@ class ServiceApi implements IService {
             "id" => 0,
             '$type' => "fixture",
             "name" => $fixtureData["name"],
-            "elements" => $fixtureData["modes"] ?? [],
+            "elements" => [],
             "manufacturer" => $fixtureData["manufacturer"],
             "reference" => $fixtureData["reference"],
             "address" => 0
