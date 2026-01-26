@@ -7,7 +7,7 @@ use services\ServiceApi;
 class ProcessManager
 {
     private IService $service;
-    private string $host = "127.0.0.1";
+    private string $host = "192.168.1.88";
 
     public function __construct() {
         $this->service = new ServiceApi();

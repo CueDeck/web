@@ -12,7 +12,7 @@ class SequenceFactory implements IFactory
             $object['name'],
             $object['dateCreation'],
             $object['dateLastModif'],
-            $object['place']
+            $object['place'] ?? 0
         );
     }
 }

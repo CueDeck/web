@@ -392,7 +392,10 @@ class ServiceApi implements IService {
         if (!$reponse === false) {
             $factory = new SequenceFactory();
             $data = json_decode($reponse, true);
+            var_dump($data);
             if (!empty($data)) {
+                $data['dateCreation'] = $data['creationDate'];
+                $data['dateLastModif'] = $data['lastModifiedDate'];
                 return $factory->create($data);
             }
         }
@@ -737,6 +740,7 @@ class ServiceApi implements IService {
             $this->lastHttpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $header_size = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
             $curlError = curl_error($ch);
+            var_dump($this->lastHttpCode);
             
             error_log("[API] Response Code: " . $this->lastHttpCode);
             if ($curlError) {
