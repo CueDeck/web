@@ -91,7 +91,6 @@ class AuthController {
             }
             if (!$this->service->logInByUsername($username, $password))
             {
-                var_dump('here');
                 $dVueError[] = "Invalid email/username or password.";
                 echo $twig->render('LogInForm.twig', [
                     'errors' => $dVueError,
@@ -117,6 +116,7 @@ class AuthController {
                 ]);
                 return;
             }
+            var_dump("avant rediretion");
             $this->goToUserHome();
         } else {
             $dVueError[] = "Invalid email/username format.";

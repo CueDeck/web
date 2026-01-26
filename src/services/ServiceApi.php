@@ -689,7 +689,7 @@ class ServiceApi implements IService {
 
     private function request(string $method, string $url, ?array $data = null, bool $retry = false, ?string $token = null) {
         $jsonPayload = $data ? json_encode($data) : null;
-        var_dump($jsonPayload);
+        // var_dump($jsonPayload);
         
         $headers = [
             "Accept: application/json",
