@@ -140,7 +140,11 @@ class ProcessManager
      */
     private function sendWebsocketArtNet($dmxData) 
     {
-        // Création d'un contexte pour ignorer les erreurs de certificat SSL
+
+        $remote = "ssl://" . $this->host . ":" . $this->port;
+
+        error_log("[DMX-DEBUG] Tentative de connexion sur : " . $remote);
+
         $context = stream_context_create([
             "ssl" => [
                 "verify_peer" => false,
@@ -149,13 +153,14 @@ class ProcessManager
         ]);
 
         // Ouverture de la connexion avec le contexte SSL
-        $remote = "ssl://" . $this->host . ":" . $this->port;
-        $sp = @stream_socket_client($remote, $errno, $errstr, 2, STREAM_CLIENT_CONNECT, $context);
+        $sp = stream_socket_client($remote, $errno, $errstr, 2, STREAM_CLIENT_CONNECT, $context);
 
         if (!$sp) {
             error_log("[ProcessManager] Connexion échouée : $errstr ($errno)");
             return;
         }
+
+        error_log("[DMX-DEBUG] Connexion TCP établie, envoi du Handshake...");
 
         // --- HANDSHAKE WEBSOCKET ---
         $key = base64_encode(random_bytes(16));
