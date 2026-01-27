@@ -595,6 +595,7 @@ class ServiceApi implements IService {
 
     public function getValuesConfigScene(int $idScene): array{
         $response = $this->getDetailScene($idScene);
+        var_dump($GLOBALS);
         if (!empty($response)) {
             $values = [];
             foreach($response as $channel) {
