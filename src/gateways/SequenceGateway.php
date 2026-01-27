@@ -7,8 +7,8 @@ use PDO;
 class SequenceGateway extends Gateway
 {
 
-    private const string ID_SPECTACLE = ":idSpectacle";
-    private const string ID_SEQUENCE = ":idSequence";
+    private const ID_SPECTACLE = ":idSpectacle";
+    private const ID_SEQUENCE = ":idSequence";
 
     public function __construct(Connection $co)
     {

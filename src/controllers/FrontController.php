@@ -7,7 +7,7 @@ use managers\AuthManager;
 class FrontController
 {
     public $router;
-    private const string METHODE = 'GET|POST';
+    private const METHODE = 'GET|POST';
 
     public function __construct(){
         global $twig, $path;
