@@ -54,7 +54,7 @@ class ProcessManager
         }
     }
 
-    public function buildArtNetPacket(array $dmx_values): string
+    private function buildArtNetPacket(array $dmx_values): string
     {
         $data = "Art-Net\x00";
         $data .= chr(0x00) . chr(0x50); // Opcode ArtDMX
@@ -69,6 +69,19 @@ class ProcessManager
             $data .= chr($value);
         }
         return $data;
+    }
+
+    private function encodeWebSocketFrame($payload): string
+    {
+        $length = strlen($payload);
+        if ($length <= 125) {
+            $header = pack('CC', 0x82, $length); // 0x82 = Binary frame
+        } elseif ($length <= 65535) {
+            $header = pack('CCn', 0x82, 126, $length);
+        } else {
+            $header = pack('CCJ', 0x82, 127, $length);
+        }
+        return $header . $payload;
     }
 
     public function luch($programme, $id): void
@@ -105,79 +118,88 @@ class ProcessManager
         $this->runInBackground($command);
     }
 
-        public function runScene(int $idScene): void
-        {
-            error_log("[ProcessManager] Starting runScene with ID: $idScene");
-            
-            $host = $this->host; // Doit être "127.0.0.1" pour le tunnel
-            $port = $this->port; // Doit être 80 (ou votre REMOTE_PORT)
-            
-            // Création d'un socket TCP (SOCK_STREAM) au lieu de UDP
-            $sock = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
-            if ($sock === false) {
-                error_log("[ProcessManager] Erreur socket_create: " . socket_strerror(socket_last_error()));
-                return;
+    public function runScene(int $idScene): void
+    {
+        error_log("[ProcessManager] Starting runScene via WebSocket ID: $idScene");
+        
+        // Tentative de connexion au serveur local (via votre URL ou tunnel)
+        // Note: Si vous utilisez un tunnel type ngrok, remplacez $this->host par l'URL du tunnel
+        $sp = fsockopen($this->host, $this->port, $errno, $errstr, 5);
+        
+        if (!$sp) {
+            error_log("[ProcessManager] Erreur WebSocket: $errstr ($errno)");
+            return;
+        }
+
+        // --- HANDSHAKE WEBSOCKET ---
+        $key = base64_encode(random_bytes(16));
+        $header = "GET / HTTP/1.1\r\n" .
+                "Host: {$this->host}\r\n" .
+                "Upgrade: websocket\r\n" .
+                "Connection: Upgrade\r\n" .
+                "Sec-WebSocket-Key: $key\r\n" .
+                "Sec-WebSocket-Version: 13\r\n\r\n";
+        
+        fwrite($sp, $header);
+        $response = fread($sp, 1024); // On ignore la réponse pour simplifier, mais elle valide la connexion
+
+        $scene = $this->service->getSceneById($idScene);
+        if ($scene === null) {
+            fclose($sp);
+            return;
+        }
+        
+        $configs = $this->service->getValuesConfigScene($idScene);
+        $dmx_base = array_fill(0, 512, [0, false]);
+        foreach($configs as $config) {
+            $dmx_base[$config['address'] + $config['numChannel']] = [(int)$config['value'], (bool)$config['isTechnical']];
+        }
+
+        $numberOfStep = 50;
+
+        // --- FONCTION D'ENVOI ---
+        $sendFrame = function($values) use ($sp) {
+            $artnet = $this->buildArtNetPacket($values);
+            $frame = $this->encodeWebSocketFrame($artnet);
+            fwrite($sp, $frame);
+        };
+
+        // --- FADE IN ---
+        $sleepTime = $scene->getFadeIn() > 0 ? (int)(($scene->getFadeIn() / $numberOfStep) * 1000000) : 0;
+        for ($step = 1; $step <= $numberOfStep; $step++) {
+            $current_dmx = array_fill(0, 512, 0);
+            $ratio = ($sleepTime == 0) ? 1 : ($step / $numberOfStep);
+
+            for ($i = 0; $i < 512; $i++) {
+                $current_dmx[$i] = $dmx_base[$i][1] ? $dmx_base[$i][0] : (int)($dmx_base[$i][0] * $ratio);
             }
 
-            // Connexion au tunnel SSH
-            if (!@socket_connect($sock, $host, $port)) {
-                error_log("[ProcessManager] Connexion TCP au tunnel échouée sur $host:$port");
-                socket_close($sock);
-                return;
-            }
+            $sendFrame($current_dmx);
+            if ($sleepTime > 0) usleep($sleepTime / $numberOfStep);
+            if ($sleepTime == 0) break;
+        }
 
-            $numberOfStep = 50;
-            $scene = $this->service->getSceneById($idScene);
-            
-            if ($scene === null) {
-                socket_close($sock);
-                throw new \Exception("Scene $idScene non trouvée");
-            }
-            
-            $configs = $this->service->getValuesConfigScene($idScene);
-            $dmx_base = array_fill(0, 512, [0, false]);
-            foreach($configs as $config) {
-                $dmx_base[$config['address'] + $config['numChannel']] = [(int)$config['value'], (bool)$config['isTechnical']];
-            }
+        // --- MAINTIEN ---
+        usleep($scene->getTime() * 1000000);
 
-            // --- FADE IN ---
-            $sleepTime = $scene->getFadeIn() > 0 ? (int)(($scene->getFadeIn() / $numberOfStep) * 1000000) : 0;
-            for ($step = 1; $step <= $numberOfStep; $step++) {
-                $frame = array_fill(0, 512, 0);
-                $ratio = ($sleepTime == 0) ? 1 : ($step / $numberOfStep);
+        // --- FADE OUT ---
+        $sleepOut = $scene->getFadeOut() > 0 ? (int)(($scene->getFadeOut() / $numberOfStep) * 1000000) : 0;
+        if ($sleepOut > 0) {
+            for ($step = $numberOfStep; $step >= 0; $step--) {
+                $current_dmx = array_fill(0, 512, 0);
+                $ratio = $step / $numberOfStep;
 
                 for ($i = 0; $i < 512; $i++) {
-                    $frame[$i] = $dmx_base[$i][1] ? $dmx_base[$i][0] : (int)($dmx_base[$i][0] * $ratio);
+                    $current_dmx[$i] = $dmx_base[$i][1] ? ($step == 0 ? 0 : $dmx_base[$i][0]) : (int)($dmx_base[$i][0] * $ratio);
                 }
 
-                $data = $this->buildArtNetPacket($frame);
-                socket_write($sock, $data, strlen($data)); // Envoi via TCP
-                if ($sleepTime > 0) usleep($sleepTime / $numberOfStep);
-                if ($sleepTime == 0) break; 
+                $sendFrame($current_dmx);
+                usleep($sleepOut / $numberOfStep);
             }
-
-            // --- MAINTIEN ---
-            usleep($scene->getTime() * 1000000);
-
-            // --- FADE OUT ---
-            $sleepOut = $scene->getFadeOut() > 0 ? (int)(($scene->getFadeOut() / $numberOfStep) * 1000000) : 0;
-            if ($sleepOut > 0) {
-                for ($step = $numberOfStep; $step >= 0; $step--) {
-                    $frame = array_fill(0, 512, 0);
-                    $ratio = $step / $numberOfStep;
-
-                    for ($i = 0; $i < 512; $i++) {
-                        $frame[$i] = $dmx_base[$i][1] ? ($step == 0 ? 0 : $dmx_base[$i][0]) : (int)($dmx_base[$i][0] * $ratio);
-                    }
-
-                    $data = $this->buildArtNetPacket($frame);
-                    socket_write($sock, $data, strlen($data));
-                    usleep($sleepOut / $numberOfStep);
-                }
-            }
-
-            socket_close($sock);
         }
+
+        fclose($sp);
+    }
 
 
     public function runFixture(int $idFixture): void 
