@@ -37,6 +37,9 @@ deploy_php:
     CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/php:latest'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
+    CONTAINER_RAM: 500M
+    CONTAINER_CPU: 0.07
+
 
 phpunit:
   <<: *manual_independent
