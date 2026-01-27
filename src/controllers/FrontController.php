@@ -14,6 +14,8 @@ class FrontController
         session_start();
         $this->router = new \AltoRouter();
         $this->setRoutes();
+
+        $GLOBALS['host'] = "172.0.0.1";
         $twig->addGlobal('path', $path);
         //$_SESSION['id'] = 2; //idUtilisateur a tester (pour les tests sans avoir l'auth a chaque fois)
         if (isset($_SESSION['id'])){

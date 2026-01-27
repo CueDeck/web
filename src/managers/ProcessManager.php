@@ -7,11 +7,13 @@ use services\ServiceApi;
 class ProcessManager
 {
     private IService $service;
-    private string $host = "192.168.1.88";
+    private string $host;
+    private int $port = 80; // Tunnel TCP port (forwarded to local 10645)
 
     public function __construct() {
         $this->service = new ServiceApi();
         // $this->service = new ServiceSql();
+        $this->host = $GLOBALS["host"] ?? "127.0.0.1";
     }
 
     public function isRunning($pid)
@@ -91,110 +93,110 @@ class ProcessManager
         $workerPath = realpath(__DIR__ . "/../threads/" . $programme);
         $logPath = dirname($workerPath) . DIRECTORY_SEPARATOR . "error.log";
 
-        // Passer le token d'authentification en variable d'environnement
+        // Passer le token d'authentification et le host cible au thread
         $authToken = $_SESSION['auth_token'] ?? '';
+        $host = $_SESSION['host'] ?? ($GLOBALS['host'] ?? '172.0.0.1');
         
         $command = $phpExec . " -d extension_dir=\"" . $extDir . "\"" 
          . " -d extension=pdo_mysql -d extension=openssl -d extension=curl "
-         . escapeshellarg($workerPath) . " " . escapeshellarg($id) . " " . escapeshellarg($authToken) . " > " 
+         . escapeshellarg($workerPath) . " " . escapeshellarg($id) . " " . escapeshellarg($authToken) . " " . escapeshellarg($host) . " > " 
          . escapeshellarg($logPath) . " 2>&1";
         
         $this->runInBackground($command);
     }
 
-    public function runScene(int $idScene): void
-    {
-        error_log("[ProcessManager] Starting runScene with ID: $idScene");
-        
-        $host = $this->host;
-        $port = 6454;
-        $sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
-        $numberOfStep = 50;
-
-        $dmx_value = array_fill(0, 512, [0, false]);
-        $scene = $this->service->getSceneById($idScene);
-        
-        if ($scene === null) {
-            error_log("[ProcessManager] ERROR: Scene with ID $idScene not found or API is unreachable");
-            throw new \Exception("Scene with ID $idScene not found or API is unreachable");
-        }
-        
-        $configs = $this->service->getValuesConfigScene($idScene);
-        foreach($configs as $config)
+        public function runScene(int $idScene): void
         {
-            $dmx_value[$config['address'] + $config['numChannel']] = 
-                [(int)$config['value'], (bool)$config['isTechnical']];
-        }
-
-        $sleepTime = $scene->getFadeIn() > 0 ? (int)(($scene->getFadeIn() / $numberOfStep) * 1000) : 0;
-        if ($sleepTime == 0)
-        {
-            for ($i = 0; $i < 512; $i++)
-            {
-                $dmx_value[$i] = $dmx_value[$i][0];
+            error_log("[ProcessManager] Starting runScene with ID: $idScene");
+            
+            $host = $this->host; // Doit être "127.0.0.1" pour le tunnel
+            $port = $this->port; // Doit être 80 (ou votre REMOTE_PORT)
+            
+            // Création d'un socket TCP (SOCK_STREAM) au lieu de UDP
+            $sock = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
+            if ($sock === false) {
+                error_log("[ProcessManager] Erreur socket_create: " . socket_strerror(socket_last_error()));
+                return;
             }
-            $data = $this->buildArtNetPacket($dmx_value);
-            socket_sendto($sock, $data, strlen($data), 0, $host, $port);
-        } else 
-        {
-            for ($step = 1; $step <= $numberOfStep; $step+=1)
-            {
-                $frame_data = array_fill(0, 512, [0, false]);
-                $ratio = $step /$numberOfStep;
 
-                for ($i = 0; $i < 512; $i++)
-                {
-                    if ($dmx_value[$i][1])
-                    {
-                        $frame_data[$i] = $dmx_value[$i][0];
-                    } else
-                    {
-                        $frame_data[$i] = $dmx_value[$i][0]  * $ratio;
-                    }
-                    
+            // Connexion au tunnel SSH
+            if (!@socket_connect($sock, $host, $port)) {
+                error_log("[ProcessManager] Connexion TCP au tunnel échouée sur $host:$port");
+                socket_close($sock);
+                return;
+            }
+
+            $numberOfStep = 50;
+            $scene = $this->service->getSceneById($idScene);
+            
+            if ($scene === null) {
+                socket_close($sock);
+                throw new \Exception("Scene $idScene non trouvée");
+            }
+            
+            $configs = $this->service->getValuesConfigScene($idScene);
+            $dmx_base = array_fill(0, 512, [0, false]);
+            foreach($configs as $config) {
+                $dmx_base[$config['address'] + $config['numChannel']] = [(int)$config['value'], (bool)$config['isTechnical']];
+            }
+
+            // --- FADE IN ---
+            $sleepTime = $scene->getFadeIn() > 0 ? (int)(($scene->getFadeIn() / $numberOfStep) * 1000000) : 0;
+            for ($step = 1; $step <= $numberOfStep; $step++) {
+                $frame = array_fill(0, 512, 0);
+                $ratio = ($sleepTime == 0) ? 1 : ($step / $numberOfStep);
+
+                for ($i = 0; $i < 512; $i++) {
+                    $frame[$i] = $dmx_base[$i][1] ? $dmx_base[$i][0] : (int)($dmx_base[$i][0] * $ratio);
                 }
 
-                $data = $this->buildArtNetPacket($frame_data);
-
-                socket_sendto($sock, $data, strlen($data), 0, $host, $port);
-                usleep($sleepTime);
+                $data = $this->buildArtNetPacket($frame);
+                socket_write($sock, $data, strlen($data)); // Envoi via TCP
+                if ($sleepTime > 0) usleep($sleepTime / $numberOfStep);
+                if ($sleepTime == 0) break; 
             }
-        }
-        usleep($scene->getTime() * 1000000);
 
+            // --- MAINTIEN ---
+            usleep($scene->getTime() * 1000000);
 
-        $sleepTime = $scene->getFadeOut() > 0 ? (int)(($scene->getFadeOut() / $numberOfStep) * 1000) : 0;
-        if ($sleepTime != 0)
-        {
-            for ($step = $numberOfStep; $step >= 0; $step-=1)
-            {
-                $frame_data = array_fill(0, 512, 0);
-                $ratio = $step / $numberOfStep;
+            // --- FADE OUT ---
+            $sleepOut = $scene->getFadeOut() > 0 ? (int)(($scene->getFadeOut() / $numberOfStep) * 1000000) : 0;
+            if ($sleepOut > 0) {
+                for ($step = $numberOfStep; $step >= 0; $step--) {
+                    $frame = array_fill(0, 512, 0);
+                    $ratio = $step / $numberOfStep;
 
-                for ($i = 0; $i < 512; $i++)
-                {
-                    if ($dmx_value[$i][1])
-                    {
-                        $frame_data[$i] = ($step == 0) ? 0 : $dmx_value[$i][0];
-                    } else
-                    {
-                        $frame_data[$i] = $dmx_value[$i][0]  * $ratio;
+                    for ($i = 0; $i < 512; $i++) {
+                        $frame[$i] = $dmx_base[$i][1] ? ($step == 0 ? 0 : $dmx_base[$i][0]) : (int)($dmx_base[$i][0] * $ratio);
                     }
-                }
 
-                $data = $this->buildArtNetPacket($frame_data);
-                socket_sendto($sock, $data, strlen($data), 0, $host, $port);
-                usleep($sleepTime);
+                    $data = $this->buildArtNetPacket($frame);
+                    socket_write($sock, $data, strlen($data));
+                    usleep($sleepOut / $numberOfStep);
+                }
             }
+
+            socket_close($sock);
         }
-        socket_close($sock);
-    }
+
 
     public function runFixture(int $idFixture): void 
     {
-        $host = $this->host;
-        $port = 6454;
-        $sock = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
+        $port = $this->port;
+        $sock = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
+        if ($sock === false) {
+            error_log("[ProcessManager] Création socket TCP échouée");
+            return;
+        }
+
+        socket_set_option($sock, SOL_SOCKET, SO_SNDTIMEO, ['sec' => 3, 'usec' => 0]);
+
+        if (!@socket_connect($sock, $this->host, $port)) {
+            error_log("[ProcessManager] Connexion au tunnel échouée");
+            socket_close($sock);
+            return;
+        }
+
         $dmx_value = array_fill(0, 512, 0);
         $configs = $this->service->getValuesConfigSpectacleFixture($idFixture);
         foreach($configs as $config)
@@ -202,7 +204,7 @@ class ProcessManager
             $dmx_value[$config['address'] + $config['numChannel']] = (int)$config['value'];
         }
         $data = $this->buildArtNetPacket($dmx_value);
-        socket_sendto($sock, $data, strlen($data), 0, $host, $port);
+        socket_write($sock, $data, strlen($data));
         socket_close($sock);
     }
 
