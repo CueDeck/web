@@ -14,8 +14,8 @@ class SequenceController
 
     public function __construct()
     {
-        //$this->service = new ServiceSql();
-        $this->service = new ServiceApi();
+        $this->service = new ServiceSql();
+        //$this->service = new ServiceApi();
     }
     
     public function showPaginatedSequence($params)
