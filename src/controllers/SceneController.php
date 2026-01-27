@@ -18,8 +18,8 @@ class SceneController
 
     public function __construct()
     {
-        $this->service = new ServiceSql();
-        //$this->service = new ServiceApi();
+        //$this->service = new ServiceSql();
+        $this->service = new ServiceApi();
     }
     
     public function showPaginatedScene(array $params)

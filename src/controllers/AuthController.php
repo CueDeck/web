@@ -11,8 +11,8 @@ class AuthController {
     private IService $service;
     private const INVALID_PWD = "Invalid password.";
     public function __construct() {
-        $this->service = new ServiceSql();
-        //$this->service = new ServiceApi();
+        //$this->service = new ServiceSql();
+        $this->service = new ServiceApi();
     }
 
     public function goToHome(){
