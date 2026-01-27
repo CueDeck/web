@@ -109,13 +109,19 @@ class ProcessManager
     private function encodeWebSocketFrame($payload): string {
         $length = strlen($payload);
         if ($length <= 125) {
-            $header = pack('CC', 0x82, $length);
+        $header = pack('CC', 0x82, 0x80 | $length);
         } elseif ($length <= 65535) {
-            $header = pack('CCn', 0x82, 126, $length);
+            $header = pack('CCn', 0x82, 0x80 | 126, $length);
         } else {
-            $header = pack('CCJ', 0x82, 127, $length);
+            $header = pack('CCJ', 0x82, 0x80 | 127, $length);
         }
-        return $header . $payload;
+
+        $mask = random_bytes(4);
+        $maskedPayload = '';
+        for ($i = 0; $i < $length; $i++) {
+            $maskedPayload .= $payload[$i] ^ $mask[$i % 4];
+        }
+        return $header . $mask . $maskedPayload;
     }
 
     /**
@@ -161,20 +167,20 @@ class ProcessManager
         $header .= "Sec-WebSocket-Version: 13\r\n";
         $header .= "\r\n"; // Fin des headers obligatoire
 
+        fwrite($sp, $header);
+
         $response = "";
         $timeout = time() + 2;
         while (!feof($sp) && time() < $timeout) {
             $line = fgets($sp, 1024);
             $response .= $line;
-            if ($line === "\r\n") break; // Fin des headers de réponse
+            if ($line === "\r\n") break; 
         }
 
         if (strpos($response, '101') !== false) {
-            // SEULEMENT ICI on envoie les données
             $artNetPacket = $this->buildArtNetPacket($dmxData);
             $wsFrame = $this->encodeWebSocketFrame($artNetPacket);
             fwrite($sp, $wsFrame);
-            // On laisse un micro-délai pour que le paquet traverse le tunnel
             usleep(5000); 
         }
 
