@@ -1,9 +1,15 @@
 [RunScene] Starting script
-[RunScene] Arguments: ["C:\\Users\\eliot\\php\\src\\threads\\RunScene.php","4","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJjaGllemUuZWxpb3RAZ21haWwuY29tIiwiZXhwIjoxNzY5NDU1ODg4LCJpc3MiOiJSZWdpZU1hc3RlciIsImF1ZCI6IlJlZ2llTWFzdGVyQ2xpZW50In0.Ya3cN31n6cmnP2atZjLGQUF9_U06JejAXCwJAUNtvA8","127.0.0.1"]
+[RunScene] Arguments: ["C:\\Users\\eliot\\php\\src\\threads\\RunScene.php","4","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJjaGllemUuZWxpb3RAZ21haWwuY29tIiwiZXhwIjoxNzY5NDU1ODg4LCJpc3MiOiJSZWdpZU1hc3RlciIsImF1ZCI6IlJlZ2llTWFzdGVyQ2xpZW50In0.Ya3cN31n6cmnP2atZjLGQUF9_U06JejAXCwJAUNtvA8","rukzg-2001-861-514f-ec10-7c33-6276-5857-acee.a.free.pinggy.link"]
 [RunScene] Scene ID: 4
 [RunScene] Token provided: YES
-[RunScene] Host provided: 127.0.0.1
+[RunScene] Host provided: rukzg-2001-861-514f-ec10-7c33-6276-5857-acee.a.free.pinggy.link
 [RunScene] Token set in session
-[RunScene] Host set to 127.0.0.1
-[ProcessManager] Starting runScene with ID: 4
-[ProcessManager] Connexion TCP au tunnel échouée sur 127.0.0.1:80
+[RunScene] Host set to rukzg-2001-861-514f-ec10-7c33-6276-5857-acee.a.free.pinggy.link
+[API] GET https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/api/v2/scene/4
+[API] Token present: YES
+[API] Using cURL
+[API] Response Code: 200
+[API] GET https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/api/v2/scene/4/detail
+[API] Token present: YES
+[API] Using cURL
+[API] Response Code: 200
