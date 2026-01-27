@@ -4,6 +4,7 @@ namespace controllers;
 use config\Validation;
 use services\IService;
 use services\ServiceSql;
+use services\ServiceApi;
 use managers\ProcessManager;
 
 class SceneController
@@ -18,6 +19,7 @@ class SceneController
     public function __construct()
     {
         $this->service = new ServiceSql();
+        //$this->service = new ServiceApi();
     }
     
     public function showPaginatedScene(array $params)
@@ -287,7 +289,6 @@ class SceneController
             // On attend un court instant pour libérer le port socket si nécessaire
             usleep(100000);
         }
-
         $processManager->luch('RunScene.php', $idScene);
         
         header('Content-Type: application/json');

@@ -4,6 +4,7 @@ namespace controllers;
 use config\Validation;
 use services\IService;
 use services\ServiceSql;
+use services\ServiceApi;
 use managers\ProcessManager;
 
 class SequenceController
@@ -14,6 +15,7 @@ class SequenceController
     public function __construct()
     {
         $this->service = new ServiceSql();
+        //$this->service = new ServiceApi();
     }
     
     public function showPaginatedSequence($params)
@@ -170,7 +172,7 @@ class SequenceController
             return;
         }
 
-        $scenes = $this->service->getScenesPaginated($idSpectacle, 0, PHP_INT_MAX);
+        $scenes = $this->service->getScenesPaginated($idSpectacle, 0, 1000);
 
         echo $twig->render('sequence/SequenceAddSceneForm.twig', 
         ['idSpectacle' => $idSpectacle, 'idSequence' => $idSequence, 'scenes' => $scenes, 'place' => $place]);

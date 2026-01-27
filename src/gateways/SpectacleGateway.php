@@ -14,12 +14,24 @@ class SpectacleGateway extends Gateway
         parent::__construct($co);
     }
 
-    public function getAllSpectacles(int $idUser): array
+    public function getAllSpectacles(int $idUser, int $index, int $count): array
     {
         $query = "SELECT * FROM Spectacle s
-        JOIN UserSpectacle us ON s.id = us.idSpectacle and us.idUser = :idUser";
-        $this->co->executeQuery($query, [':idUser' => [$idUser, PDO::PARAM_INT]]);
+        JOIN UserSpectacle us ON s.id = us.idSpectacle and us.idUser = :idUser
+        LIMIT :count OFFSET :index";
+        $this->co->executeQuery($query, [':idUser' => [$idUser, PDO::PARAM_INT],
+                                         ':index' => [$index, PDO::PARAM_INT],
+                                         ':count' => [$count, PDO::PARAM_INT]]);
         return $this->co->getResults();
+    }
+
+    public function getCount(int $idUser): int
+    {
+        $query = "SELECT COUNT(*) as count FROM Spectacle s
+                  JOIN UserSpectacle us ON s.id = us.idSpectacle and us.idUser = :idUser";
+        $this->co->executeQuery($query, [':idUser' => [$idUser, PDO::PARAM_INT]]);
+        $result = $this->co->getResults();
+        return (int) $result[0]['count'];
     }
 
     public function getSpectacleById(int $idSpectacle): array

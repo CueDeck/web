@@ -1,14 +1,14 @@
 <?php
 // DATABASE
 
-// $dsn="mysql:host=localhost;dbname=regiemaster";
-// $user="meow";
-// $passwd="meow";
+$dsn="mysql:host=localhost;dbname=regiemaster";
+$user="meow";
+$passwd="meow";
 
 
-$dsn="mysql:host=londres.uca.local;dbname=dbelchieze";
-$user="elchieze";
-$passwd="achanger"; 
+// $dsn="mysql:host=londres.uca.local;dbname=dbelchieze";
+// $user="elchieze";
+// $passwd="achanger"; 
 
 
 // MAMP Database
@@ -27,6 +27,5 @@ $passwd="achanger";
 // $user="root";
 // $passwd="root";
 
-// VIEWS
 
 ?>

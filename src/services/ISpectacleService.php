@@ -2,7 +2,8 @@
 namespace services;
 
 interface ISpectacleService {
-    public function getAllSpectacles(): array;
+    public function getAllSpectacles(int $index, int $count): array;
+    public function getCountSpectacles(): int;
     public function getSpectacleById(int $id);
     public function postSpectacle(string $name): string|bool;
     public function putSpectacle(int $id, string $name): void;
