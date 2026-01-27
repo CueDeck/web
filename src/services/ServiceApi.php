@@ -247,6 +247,7 @@ class ServiceApi implements IService {
     {
         
         $fixtureBody = $this->constrFixtureBody($fixtureData);
+        
         $response = $this->postUrl($this->apiUrl . "fixture?userId=$_SESSION[id]", $fixtureBody);
 
         if ($response == false || $this->lastHttpCode >= 400) {
@@ -289,7 +290,7 @@ class ServiceApi implements IService {
                 $mode_['elements'][] = [
                     '$type' => 'channel', // EN PREMIER
                     'id' => 0,
-                    'value' => $index + 1,
+                    'value' => $index,
                     'channelType' => $channel['type'] ?? 'DIMMER',
                     'isTechnical' => isset($channel['isTechnical']) ? (bool)$channel['isTechnical'] : true
                 ];
@@ -315,7 +316,8 @@ class ServiceApi implements IService {
                 'address' => $channel['address'],
                 'numChannel' => $channel['numChannel'],
                 'isTechnical' => $channel['isTechnical'],
-                'type' => $channel['channelType']
+                'type' => $channel['channelType'],
+                'value' => $channel['value']
             ]);
         }
         
@@ -325,9 +327,15 @@ class ServiceApi implements IService {
 
     public function putFixtureConfig(int $idSpectacleFixture, array $configs): void
     {
-        $this->putUrl($this->apiUrl . "spectacle/fixture/$idSpectacleFixture/config", 
-            ["id" => $configs['id'],
-            '$type' => 'Channel'],
+        $content = [];
+        foreach ($configs as $key => $config) {
+            $content[] = [
+                "channelId" => (int)$key,
+                "value" => (int)$config
+            ];
+        }
+        $this->putUrl($this->apiUrl . "fixture/$idSpectacleFixture/configurations", 
+            $content
             );
     }
 
@@ -337,6 +345,7 @@ class ServiceApi implements IService {
             return [];
         }
         $data = json_decode($response, true);
+        
         if (!empty($data)) {
             return $data;
         }
@@ -384,6 +393,8 @@ class ServiceApi implements IService {
             $factory = new SequenceFactory();
             $data = json_decode($reponse, true);
             if (!empty($data)) {
+                $data['dateCreation'] = $data['creationDate'];
+                $data['dateLastModif'] = $data['lastModifiedDate'];
                 return $factory->create($data);
             }
         }
@@ -391,7 +402,7 @@ class ServiceApi implements IService {
 
     public function postSequence(int $idSpectacle, array $sequenceData): void
     {
-        $this->postUrl($this->apiUrl . "sequence/$idSpectacle/sequence", $sequenceData);
+        $this->postUrl($this->apiUrl . "sequence?idSpectacle=$idSpectacle", $sequenceData);
     }
 
     public function putSequence(int $idSequence, array $sequenceData): void
@@ -415,7 +426,7 @@ class ServiceApi implements IService {
     }
 
     public function updateSequenceOrder(int $idSequence, array $orderedIds): void {
-        $this->putUrl($this->apiUrl . "sequence/$idSequence/sequence/order", [
+        $this->putUrl($this->apiUrl . "sequence/$idSequence/reorder", [
             "orderedIds" => $orderedIds
         ]);
     }
@@ -473,7 +484,6 @@ class ServiceApi implements IService {
                     'isTechnical' => $channel['isTechnical']
                     ];
             }
-            var_dump($channels);
             return $channels;
         }
         return [];
@@ -481,7 +491,7 @@ class ServiceApi implements IService {
 
     public function getCountScenes(int $idSpectacle): int
     {
-        $reponse = $this->getUrl($this->apiUrl . "scene/$idSpectacle/scene/count");
+        $reponse = $this->getUrl($this->apiUrl . "scene/count?spectacleId=$idSpectacle");
         if ($reponse === false) {
             return 0;
         }
@@ -490,19 +500,17 @@ class ServiceApi implements IService {
 
     public function getScenesBySequence(int $idSequence): array
     {
-        $reponse = $this->getUrl($this->apiUrl . "sequence/$idSequence");
+        $reponse = $this->getUrl($this->apiUrl . "scene/sequence/$idSequence");
         if ($reponse === false) {
             return [];
         }
         $factory = new SceneFactory();
         $data = json_decode($reponse, true);
-        if (!empty($data)) {
-            $items = $data['elements'];  
-            $scenes = array_map(function($item) use ($factory) {
-                return $factory->create($item); 
-            }, $items);
-        } else {
-            $scenes = [];    
+        $scenes = [];
+        if (!empty($data["items"])) {
+            foreach ($data["items"] as $scene) {
+                $scenes[$scene["idSequenceScene"]] = $factory->create($scene["scene"]);
+            }
         }
         return $scenes;
     }

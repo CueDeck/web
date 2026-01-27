@@ -141,7 +141,6 @@ class SceneController
         }
 
         $detailScene = $this->service->getDetailScene($idScene);
-        var_dump($detailScene);
         echo $twig->render('scene/SceneDetail.twig', ['detailScene' => $detailScene, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }
 

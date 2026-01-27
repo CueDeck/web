@@ -21,9 +21,8 @@ class AuthController {
     }
 
     public function goToUserHome(){
-        header('Location:' . $GLOBALS['path']. '/user/fixture/showPaginated');
+        echo "<script>window.location.href='". $GLOBALS['path'] ."/user/fixture/showPaginated';</script>";
         exit();
-
     }
 
     public function signInForm() {
@@ -96,6 +95,7 @@ class AuthController {
                     'errors' => $dVueError,
                     'username' => $username
                 ]);
+                return;
             }
             $this->goToUserHome();
         } else if (Validation::valType($username, 'email')) {
@@ -113,6 +113,7 @@ class AuthController {
                     'errors' => $dVueError,
                     'username' => $username
                 ]);
+                return;
             }
             $this->goToUserHome();
         } else {
