@@ -140,7 +140,9 @@ class ProcessManager
      */
     private function sendWebsocketArtNet($dmxData) 
     {
-
+        echo "DEBUG: Tentative d'envoi à l'hôte : " . $this->host;
+        die();
+        
         $remote = "ssl://" . $this->host . ":" . $this->port;
 
         error_log("[DMX-DEBUG] Tentative de connexion sur : " . $remote);
