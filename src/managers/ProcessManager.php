@@ -13,7 +13,7 @@ class ProcessManager
     public function __construct() {
         $this->service = new ServiceApi();
         // $this->service = new ServiceSql();
-        $this->host = $GLOBALS["host"] ?? "127.0.0.1";
+        $this->host = $_SESSION["host"] ?? "127.0.0.1";
     }
 
     public function isRunning($pid)
@@ -92,7 +92,7 @@ class ProcessManager
 
         // Passer le token d'authentification et le host cible au thread
         $authToken = $_SESSION['auth_token'] ?? '';
-        $host = $_SESSION['host'] ?? ($GLOBALS['host'] ?? '172.0.0.1');
+        $host = $this->host;
         
         $command = $phpExec . " -d extension_dir=\"" . $extDir . "\"" 
          . " -d extension=pdo_mysql -d extension=openssl -d extension=curl "

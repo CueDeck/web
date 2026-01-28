@@ -434,8 +434,6 @@ class ServiceApi implements IService {
     // --- Scènes ---
     public function getScenesPaginated(int $idSpectacle, int $offset, int $count): array
     {
-        var_dump($GLOBALS);
-        var_dump("test");
         $reponse = $this->getUrl($this->apiUrl . "scene/?id=$idSpectacle&index=$offset&count=$count");
         if ($reponse === false) {
             return [];
@@ -468,11 +466,11 @@ class ServiceApi implements IService {
 
     public function getDetailScene(int $idScene): array
     {
+        var_dump($_SESSION);
         $reponse = $this->getUrl($this->apiUrl . "scene/$idScene/detail");
         if ($reponse === false) {
             return [];
         }
-        var_dump($GLOBALS);
 
         $data = json_decode($reponse, true);
         if (!empty($data['channels'])) {
