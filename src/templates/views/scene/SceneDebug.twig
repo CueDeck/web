@@ -1,0 +1,14 @@
+{% extends 'Base2.twig' %}
+
+{% block title %} Scene debug {% endblock %}
+
+{% block body %}
+    <script src="{{ path }}/templates/js/sceneDebug.js" defer></script>
+
+    <h1>Scene debug</h1>
+    <p>Scene ID: {{ idScene }}</p>
+
+    <div id="log-container" data-log-url="{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/debugLogs/{{ idScene }}" style="margin-top: 20px;">
+        <pre id="log-output" style="background:#0f172a;color:#e2e8f0;padding:16px;border-radius:8px;max-height:60vh;overflow:auto;">Waiting for logs...</pre>
+    </div>
+{% endblock %}

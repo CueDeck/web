@@ -19,6 +19,11 @@ document.addEventListener('DOMContentLoaded', function() {
             event.preventDefault();
             const sceneId = btnPlay.getAttribute('data-scene-id');
             const url = btnPlay.getAttribute('data-url');
+            const debugUrl = btnPlay.getAttribute('data-debug-url');
+
+            if (debugUrl) {
+                window.open(debugUrl, `scene-debug-${sceneId}`);
+            }
             executeScene(sceneId, url, false);
         });
     }
