@@ -296,34 +296,6 @@ class SceneController
         exit;
     }
 
-    public function debug(array $params)
-    {
-        global $twig;
-
-        $idSpectacle = $params['idSpectacle'] ?? null;
-        $idScene = $params['idScene'] ?? null;
-
-        echo $twig->render('scene/SceneDebug.twig', [
-            'idSpectacle' => $idSpectacle,
-            'idScene' => $idScene,
-        ]);
-    }
-
-    public function debugLogs(array $params)
-    {
-        $logPath = __DIR__ . '/../threads/error.log';
-        $logs = [];
-
-        if (file_exists($logPath)) {
-            $lines = file($logPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
-            $logs = array_slice($lines, -200);
-        }
-
-        header('Content-Type: application/json');
-        echo json_encode(['logs' => $logs]);
-        exit;
-    }
-
     public function removeFixtureForm(array $params)
     {
         global $twig;
