@@ -69,7 +69,8 @@ class ProcessManager
         }
         else 
         {
-            return exec($command . " > /dev/null 2>&1 & echo $!");
+            // Sur Unix, on laisse le caller gérer la redirection (ici vers threads/error.log) et on détache simplement.
+            return exec($command . " & echo $!");
         }
     }
 
