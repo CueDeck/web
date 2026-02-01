@@ -96,7 +96,11 @@ class ProcessManager
         }
         else
         {
-            $phpExec = PHP_BINARY;
+            $phpExec = PHP_BINARY ?: 'php';
+            if (!@is_executable($phpExec)) {
+                // Fallback for environments where PHP_BINARY points to php-fpm or is empty.
+                $phpExec = 'php';
+            }
         }
         $workerPath = realpath(__DIR__ . "/../threads/" . $programme);
         $logPath = dirname($workerPath) . DIRECTORY_SEPARATOR . "error.log";
