@@ -466,7 +466,6 @@ class ServiceApi implements IService {
 
     public function getDetailScene(int $idScene): array
     {
-        var_dump($_SESSION);
         $reponse = $this->getUrl($this->apiUrl . "scene/$idScene/detail");
         if ($reponse === false) {
             return [];
