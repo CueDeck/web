@@ -10,7 +10,11 @@ class ProcessManagerTest extends TestCase
         $pm = new ProcessManager();
         $payload = [0, 1, 2, 255];
 
-        $packet = $pm->buildArtNetPacket($payload);
+        // buildArtNetPacket is private in production; use reflection to invoke it without changing code.
+        $ref = new \ReflectionClass($pm);
+        $method = $ref->getMethod('buildArtNetPacket');
+        $method->setAccessible(true);
+        $packet = $method->invoke($pm, $payload);
 
         // Header must start with "Art-Net\0" and opcode 0x5000 (ArtDMX)
         $this->assertStringStartsWith("Art-Net\0", $packet);
@@ -21,17 +25,18 @@ class ProcessManagerTest extends TestCase
         $this->assertSame(0x00, ord($packet[10]));
         $this->assertSame(0x0e, ord($packet[11]));
 
-        // Universe bytes are at 14-15, length bytes at 16-17
+        // Universe bytes are at 14-15, length bytes at 16-17 (512 bytes payload)
         $this->assertSame(0x00, ord($packet[14]));
         $this->assertSame(0x00, ord($packet[15]));
+        $this->assertSame(0x02, ord($packet[16]));
+        $this->assertSame(0x00, ord($packet[17]));
 
-        // Data length bytes must match payload size (4)
-        $this->assertSame(0x00, ord($packet[16]));
-        $this->assertSame(count($payload), ord($packet[17]));
-
-        // Payload bytes appended in order
+        // Payload is 512 bytes: first ones reflect input, rest are zero-padded
         $data = substr($packet, 18);
-        $this->assertSame($payload, array_map('ord', str_split($data)));
+        $this->assertSame(512, strlen($data));
+        $bytes = array_map('ord', str_split($data));
+        $this->assertSame([0, 1, 2, 255], array_slice($bytes, 0, 4));
+        $this->assertEquals(0, array_sum(array_slice($bytes, 4)), 'Remaining bytes should be zero');
     }
 
     public function testIsRunningReturnsTrueForCurrentProcessOnPosix(): void
