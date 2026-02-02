@@ -11,7 +11,8 @@ use factories\SequenceFactory;
 use factories\ChannelFactory;
 
 class ServiceApi implements IService {
-    private $apiUrl = 'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/api/v2/';
+    // private $apiUrl = 'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/api/v2/';
+    private $apiUrl = 'https://localhost:7284/api/v2/';
     private ?int $lastHttpCode = null;
 
     // --- Spectacles ---
@@ -97,9 +98,9 @@ class ServiceApi implements IService {
 
     public function updateSpectacleOrder(int $idSpectacle, array $orderedIds): void
     {
-        $this->putUrl($this->apiUrl . "spectacle/$idSpectacle/fixture/order", [
-            "orderedIds" => $orderedIds
-        ]);
+        $this->putUrl($this->apiUrl . "spectacle/$idSpectacle/order", 
+            $orderedIds
+        );
     }
 
     // --- Fixtures ---
@@ -369,11 +370,12 @@ class ServiceApi implements IService {
                 $item['dateCreation'] = $item['creationDate'];
                 $item['dateLastModif'] = $item['lastModifiedDate'];
                 $item['place'] = $place++;
-                $sequences[] = $factory->create($item);
+                $sequences[$item['id']] = $factory->create($item);
             }
         } else {
             $sequences = [];    
         }
+        var_dump($sequences);
         return $sequences;   
     }
 
@@ -426,9 +428,8 @@ class ServiceApi implements IService {
     }
 
     public function updateSequenceOrder(int $idSequence, array $orderedIds): void {
-        $this->putUrl($this->apiUrl . "sequence/$idSequence/reorder", [
-            "orderedIds" => $orderedIds
-        ]);
+        $url = rtrim($this->apiUrl, '/') . "/sequence/$idSequence/reorder";
+        $this->putUrl($url, $orderedIds);
     }
 
     // --- Scènes ---
@@ -519,7 +520,7 @@ class ServiceApi implements IService {
     public function postScene(int $idSpectacle, array $scene): string|bool
     {
         $sceneBody = $this->constrSceneBody($scene);
-        $response = $this->postUrl($this->apiUrl . "/scene?idSpectacle=$idSpectacle", $sceneBody);
+        $response = $this->postUrl($this->apiUrl . "scene?idSpectacle=$idSpectacle", $sceneBody);
 
         if ($response == false || $this->lastHttpCode >= 400) {
             return false;
