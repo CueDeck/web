@@ -147,7 +147,6 @@ class AuthController {
         }
 
         $_SESSION['host'] = $newHost;
-        $GLOBALS['host'] = $newHost;
 
         echo json_encode(['ok' => true, 'host' => $newHost]);
     }

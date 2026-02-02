@@ -10,10 +10,20 @@ class ProcessManager
     private string $host;
     private int $port = 443;
 
+    private function logDebug(string $message): void
+    {
+        // When launched from the CLI worker, echo so it lands in the thread log; otherwise fall back to the PHP log.
+        if (php_sapi_name() === 'cli') {
+            echo '[' . date('H:i:s') . "] " . $message . PHP_EOL;
+        } else {
+            error_log($message);
+        }
+    }
+
     public function __construct() {
         $this->service = new ServiceApi();
         // $this->service = new ServiceSql();
-        $this->host = $GLOBALS["host"] ?? "127.0.0.1";
+        $this->host = $_SESSION["host"] ?? "127.0.0.1";
     }
 
     public function isRunning($pid)
@@ -59,7 +69,8 @@ class ProcessManager
         }
         else 
         {
-            return exec($command . " > /dev/null 2>&1 & echo $!");
+            // Sur Unix, on laisse le caller gérer la redirection (ici vers threads/error.log) et on détache simplement.
+            return exec($command . " & echo $!");
         }
     }
 
@@ -85,14 +96,18 @@ class ProcessManager
         }
         else
         {
-            $phpExec = PHP_BINARY;
+            $phpExec = PHP_BINARY ?: 'php';
+            if (!@is_executable($phpExec)) {
+                // Fallback for environments where PHP_BINARY points to php-fpm or is empty.
+                $phpExec = 'php';
+            }
         }
         $workerPath = realpath(__DIR__ . "/../threads/" . $programme);
         $logPath = dirname($workerPath) . DIRECTORY_SEPARATOR . "error.log";
 
         // Passer le token d'authentification et le host cible au thread
         $authToken = $_SESSION['auth_token'] ?? '';
-        $host = $_SESSION['host'] ?? ($GLOBALS['host'] ?? '172.0.0.1');
+        $host = $this->host;
         
         $command = $phpExec . " -d extension_dir=\"" . $extDir . "\"" 
          . " -d extension=pdo_mysql -d extension=openssl -d extension=curl "
@@ -140,10 +155,11 @@ class ProcessManager
      */
     private function sendWebsocketArtNet($dmxData) 
     {
+        $this->logDebug("[DMX] Preparing frame for host {$this->host}:{$this->port}");
 
         $remote = "ssl://" . $this->host . ":" . $this->port;
 
-        error_log("[DMX-DEBUG] Tentative de connexion sur : " . $remote);
+        $this->logDebug("[DMX] Connecting to {$remote}");
 
         $context = stream_context_create([
             "ssl" => [
@@ -156,11 +172,11 @@ class ProcessManager
         $sp = stream_socket_client($remote, $errno, $errstr, 2, STREAM_CLIENT_CONNECT, $context);
 
         if (!$sp) {
-            error_log("[ProcessManager] Connexion échouée : $errstr ($errno)");
+            $this->logDebug("[DMX] Connection failed: {$errstr} ({$errno})");
             return;
         }
 
-        error_log("[DMX-DEBUG] Connexion TCP établie, envoi du Handshake...");
+        $this->logDebug("[DMX] TCP connection established, sending websocket handshake");
 
         // --- HANDSHAKE WEBSOCKET ---
         $key = base64_encode(random_bytes(16));
@@ -186,7 +202,10 @@ class ProcessManager
             $artNetPacket = $this->buildArtNetPacket($dmxData);
             $wsFrame = $this->encodeWebSocketFrame($artNetPacket);
             fwrite($sp, $wsFrame);
+            $this->logDebug("[DMX] Frame sent successfully");
             usleep(5000); 
+        } else {
+            $this->logDebug('[DMX] Websocket handshake failed');
         }
 
         fclose($sp);
@@ -196,6 +215,8 @@ class ProcessManager
     {
         $scene = $this->service->getSceneById($idScene);
         if ($scene === null) return;
+
+        $this->logDebug("[Scene {$idScene}] Starting scene. fadeIn={$scene->getFadeIn()}s, time={$scene->getTime()}s, fadeOut={$scene->getFadeOut()}s");
         
         $configs = $this->service->getValuesConfigScene($idScene);
         $dmx_base = array_fill(0, 512, [0, false]);
@@ -211,6 +232,8 @@ class ProcessManager
             $current_dmx = array_fill(0, 512, 0);
             $ratio = ($sleepTime == 0) ? 1 : ($step / $numberOfStep);
 
+            $this->logDebug("[Scene {$idScene}] Fade in step {$step}/{$numberOfStep} ratio=" . number_format($ratio, 2));
+
             for ($i = 0; $i < 512; $i++) {
                 $current_dmx[$i] = $dmx_base[$i][1] ? $dmx_base[$i][0] : (int)($dmx_base[$i][0] * $ratio);
             }
@@ -220,6 +243,7 @@ class ProcessManager
         }
 
         // --- MAINTIEN ---
+        $this->logDebug("[Scene {$idScene}] Holding scene for {$scene->getTime()}s");
         usleep($scene->getTime() * 1000000);
 
         // --- FADE OUT ---
@@ -229,6 +253,8 @@ class ProcessManager
                 $current_dmx = array_fill(0, 512, 0);
                 $ratio = $step / $numberOfStep;
 
+                $this->logDebug("[Scene {$idScene}] Fade out step {$step}/{$numberOfStep} ratio=" . number_format($ratio, 2));
+
                 for ($i = 0; $i < 512; $i++) {
                     $current_dmx[$i] = $dmx_base[$i][1] ? ($step == 0 ? 0 : $dmx_base[$i][0]) : (int)($dmx_base[$i][0] * $ratio);
                 }
@@ -237,6 +263,8 @@ class ProcessManager
                 usleep($sleepOut / $numberOfStep);
             }
         }
+
+        $this->logDebug("[Scene {$idScene}] Scene finished");
     }
 
     public function runFixture(int $idFixture): void 
