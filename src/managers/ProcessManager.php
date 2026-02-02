@@ -216,18 +216,24 @@ class ProcessManager
         $scene = $this->service->getSceneById($idScene);
         if ($scene === null) return;
 
-        $this->logDebug("[Scene {$idScene}] Starting scene. fadeIn={$scene->getFadeIn()}s, time={$scene->getTime()}s, fadeOut={$scene->getFadeOut()}s");
+        $fadeInMs = $scene->getFadeIn();
+        $fadeOutMs = $scene->getFadeOut();
+        $intensityFactor = max(0, min(255, $scene->getIntensity())) / 255; // 255 => 100%
+        $this->logDebug("[Scene {$idScene}] Starting scene. fadeIn={$fadeInMs}ms, time={$scene->getTime()}s, fadeOut={$fadeOutMs}ms, intensityFactor=" . number_format($intensityFactor, 2));
         
         $configs = $this->service->getValuesConfigScene($idScene);
         $dmx_base = array_fill(0, 512, [0, false]);
         foreach($configs as $config) {
-            $dmx_base[$config['address'] + $config['numChannel']] = [(int)$config['value'], (bool)$config['isTechnical']];
+            $isTechnical = (bool)$config['isTechnical'];
+            $baseValue = (int)$config['value'];
+            $adjusted = $isTechnical ? $baseValue : (int)min(255, round($baseValue * $intensityFactor));
+            $dmx_base[$config['address'] + $config['numChannel']] = [$adjusted, $isTechnical];
         }
 
         $numberOfStep = 20; // Réduit pour éviter de saturer le tunnel SSL
 
         // --- FADE IN ---
-        $sleepTime = $scene->getFadeIn() > 0 ? (int)(($scene->getFadeIn() / $numberOfStep) * 1000000) : 0;
+        $sleepTime = $fadeInMs > 0 ? (int)(($fadeInMs * 1000) / $numberOfStep) : 0; // fadeIn is in ms; sleep is µs
         for ($step = 1; $step <= $numberOfStep; $step++) {
             $current_dmx = array_fill(0, 512, 0);
             $ratio = ($sleepTime == 0) ? 1 : ($step / $numberOfStep);
@@ -239,7 +245,7 @@ class ProcessManager
             }
 
             $this->sendWebsocketArtNet($current_dmx);
-            if ($sleepTime > 0) usleep($sleepTime / $numberOfStep);
+            if ($sleepTime > 0) usleep($sleepTime);
         }
 
         // --- MAINTIEN ---
@@ -247,7 +253,7 @@ class ProcessManager
         usleep($scene->getTime() * 1000000);
 
         // --- FADE OUT ---
-        $sleepOut = $scene->getFadeOut() > 0 ? (int)(($scene->getFadeOut() / $numberOfStep) * 1000000) : 0;
+        $sleepOut = $fadeOutMs > 0 ? (int)(($fadeOutMs * 1000) / $numberOfStep) : 0; // fadeOut is in ms; sleep is µs
         if ($sleepOut > 0) {
             for ($step = $numberOfStep; $step >= 0; $step--) {
                 $current_dmx = array_fill(0, 512, 0);
@@ -260,7 +266,7 @@ class ProcessManager
                 }
 
                 $this->sendWebsocketArtNet($current_dmx);
-                usleep($sleepOut / $numberOfStep);
+                usleep($sleepOut);
             }
         }
 
