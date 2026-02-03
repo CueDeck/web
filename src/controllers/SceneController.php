@@ -307,6 +307,36 @@ class SceneController
         exit;
     }
 
+    /**
+     * Render a log page for the running scene.
+     */
+    public function showLog(array $params)
+    {
+        global $twig;
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idScene = $params['idScene'] ?? null;
+
+        echo $twig->render('scene/SceneLog.twig', ['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+    }
+
+    /**
+     * Return the current thread log content as JSON. Polled by the log page.
+     */
+    public function getLogContent(array $params)
+    {
+        $logFile = __DIR__ . '/../threads/error.log';
+        $content = '';
+        if (file_exists($logFile)) {
+            $content = file_get_contents($logFile);
+        } else {
+            $content = "(No log file found: $logFile)";
+        }
+
+        header('Content-Type: application/json');
+        echo json_encode(['ok' => true, 'log' => $content]);
+        exit;
+    }
+
     public function removeFixtureForm(array $params)
     {
         global $twig;

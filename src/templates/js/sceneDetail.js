@@ -19,6 +19,11 @@ document.addEventListener('DOMContentLoaded', function() {
             event.preventDefault();
             const sceneId = btnPlay.getAttribute('data-scene-id');
             const url = btnPlay.getAttribute('data-url');
+            const logUrl = btnPlay.getAttribute('data-log-url');
+            // Open the log page in a new window/tab immediately
+            if (logUrl) {
+                window.open(logUrl, '_blank', 'width=900,height=700');
+            }
             executeScene(sceneId, url, false);
         });
     }
