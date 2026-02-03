@@ -3,15 +3,16 @@ namespace entities;
 
 enum ChannelType: string 
 {
+    case GENERIC = "GENERIC";
     // Intensité
     case DIMMER = "DIMMER";
     
     // Couleurs
-    case R = 'R';
-    case G = 'G';
-    case B = 'B';
-    case W = 'W'; // White
-    case A = 'A'; // Amber
+    case RED = 'RED';
+    case GREEN = 'GREEN';
+    case BLUE = 'BLUE';
+    case WHITE = 'WHITE'; // White
+    case AMBER = 'AMBER'; // Amber
     case UV = 'UV';
     case COLOR_WHEEL = "COLOR_WHEEL";
     case CTC = "CTC";

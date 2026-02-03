@@ -21,17 +21,21 @@ document.addEventListener('DOMContentLoaded', () => {
             const currentItem = btn.closest('.scene-item');
             if (!currentItem) return;
 
+            // Use the direct parent that contains the .scene-item elements
+            const listContainer = currentItem.parentElement;
+            if (!listContainer) return;
+
             if (btn.classList.contains('btn-move-up')) {
                 const prev = currentItem.previousElementSibling;
                 if (prev && prev.classList.contains('scene-item')) {
-                    container.insertBefore(currentItem, prev);
+                    listContainer.insertBefore(currentItem, prev);
                     saveBtn.style.display = 'inline-block';
                 }
             } 
             else if (btn.classList.contains('btn-move-down')) {
                 const next = currentItem.nextElementSibling;
                 if (next && next.classList.contains('scene-item')) {
-                    container.insertBefore(next, currentItem);
+                    listContainer.insertBefore(next, currentItem);
                     saveBtn.style.display = 'inline-block';
                 }
             }

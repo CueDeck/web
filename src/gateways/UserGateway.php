@@ -7,8 +7,8 @@ use PDO;
 class UserGateway extends Gateway
 {
 
-    private const string USERNAME = ":username";
-    private const string EMAIL = ":email";
+    private const USERNAME = ":username";
+    private const EMAIL = ":email";
 
     public function __construct(Connection $co)
     {

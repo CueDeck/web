@@ -1,5 +1,18 @@
 # Php
 
+## Tests locaux
+
+Prérequis : PHP 8.3+ avec les extensions `openssl`, `curl`, `zip`, `pdo_mysql`, `pdo_sqlite`, `mbstring` installées/enables.
+
+Depuis `src/` :
+
+1. Installer les dépendances :
+    - `php composer.phar install` (ou `composer install` si Composer est global)
+2. Lancer la suite PHPUnit :
+    - `php composer.phar test` ou `vendor/bin/phpunit`
+
+La configuration PHPUnit se trouve dans `src/phpunit.xml` et les tests dans `src/tests/`.
+
 ## Diagramme de classes
 ```plantuml
 @startuml

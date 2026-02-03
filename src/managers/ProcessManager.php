@@ -1,16 +1,42 @@
 <?php
 namespace managers;
 
+use services\IService;
+use services\ServiceApi;
+
 class ProcessManager
 {
+    private IService $service;
+    private string $host;
+    private int $port = 443;
+
+    private function logDebug(string $message): void
+    {
+        // When launched from the CLI worker, echo so it lands in the thread log; otherwise fall back to the PHP log.
+        if (php_sapi_name() === 'cli') {
+            echo '[' . date('H:i:s') . "] " . $message . PHP_EOL;
+        } else {
+            error_log($message);
+        }
+    }
+
+    public function __construct() {
+        $this->service = new ServiceApi();
+        // $this->service = new ServiceSql();
+        $this->host = $_SESSION["host"] ?? "127.0.0.1";
+    }
+
     public function isRunning($pid)
-{
+    {
         if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN')
-        {
+        { 
+            // @codeCoverageIgnoreStart
             $out = [];
             exec("tasklist /FI \"PID eq $pid\"", $out);
             return count($out) > 1 && strpos($out[1], (string)$pid) !== false;
-        } else 
+            // @codeCoverageIgnoreEnd
+        }
+        else 
         {
             return posix_getpgid($pid) !== false;
         }
@@ -19,9 +45,12 @@ class ProcessManager
     public function kill($pid)
     {
         if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN')
-     {
+     { 
+            // @codeCoverageIgnoreStart
             exec("taskkill /F /PID $pid");
-        } else 
+            // @codeCoverageIgnoreEnd
+        }
+        else 
         {
             exec("kill -9 $pid");
         }
@@ -30,38 +59,28 @@ class ProcessManager
     public function runInBackground($command)
     {
         if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN')
-        {
+        { 
+            // @codeCoverageIgnoreStart
             // Utilise 'pclose' et 'popen' pour détacher le processus sous Windows
             $finalCommand = 'start /B "" cmd /S /C "' . $command . '"';
             pclose(popen($finalCommand, "r"));
             return null; // Sous Windows, récupérer le PID exact via 'start' est complexe sans outils tiers
-        } else 
-        {
-            return exec($command . " > /dev/null 2>&1 & echo $!");
+            // @codeCoverageIgnoreEnd
         }
-    }
-
-    public function buildArtNetPacket(array $dmx_values): string
-    {
-        $data = "Art-Net\x00";
-        $data .= chr(0x00) . chr(0x50); // Opcode ArtDMX
-        $data .= chr(0x00) . chr(0x0e); // Protocol Version
-        $data .= chr(0x00);             // Sequence
-        $data .= chr(0x00);             // Physical
-        $data .= chr(0x00) . chr(0x00); // Universe
-        $data .= chr(count($dmx_values) >> 8) . chr(count($dmx_values) & 0xFF);
-
-        foreach ($dmx_values as $value)
+        else 
         {
-            $data .= chr($value);
+            // Sur Unix, on laisse le caller gérer la redirection (ici vers threads/error.log) et on détache simplement.
+            return exec($command . " & echo $!");
         }
-        return $data;
     }
 
     public function luch($programme, $id): void
     {
+        $extDir = '';
+
         if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN')
         {
+            // @codeCoverageIgnoreStart
             $phpPath = str_replace(['httpd.exe', 'php-cgi.exe'], 'php.exe', PHP_BINARY);
             if (!file_exists($phpPath))
             {
@@ -73,17 +92,195 @@ class ProcessManager
             {
                 $phpExec = "\"$phpPath\"";
             }
-        } else
+            // @codeCoverageIgnoreEnd
+        }
+        else
         {
-            $phpExec = PHP_BINARY;
+            $phpExec = PHP_BINARY ?: 'php';
+            if (!@is_executable($phpExec)) {
+                // Fallback for environments where PHP_BINARY points to php-fpm or is empty.
+                $phpExec = 'php';
+            }
         }
         $workerPath = realpath(__DIR__ . "/../threads/" . $programme);
         $logPath = dirname($workerPath) . DIRECTORY_SEPARATOR . "error.log";
 
-        $command = $phpExec . " -d extension_dir=\"" . $extDir . "\"" . " -d extension=pdo_mysql "
-         . escapeshellarg($workerPath) . " " . escapeshellarg($id) . " > " 
+        // Passer le token d'authentification et le host cible au thread
+        $authToken = $_SESSION['auth_token'] ?? '';
+        $host = $this->host;
+        
+        $command = $phpExec . " -d extension_dir=\"" . $extDir . "\"" 
+         . " -d extension=pdo_mysql -d extension=openssl -d extension=curl "
+         . escapeshellarg($workerPath) . " " . escapeshellarg($id) . " " . escapeshellarg($authToken) . " " . escapeshellarg($host) . " > " 
          . escapeshellarg($logPath) . " 2>&1";
         
         $this->runInBackground($command);
     }
+
+
+ /**
+     * Encode les données pour le protocole WebSocket (Binary frame)
+     */
+    private function encodeWebSocketFrame($payload): string {
+        $length = strlen($payload);
+        if ($length <= 125) {
+        $header = pack('CC', 0x82, 0x80 | $length);
+        } elseif ($length <= 65535) {
+            $header = pack('CCn', 0x82, 0x80 | 126, $length);
+        } else {
+            $header = pack('CCJ', 0x82, 0x80 | 127, $length);
+        }
+
+        $mask = random_bytes(4);
+        $maskedPayload = '';
+        for ($i = 0; $i < $length; $i++) {
+            $maskedPayload .= $payload[$i] ^ $mask[$i % 4];
+        }
+        return $header . $mask . $maskedPayload;
+    }
+
+    /**
+     * Construit un paquet Art-Net standard
+     */
+    private function buildArtNetPacket(array $dmxData): string {
+        $packet = "Art-Net\0" . pack("v", 0x5000) . pack("n", 14) . pack("C", 0) . pack("C", 0) . pack("v", 0) . pack("n", 512);
+        for ($i = 0; $i < 512; $i++) {
+            $packet .= pack("C", $dmxData[$i] ?? 0);
+        }
+        return $packet;
+    }
+
+    /**
+     * Gère la connexion SSL et le Handshake pour chaque envoi
+     */
+    private function sendWebsocketArtNet($dmxData) 
+    {
+        $this->logDebug("[DMX] Preparing frame for host {$this->host}:{$this->port}");
+
+        $remote = "ssl://" . $this->host . ":" . $this->port;
+
+        $this->logDebug("[DMX] Connecting to {$remote}");
+
+        $context = stream_context_create([
+            "ssl" => [
+                "verify_peer" => false,
+                "verify_peer_name" => false,
+            ],
+        ]);
+
+        // Ouverture de la connexion avec le contexte SSL
+        $sp = stream_socket_client($remote, $errno, $errstr, 2, STREAM_CLIENT_CONNECT, $context);
+
+        if (!$sp) {
+            $this->logDebug("[DMX] Connection failed: {$errstr} ({$errno})");
+            return;
+        }
+
+        $this->logDebug("[DMX] TCP connection established, sending websocket handshake");
+
+        // --- HANDSHAKE WEBSOCKET ---
+        $key = base64_encode(random_bytes(16));
+        $header = "GET / HTTP/1.1\r\n";
+        $header .= "Host: " . $this->host . "\r\n";
+        $header .= "Upgrade: websocket\r\n";
+        $header .= "Connection: Upgrade\r\n";
+        $header .= "Sec-WebSocket-Key: " . $key . "\r\n";
+        $header .= "Sec-WebSocket-Version: 13\r\n";
+        $header .= "\r\n"; // Fin des headers obligatoire
+
+        fwrite($sp, $header);
+
+        $response = "";
+        $timeout = time() + 2;
+        while (!feof($sp) && time() < $timeout) {
+            $line = fgets($sp, 1024);
+            $response .= $line;
+            if ($line === "\r\n") break; 
+        }
+
+        if (strpos($response, '101') !== false) {
+            $artNetPacket = $this->buildArtNetPacket($dmxData);
+            $wsFrame = $this->encodeWebSocketFrame($artNetPacket);
+            fwrite($sp, $wsFrame);
+            $this->logDebug("[DMX] Frame sent successfully");
+            usleep(5000); 
+        } else {
+            $this->logDebug('[DMX] Websocket handshake failed');
+        }
+
+        fclose($sp);
+    }
+
+    public function runScene(int $idScene): void
+    {
+        $scene = $this->service->getSceneById($idScene);
+        if ($scene === null) return;
+
+        $fadeInMs = $scene->getFadeIn();
+        $fadeOutMs = $scene->getFadeOut();
+        $intensityFactor = max(0, min(255, $scene->getIntensity())) / 255; // 255 => 100%
+        $this->logDebug("[Scene {$idScene}] Starting scene. fadeIn={$fadeInMs}ms, time={$scene->getTime()}s, fadeOut={$fadeOutMs}ms, intensityFactor=" . number_format($intensityFactor, 2));
+        
+        $configs = $this->service->getValuesConfigScene($idScene);
+        $dmx_base = array_fill(0, 512, [0, false]);
+        foreach($configs as $config) {
+            $isTechnical = (bool)$config['isTechnical'];
+            $baseValue = (int)$config['value'];
+            $adjusted = $isTechnical ? $baseValue : (int)min(255, round($baseValue * $intensityFactor));
+            $dmx_base[$config['address'] + $config['numChannel']] = [$adjusted, $isTechnical];
+        }
+
+        $numberOfStep = 20; // Réduit pour éviter de saturer le tunnel SSL
+
+        // --- FADE IN ---
+        $sleepTime = $fadeInMs > 0 ? (int)(($fadeInMs * 1000) / $numberOfStep) : 0; // fadeIn is in ms; sleep is µs
+        for ($step = 1; $step <= $numberOfStep; $step++) {
+            $current_dmx = array_fill(0, 512, 0);
+            $ratio = ($sleepTime == 0) ? 1 : ($step / $numberOfStep);
+
+            $this->logDebug("[Scene {$idScene}] Fade in step {$step}/{$numberOfStep} ratio=" . number_format($ratio, 2));
+
+            for ($i = 0; $i < 512; $i++) {
+                $current_dmx[$i] = $dmx_base[$i][1] ? $dmx_base[$i][0] : (int)($dmx_base[$i][0] * $ratio);
+            }
+
+            $this->sendWebsocketArtNet($current_dmx);
+            if ($sleepTime > 0) usleep($sleepTime);
+        }
+
+        // --- MAINTIEN ---
+        $this->logDebug("[Scene {$idScene}] Holding scene for {$scene->getTime()}s");
+        usleep($scene->getTime() * 1000000);
+
+        // --- FADE OUT ---
+        $sleepOut = $fadeOutMs > 0 ? (int)(($fadeOutMs * 1000) / $numberOfStep) : 0; // fadeOut is in ms; sleep is µs
+        if ($sleepOut > 0) {
+            for ($step = $numberOfStep; $step >= 0; $step--) {
+                $current_dmx = array_fill(0, 512, 0);
+                $ratio = $step / $numberOfStep;
+
+                $this->logDebug("[Scene {$idScene}] Fade out step {$step}/{$numberOfStep} ratio=" . number_format($ratio, 2));
+
+                for ($i = 0; $i < 512; $i++) {
+                    $current_dmx[$i] = $dmx_base[$i][1] ? ($step == 0 ? 0 : $dmx_base[$i][0]) : (int)($dmx_base[$i][0] * $ratio);
+                }
+
+                $this->sendWebsocketArtNet($current_dmx);
+                usleep($sleepOut);
+            }
+        }
+
+        $this->logDebug("[Scene {$idScene}] Scene finished");
+    }
+
+    public function runFixture(int $idFixture): void 
+    {
+        $dmx_value = array_fill(0, 512, 0);
+        $configs = $this->service->getValuesConfigSpectacleFixture($idFixture);
+        foreach($configs as $config) {
+            $dmx_value[$config['address'] + $config['numChannel']] = (int)$config['value'];
+        }
+        $this->sendWebsocketArtNet($dmx_value);
+    }
+
 }

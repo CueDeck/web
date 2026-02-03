@@ -2,3 +2,7 @@
 .idea
 .vscode
 *.log
+src/.phpunit.result.cache
+node_modules/
+src/vendor/
+src/composer.phar

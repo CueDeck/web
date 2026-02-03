@@ -3,26 +3,40 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use managers\SceneManager;
-use managers\SequenceManager;
-use managers\SpectacleManager;
+use managers\ProcessManager;
+use services\ServiceApi;
 
 $threadPidFile = __DIR__ . '/thread.pid';
 
 file_put_contents($threadPidFile, getmypid());
-$sceneManager = new SceneManager();
-$sequencesManager = new SequenceManager();
-$spectacleManager = new SpectacleManager();
-$sequencesData = $sequencesManager->getPaginated($argv[1], 0, PHP_INT_MAX);
+
+// Récupérer le token d'authentification et le host passés en paramètres
+$authToken = $argv[2] ?? null;
+$customHost = $argv[3] ?? null;
+
+// Reconstituer la session avec le token
+if ($authToken) {
+    session_start();
+    $_SESSION['auth_token'] = $authToken;
+}
+
+// Propager le host custom au thread et au ProcessManager
+if ($customHost) {
+    $GLOBALS['host'] = $customHost;
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        $_SESSION['host'] = $customHost;
+    }
+}
+
+$manager = new ProcessManager();
+$service = new ServiceApi();
+$sequencesData = $service->getSequencesPaginated($argv[1], 0, 1000);
 try {
     foreach ($sequencesData as $sequence) {
-        
-        $sceneData = $sequencesManager->getBySequenceId($sequence->getId());
+        $sceneData = $service->getScenesBySequence($sequence->getId());
         foreach ($sceneData as $scene) {
-            // vérifier si on doit s'arrêter
-            if (!file_exists($threadPidFile)) {break 2; }
-
-            $sceneManager->runScene($scene->getId());
+            if (!file_exists($threadPidFile)) { break 2; }
+            $manager->runScene($scene->getId());
         }
     }
 } finally {

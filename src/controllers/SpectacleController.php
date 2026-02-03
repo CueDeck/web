@@ -4,6 +4,7 @@ namespace controllers;
 use config\Validation;
 use services\IService;
 use services\ServiceSql;
+use services\ServiceApi;
 use managers\ProcessManager;
 
 class SpectacleController {
@@ -11,15 +12,22 @@ class SpectacleController {
     private IService $service;
 
     public function __construct() {
-        $this->service = new ServiceSql();
+        //$this->service = new ServiceSql();
+        $this->service = new ServiceApi();
     }
 
     public function showSpectacleList() {
         global $twig;
 
-        $spectacles = $this->service->getAllSpectacles();
+        $limit = 20;
+        $page = $params['page'] ?? 1;
+        $offset = ($page - 1) * $limit;
 
-        echo $twig->render('spectacle/SpectaclesList.twig', ['spectacles' => $spectacles]);
+        $spectacles = $this->service->getAllSpectacles($offset, $limit);
+        $totalSpectacles = $this->service->getCountSpectacles();
+        $totalPages = ceil($totalSpectacles / $limit);
+
+        echo $twig->render('spectacle/SpectaclesList.twig', ['spectacles' => $spectacles, 'totalPages' => $totalPages, 'currentPage' => $page]);
     }
 
     public function addSpectacleForm() {
@@ -114,7 +122,7 @@ class SpectacleController {
             $this->showSpectacleList();
             return;
         }
-        $fixtures = $this->service->getFixturePaginated(0, PHP_INT_MAX);
+        $fixtures = $this->service->getFixturePaginated(0, 1000);
 
         foreach($fixtures as $fixture) {
             $modes[$fixture->getId()] = $this->service->getAllModesByFixture($fixture->getId());
@@ -280,7 +288,7 @@ class SpectacleController {
             usleep(100000);
         }
 
-        $this->service->runFixtureTest($idSpectacleFixture);
+        $processManager->runFixture($idSpectacleFixture);
         
         header('Content-Type: application/json');
         echo json_encode(['status' => 'success']);

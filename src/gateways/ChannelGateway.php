@@ -7,10 +7,10 @@ use PDO;
 class ChannelGateway extends Gateway
 {
 
-    private const string ID_SCENE = ":idScene";
-    private const string ID_CHANNEL = ":idChannel";
-    private const string VALUE = ":value";
-    private const string ID_SPECTACLE_FIXTURE = ":idSpectacleFixture";
+    private const ID_SCENE = ":idScene";
+    private const ID_CHANNEL = ":idChannel";
+    private const VALUE = ":value";
+    private const ID_SPECTACLE_FIXTURE = ":idSpectacleFixture";
 
     public function __construct(Connection $co)
     {
