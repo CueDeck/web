@@ -337,6 +337,17 @@ class SceneController
         exit;
     }
 
+    // Compatibility wrappers matching routed action names
+    public function log(array $params)
+    {
+        $this->showLog($params);
+    }
+
+    public function logContent(array $params)
+    {
+        $this->getLogContent($params);
+    }
+
     public function removeFixtureForm(array $params)
     {
         global $twig;
