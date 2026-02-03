@@ -45,7 +45,8 @@ class SequenceGateway extends Gateway
         return $result ? $result[0] : null;
     }
 
-    public function postSequence(int $idSpectacle, array $sequence): string|bool
+    // Todo : add sequenceSpectacle gestion with place
+    /*public function postSequence(int $idSpectacle, array $sequence): string|bool
     {
         $query = "INSERT INTO Sequence VALUES (null, :name, :dateCreation, :dateLastModif)";
         $this->co->executeQuery($query, 
@@ -53,7 +54,7 @@ class SequenceGateway extends Gateway
             ':dateCreation' => [$sequence['dateCreation'], PDO::PARAM_STR],
             ':dateLastModif' => [$sequence['dateLastModif'], PDO::PARAM_STR]]);
         return $this->getLastInsertedId();
-    }
+    }*/
 
     public function putSequence(int $idSequence, array $sequence): void
     {

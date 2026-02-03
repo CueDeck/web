@@ -14,6 +14,8 @@ class ServiceApi implements IService {
     private $apiUrl = 'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/api/v2/';
     private ?int $lastHttpCode = null;
 
+    private const TYPE = '$type';
+
     // --- Spectacles ---
     public function getAllSpectacles(int $index, int $count): array
     {
@@ -60,7 +62,7 @@ class ServiceApi implements IService {
     public function postSpectacle(string $name): string|bool
     {
         $response = $this->postUrl($this->apiUrl . "spectacle?idUser=$_SESSION[id]", [
-            '$type' => "Spectacle",
+            self::TYPE => "Spectacle",
             "name" => $name,
             "elements" => []
         ]);
@@ -135,7 +137,7 @@ class ServiceApi implements IService {
             $modesData = [];
             if (isset($data['elements'])) {
                 foreach ($data['elements'] as $mode) {
-                    if (isset($mode['$type']) && $mode['$type'] === 'mode') {
+                    if (isset($mode[self::TYPE]) && $mode['$type'] === 'mode') {
                         
                         $channels = [];
                         if (isset($mode['elements']) && is_array($mode['elements'])) {
@@ -269,7 +271,7 @@ class ServiceApi implements IService {
     private function constrFixtureBody(array $fixtureData){
         $fixtureBody = [
             "id" => 0,
-            '$type' => "fixture",
+            self::TYPE => "fixture",
             "name" => $fixtureData["name"],
             "elements" => [],
             "manufacturer" => $fixtureData["manufacturer"],
@@ -279,7 +281,7 @@ class ServiceApi implements IService {
 
         foreach ($fixtureData["modes"] as $mode) {
             $mode_ = [
-                '$type' => 'mode', // EN PREMIER
+                self::TYPE => 'mode', // EN PREMIER
                 'id' => 0,
                 'name' => $mode['name'],
                 "fixture" => [],
@@ -288,7 +290,7 @@ class ServiceApi implements IService {
 
             foreach ($mode['channels'] as $index => $channel) {
                 $mode_['elements'][] = [
-                    '$type' => 'channel', // EN PREMIER
+                    self::TYPE => 'channel', // EN PREMIER
                     'id' => 0,
                     'value' => $index,
                     'channelType' => $channel['type'] ?? 'DIMMER',
@@ -539,7 +541,7 @@ class ServiceApi implements IService {
     {
         $sceneBody = [
             "id" => 0,
-            '$type' => "scene",
+            self::TYPE => "scene",
             "name" => $sceneData["name"],
             "elements" => [],
             "time" => $sceneData["time"],
@@ -584,7 +586,7 @@ class ServiceApi implements IService {
     {
         $this->putScene($idScene, [
             "id" => $idScene,
-            '$type' => "scene",
+            self::TYPE => "scene",
             "name" => $scene["name"],
             "time" => $scene["time"],
             "fadeIn" => $scene["fadeIn"],
@@ -660,7 +662,10 @@ class ServiceApi implements IService {
 
     private function refresh(): bool
     {
-        if (!isset($_SESSION['refresh_token'])) return false;
+        if (!isset($_SESSION['refresh_token']))
+        {
+            return false;
+        }
 
         $response = $this->request(
             "POST",

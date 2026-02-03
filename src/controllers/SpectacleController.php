@@ -12,11 +12,10 @@ class SpectacleController {
     private IService $service;
 
     public function __construct() {
-        //$this->service = new ServiceSql();
         $this->service = new ServiceApi();
     }
 
-    public function showSpectacleList() {
+    public function showSpectacleList(array $params = []) {
         global $twig;
 
         $limit = 20;
@@ -27,7 +26,8 @@ class SpectacleController {
         $totalSpectacles = $this->service->getCountSpectacles();
         $totalPages = ceil($totalSpectacles / $limit);
 
-        echo $twig->render('spectacle/SpectaclesList.twig', ['spectacles' => $spectacles, 'totalPages' => $totalPages, 'currentPage' => $page]);
+        echo $twig->render('spectacle/SpectaclesList.twig',
+            ['spectacles' => $spectacles, 'totalPages' => $totalPages, 'currentPage' => $page]);
     }
 
     public function addSpectacleForm() {

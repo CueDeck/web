@@ -17,7 +17,6 @@ class FrontController
 
         $GLOBALS['host'] = "172.0.0.1";
         $twig->addGlobal('path', $path);
-        //$_SESSION['id'] = 2; //idUtilisateur a tester (pour les tests sans avoir l'auth a chaque fois)
         if (isset($_SESSION['id'])){
             $twig->addGlobal('userId', $_SESSION['id']);
         }
@@ -37,17 +36,25 @@ class FrontController
             $this->router->map(self::METHODE, '/[a:action]?', 'AuthController');
 
             $this->router->map(self::METHODE, '/user/spectacle/[a:action]/[i:page]?', 'SpectacleController');
-            $this->router->map(self::METHODE, '/user/spectacle/change/[a:action]/[i:idSpectacle]?', 'SpectacleController');
-            $this->router->map(self::METHODE, '/user/spectacle/[i:idSpectacle]/fixture/[a:action]/[i:page]?', 'SpectacleController');
-            $this->router->map(self::METHODE, '/user/spectacle/[i:idSpectacle]/fixture/change/[a:action]/[i:idFixture]?', 'SpectacleController');
+            $this->router->map(self::METHODE,
+                '/user/spectacle/change/[a:action]/[i:idSpectacle]?', 'SpectacleController');
+            $this->router->map(self::METHODE,
+                '/user/spectacle/[i:idSpectacle]/fixture/[a:action]/[i:page]?', 'SpectacleController');
+            $this->router->map(self::METHODE,
+                '/user/spectacle/[i:idSpectacle]/fixture/change/[a:action]/[i:idFixture]?', 'SpectacleController');
 
             $this->router->map(self::METHODE, '/user/fixture/[a:action]?', 'FixtureController');
-            $this->router->map(self::METHODE, '/user/fixture/change/[a:action]/[i:idFixture]', 'FixtureController');
-            $this->router->map(self::METHODE, '/user/spectacle/[i:idSpectacle]/scene/[a:action]/[i:page]?', 'SceneController');
-            $this->router->map(self::METHODE, '/user/spectacle/[i:idSpectacle]/scene/change/[a:action]/[i:idScene]', 'SceneController');
+            $this->router->map(self::METHODE,
+                '/user/fixture/change/[a:action]/[i:idFixture]', 'FixtureController');
+            $this->router->map(self::METHODE,
+                '/user/spectacle/[i:idSpectacle]/scene/[a:action]/[i:page]?', 'SceneController');
+            $this->router->map(self::METHODE,
+                '/user/spectacle/[i:idSpectacle]/scene/change/[a:action]/[i:idScene]', 'SceneController');
 
-            $this->router->map(self::METHODE, '/user/spectacle/[i:idSpectacle]/sequence/[a:action]/[i:place]?', 'SequenceController');
-            $this->router->map(self::METHODE, '/user/spectacle/[i:idSpectacle]/sequence/change/[a:action]/[i:idSequence]/[i:place]?', 'SequenceController');
+            $this->router->map(self::METHODE,
+                '/user/spectacle/[i:idSpectacle]/sequence/[a:action]/[i:place]?', 'SequenceController');
+            $this->router->map(self::METHODE,
+                '/user/spectacle/[i:idSpectacle]/sequence/change/[a:action]/[i:idSequence]/[i:place]?', 'SequenceController');
 
         } catch (\Exception $exception) {
             $dVueError[] = $exception->getMessage();

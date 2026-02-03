@@ -59,7 +59,9 @@ class SceneGateway extends Gateway
 
     public function putScene(int $idScene, array $scene): void
     {
-        $query = "UPDATE Scene SET name = :name, time = :time, fadeIn = :fadeIn, fadeOut = :fadeOut, intensity = :intensity, date = :date WHERE id = :idScene";
+        $query = "UPDATE Scene 
+                SET name = :name, time = :time, fadeIn = :fadeIn, fadeOut = :fadeOut, intensity = :intensity, date = :date
+                WHERE id = :idScene";
         $this->co->executeQuery($query, 
         [':name' => [$scene['name'], PDO::PARAM_STR],
             ':time' => [$scene['time'], PDO::PARAM_INT],
@@ -78,7 +80,8 @@ class SceneGateway extends Gateway
 
     public function getDetailScene(int $idScene): array
     {
-        $query = "SELECT conf.value, c.id, c.type, c.numChannel, m.name as mName, f.name as fName FROM Configuration conf
+        $query = "SELECT conf.value, c.id, c.type, c.numChannel, m.name as mName, f.name as fName
+        FROM Configuration conf
         JOIN Scene s ON conf.idScene = s.id
         JOIN Channel c ON conf.idChannel = c.id
         JOIN Mode m ON c.idMode = m.id

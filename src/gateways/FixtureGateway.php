@@ -60,10 +60,14 @@ class FixtureGateway extends Gateway
 
     public function getFixtureNotInScene(int $idScene, int $idSpectacle): array
     {
-        $query = "SELECT sf.id, f.name, f.manufacturer, f.reference, m.id as mId, m.name as mName, sf.address FROM Fixture f
+        $query = "SELECT sf.id, f.name, f.manufacturer, f.reference, m.id as mId, m.name as mName, sf.address
+                  FROM Fixture f
                   JOIN Mode m ON f.id = m.idFixture
                   JOIN SpectacleFixture sf ON m.id = sf.idMode and sf.idSpectacle = :idSpectacle
-                  WHERE NOT EXISTS (SELECT sf2.idSpectacleFixture FROM Scene_spectacleFixture sf2 WHERE sf2.idScene = :idScene and sf2.idSpectacleFixture = sf.id)";
+                  WHERE NOT EXISTS (
+                        SELECT sf2.idSpectacleFixture 
+                        FROM Scene_spectacleFixture sf2 
+                        WHERE sf2.idScene = :idScene and sf2.idSpectacleFixture = sf.id)";
         $this->co->executeQuery($query, [
             self::ID_SPECTACLE => [$idSpectacle, PDO::PARAM_INT],
             self::ID_SCENE => [$idScene, PDO::PARAM_INT]
@@ -73,7 +77,8 @@ class FixtureGateway extends Gateway
 
     public function getFixtureInScene(int $idScene): array
     {
-        $query = "SELECT sf.id, f.name, f.manufacturer, f.reference, m.id as mId, m.name as mName, sf.address FROM Fixture f
+        $query = "SELECT sf.id, f.name, f.manufacturer, f.reference, m.id as mId, m.name as mName, sf.address
+                  FROM Fixture f
                   JOIN Mode m ON f.id = m.idFixture
                   JOIN SpectacleFixture sf ON m.id = sf.idMode
                   JOIN Scene_spectacleFixture ssf ON sf.id = ssf.idSpectacleFixture and ssf.idScene = :idScene";
@@ -103,7 +108,8 @@ class FixtureGateway extends Gateway
 
     public function putFixture(int $idFixture, array $fixture): void
     {
-        $query = "UPDATE Fixture SET name = :name, manufacturer = :manufacturer, reference = :reference WHERE id = :idFixture";
+        $query = "UPDATE Fixture SET name = :name, manufacturer = :manufacturer, reference = :reference
+                WHERE id = :idFixture";
         $this->co->executeQuery($query, 
         [':name' => [$fixture['name'], PDO::PARAM_STR],
          ':manufacturer' => [$fixture['manufacturer'], PDO::PARAM_STR],

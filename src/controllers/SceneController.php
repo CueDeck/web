@@ -18,7 +18,6 @@ class SceneController
 
     public function __construct()
     {
-        //$this->service = new ServiceSql();
         $this->service = new ServiceApi();
     }
     
@@ -141,7 +140,8 @@ class SceneController
         }
 
         $detailScene = $this->service->getDetailScene($idScene);
-        echo $twig->render('scene/SceneDetail.twig', ['detailScene' => $detailScene, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+        echo $twig->render('scene/SceneDetail.twig',
+            ['detailScene' => $detailScene, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }
 
     public function addFixtureForm(array $params)
@@ -160,7 +160,8 @@ class SceneController
 
         $fixture = $this->service->getFixtureNotInScene($idScene, $idSpectacle);
 
-        echo $twig->render('scene/SceneAddFixtureForm.twig', ['fixtures' => $fixture, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+        echo $twig->render('scene/SceneAddFixtureForm.twig',
+            ['fixtures' => $fixture, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }
 
     public function addFixture(array $params)
@@ -184,7 +185,8 @@ class SceneController
 
         if (!empty($dVueError))
         {
-            echo $twig->render('scene/SceneAddFixtureForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+            echo $twig->render('scene/SceneAddFixtureForm.twig',
+                ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
             return;
         }
         $this->service->postFixtureToScene($idScene, $idFixture, $idMode);
@@ -211,7 +213,8 @@ class SceneController
 
         if (!empty($dVueError))
         {
-            echo $twig->render('scene/SceneDetail.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+            echo $twig->render('scene/SceneDetail.twig',
+                ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
             return;
         }
         $this->service->updateConfig($idScene, $configs);
@@ -229,7 +232,8 @@ class SceneController
 
         $oldScene = $this->service->getSceneById($idScene);
 
-        echo $twig->render('scene/SceneUpdateForm.twig', ['idScene' => $idScene, 'idSpectacle' => $idSpectacle ,'oldScene' => $oldScene]);
+        echo $twig->render('scene/SceneUpdateForm.twig',
+            ['idScene' => $idScene, 'idSpectacle' => $idSpectacle ,'oldScene' => $oldScene]);
     }
 
     public function updateScene(array $params)
@@ -255,11 +259,18 @@ class SceneController
 
         if (!empty($dVueError))
         {
-            echo $twig->render('scene/SceneUpdateForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
+            echo $twig->render('scene/SceneUpdateForm.twig',
+                ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
             return;
         }
 
-        $this->service->updateScene($idScene, ['name' => $name, 'time' => $time, 'fadeIn' => $fadeIn, 'fadeOut' => $fadeOut, 'intensity' => $intensity, 'date' => $date]);
+        $this->service->updateScene($idScene,[
+            'name' => $name,
+            'time' => $time,
+            'fadeIn' => $fadeIn,
+            'fadeOut' => $fadeOut,
+            'intensity' => $intensity,
+            'date' => $date]);
         
         $this->showPaginatedScene(['idSpectacle' => $idSpectacle]);
 
@@ -312,7 +323,8 @@ class SceneController
 
         $fixture = $this->service->getFixtureInScene($idScene);
 
-        echo $twig->render('scene/SceneRemoveFixtureForm.twig', ['fixtures' => $fixture, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+        echo $twig->render('scene/SceneRemoveFixtureForm.twig',
+            ['fixtures' => $fixture, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }
 
     public function removeFixture(array $params)
@@ -335,7 +347,8 @@ class SceneController
 
         if (!empty($dVueError))
         {
-            echo $twig->render('scene/SceneRemoveFixtureForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+            echo $twig->render('scene/SceneRemoveFixtureForm.twig',
+                ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
             return;
         }
         $this->service->removeFixtureFromScene($idScene, $idFixture);

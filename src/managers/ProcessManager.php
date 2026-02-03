@@ -22,7 +22,6 @@ class ProcessManager
 
     public function __construct() {
         $this->service = new ServiceApi();
-        // $this->service = new ServiceSql();
         $this->host = $_SESSION["host"] ?? "127.0.0.1";
     }
 
@@ -64,12 +63,11 @@ class ProcessManager
             // Utilise 'pclose' et 'popen' pour détacher le processus sous Windows
             $finalCommand = 'start /B "" cmd /S /C "' . $command . '"';
             pclose(popen($finalCommand, "r"));
-            return null; // Sous Windows, récupérer le PID exact via 'start' est complexe sans outils tiers
+            return null; 
             // @codeCoverageIgnoreEnd
         }
         else 
         {
-            // Sur Unix, on laisse le caller gérer la redirection (ici vers threads/error.log) et on détache simplement.
             return exec($command . " & echo $!");
         }
     }
@@ -84,7 +82,6 @@ class ProcessManager
             $phpPath = str_replace(['httpd.exe', 'php-cgi.exe'], 'php.exe', PHP_BINARY);
             if (!file_exists($phpPath))
             {
-                //$phpExec = 'php'; 
                 $phpDir = 'C:\MAMP\bin\php\php8.1.0'; 
                 $phpExec = $phpDir . '\php.exe';
                 $extDir = $phpDir . '\ext';
@@ -98,7 +95,6 @@ class ProcessManager
         {
             $phpExec = PHP_BINARY ?: 'php';
             if (!@is_executable($phpExec)) {
-                // Fallback for environments where PHP_BINARY points to php-fpm or is empty.
                 $phpExec = 'php';
             }
         }
@@ -111,14 +107,15 @@ class ProcessManager
         
         $command = $phpExec . " -d extension_dir=\"" . $extDir . "\"" 
          . " -d extension=pdo_mysql -d extension=openssl -d extension=curl "
-         . escapeshellarg($workerPath) . " " . escapeshellarg($id) . " " . escapeshellarg($authToken) . " " . escapeshellarg($host) . " > " 
+         . escapeshellarg($workerPath) . " " . escapeshellarg($id) . " " 
+         . escapeshellarg($authToken) . " " . escapeshellarg($host) . " > " 
          . escapeshellarg($logPath) . " 2>&1";
         
         $this->runInBackground($command);
     }
 
 
- /**
+    /**
      * Encode les données pour le protocole WebSocket (Binary frame)
      */
     private function encodeWebSocketFrame($payload): string {
@@ -143,7 +140,8 @@ class ProcessManager
      * Construit un paquet Art-Net standard
      */
     private function buildArtNetPacket(array $dmxData): string {
-        $packet = "Art-Net\0" . pack("v", 0x5000) . pack("n", 14) . pack("C", 0) . pack("C", 0) . pack("v", 0) . pack("n", 512);
+        $packet = "Art-Net\0" . pack("v", 0x5000) . pack("n", 14) . pack("C", 0) 
+        . pack("C", 0) . pack("v", 0) . pack("n", 512);
         for ($i = 0; $i < 512; $i++) {
             $packet .= pack("C", $dmxData[$i] ?? 0);
         }
@@ -195,7 +193,10 @@ class ProcessManager
         while (!feof($sp) && time() < $timeout) {
             $line = fgets($sp, 1024);
             $response .= $line;
-            if ($line === "\r\n") break; 
+            if ($line === "\r\n")
+            {
+                break;
+            }
         }
 
         if (strpos($response, '101') !== false) {
@@ -214,12 +215,17 @@ class ProcessManager
     public function runScene(int $idScene): void
     {
         $scene = $this->service->getSceneById($idScene);
-        if ($scene === null) return;
+        if ($scene === null)
+        {
+            return;
+        }
 
         $fadeInMs = $scene->getFadeIn();
         $fadeOutMs = $scene->getFadeOut();
-        $intensityFactor = max(0, min(255, $scene->getIntensity())) / 255; // 255 => 100%
-        $this->logDebug("[Scene {$idScene}] Starting scene. fadeIn={$fadeInMs}ms, time={$scene->getTime()}s, fadeOut={$fadeOutMs}ms, intensityFactor=" . number_format($intensityFactor, 2));
+        $intensityFactor = max(0, min(255, $scene->getIntensity())) / 255;
+        $this->logDebug("[Scene {$idScene}] Starting scene. fadeIn={$fadeInMs}ms,
+            time={$scene->getTime()}s, fadeOut={$fadeOutMs}ms,
+             intensityFactor=" . number_format($intensityFactor, 2));
         
         $configs = $this->service->getValuesConfigScene($idScene);
         $dmx_base = array_fill(0, 512, [0, false]);
@@ -238,14 +244,18 @@ class ProcessManager
             $current_dmx = array_fill(0, 512, 0);
             $ratio = ($sleepTime == 0) ? 1 : ($step / $numberOfStep);
 
-            $this->logDebug("[Scene {$idScene}] Fade in step {$step}/{$numberOfStep} ratio=" . number_format($ratio, 2));
+            $this->logDebug("[Scene {$idScene}] Fade in step {$step}/{$numberOfStep} 
+                ratio=" . number_format($ratio, 2));
 
             for ($i = 0; $i < 512; $i++) {
                 $current_dmx[$i] = $dmx_base[$i][1] ? $dmx_base[$i][0] : (int)($dmx_base[$i][0] * $ratio);
             }
 
             $this->sendWebsocketArtNet($current_dmx);
-            if ($sleepTime > 0) usleep($sleepTime);
+            if ($sleepTime > 0)
+            { 
+                usleep($sleepTime);
+            }
         }
 
         // --- MAINTIEN ---
@@ -259,10 +269,12 @@ class ProcessManager
                 $current_dmx = array_fill(0, 512, 0);
                 $ratio = $step / $numberOfStep;
 
-                $this->logDebug("[Scene {$idScene}] Fade out step {$step}/{$numberOfStep} ratio=" . number_format($ratio, 2));
+                $this->logDebug("[Scene {$idScene}] Fade out step {$step}/{$numberOfStep} 
+                    ratio=" . number_format($ratio, 2));
 
                 for ($i = 0; $i < 512; $i++) {
-                    $current_dmx[$i] = $dmx_base[$i][1] ? ($step == 0 ? 0 : $dmx_base[$i][0]) : (int)($dmx_base[$i][0] * $ratio);
+                    $current_dmx[$i] = $dmx_base[$i][1] ? ($step == 0 ? 0 : $dmx_base[$i][0]) 
+                        : (int)($dmx_base[$i][0] * $ratio);
                 }
 
                 $this->sendWebsocketArtNet($current_dmx);

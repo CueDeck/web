@@ -14,7 +14,6 @@ class SequenceController
 
     public function __construct()
     {
-        //$this->service = new ServiceSql();
         $this->service = new ServiceApi();
     }
     

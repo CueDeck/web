@@ -11,7 +11,6 @@ class AuthController {
     private IService $service;
     private const INVALID_PWD = "Invalid password.";
     public function __construct() {
-        //$this->service = new ServiceSql();
         $this->service = new ServiceApi();
     }
 
@@ -31,7 +30,7 @@ class AuthController {
         echo $twig->render('SignInForm.twig');
     }
 
-    public function signIn(array $params) {
+    public function signIn() {
         global $twig;
         $dVueError = [];
 
@@ -70,7 +69,7 @@ class AuthController {
         echo $twig->render('LogInForm.twig');
     }
 
-    public function logIn(array $params)
+    public function logIn()
     {
         global $twig;
         $dVueError = [];
@@ -81,15 +80,7 @@ class AuthController {
         if (Validation::valType($username, 'string') && !Validation::valType($username, 'email'))
         {
             if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
-            if (!empty($dVueError)) {
-                echo $twig->render('LogInForm.twig', [
-                    'errors' => $dVueError,
-                    'username' => $username
-                ]);
-                return;
-            }
-            if (!$this->service->logInByUsername($username, $password))
-            {
+            if (!empty($dVueError) || !$this->service->logInByUsername($username, $password)) {
                 $dVueError[] = "Invalid email/username or password.";
                 echo $twig->render('LogInForm.twig', [
                     'errors' => $dVueError,
@@ -100,14 +91,7 @@ class AuthController {
             $this->goToUserHome();
         } else if (Validation::valType($username, 'email')) {
             if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
-            if (!empty($dVueError)) {
-                echo $twig->render('LogInForm.twig', [
-                    'errors' => $dVueError,
-                    'username' => $username
-                ]);
-                return;
-            }
-            if (!$this->service->logInByEmail($username, $password)) {
+            if (!empty($dVueError) || !$this->service->logInByEmail($username, $password)) {
                 $dVueError[] = "Invalid email/username or password.";
                 echo $twig->render('LogInForm.twig', [
                     'errors' => $dVueError,
@@ -131,8 +115,7 @@ class AuthController {
         $dVueError = [];
 
         $isIp = filter_var($newHost, FILTER_VALIDATE_IP) !== false;
-        $hostnameRegex = '/^(?=.{1,253}$)(?:(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)\.)*(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)$/';
-        $isHostname = preg_match($hostnameRegex, $newHost) === 1;
+        $isHostname = filter_var($newHost, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) !== false;
 
         if (empty($newHost) || (!$isIp && !$isHostname)) {
             $dVueError[] = 'Adresse Art-Net invalide. Utilisez une IP ou un nom d\'hôte.';
