@@ -212,7 +212,11 @@ class ProcessManager
         $fadeInMs = $scene->getFadeIn();
         $fadeOutMs = $scene->getFadeOut();
         $intensityFactor = max(0, min(255, $scene->getIntensity())) / 255;
-        $this->logDebug("[Scene {$idScene}] Starting scene. fadeIn={$fadeInMs}ms, time={$scene->getTime()}s, fadeOut={$fadeOutMs}ms, intensityFactor=" . number_format($intensityFactor, 2));
+        $this->logDebug(
+            "[Scene {$idScene}] Starting scene. fadeIn={$fadeInMs}ms, " .
+            "time={$scene->getTime()}s, fadeOut={$fadeOutMs}ms, intensityFactor=" .
+            number_format($intensityFactor, 2)
+        );
 
         $configs = $this->service->getValuesConfigScene($idScene);
         $dmx_base = array_fill(0, 512, [0, false]);

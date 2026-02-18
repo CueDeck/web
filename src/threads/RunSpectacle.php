@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../vendor/autoload.php';
@@ -10,7 +10,7 @@ $threadPidFile = __DIR__ . '/thread.pid';
 
 file_put_contents($threadPidFile, getmypid());
 
-// R�cup�rer le token d'authentification et le host pass�s en param�tres
+// Récupérer le token d'authentification et le host passés en paramètres
 $authToken = $argv[2] ?? null;
 $customHost = $argv[3] ?? null;
 

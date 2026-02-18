@@ -7,7 +7,14 @@ class Sequence extends Contener
     private string $dateLastModif;
     private int $place;
 
-    public function __construct(int $id, string $name, string $dateCreation, string $dateLastModif, int $place, array $elements = [])
+    public function __construct(
+        int $id,
+        string $name,
+        string $dateCreation,
+        string $dateLastModif,
+        int $place,
+        array $elements = []
+    )
     {
         parent::__construct($id, $name, $elements);
         $this->setDateCreation($dateCreation);

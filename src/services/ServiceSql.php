@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 namespace services;
 
 use managers\SpectacleManager;

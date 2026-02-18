@@ -18,7 +18,11 @@ class UserGateway extends Gateway
     public function postUser(string $username, string $email, string $password)
     {
         $query = "INSERT INTO User VALUES (null, :email, :username, :password, 0)";
-        $this->co->executeQuery($query, [self::USERNAME => [$username, PDO::PARAM_STR], self::EMAIL => [$email, PDO::PARAM_STR], ':password' => [$password, PDO::PARAM_STR]]);
+        $this->co->executeQuery($query, [
+            self::USERNAME => [$username, PDO::PARAM_STR],
+            self::EMAIL => [$email, PDO::PARAM_STR],
+            ':password' => [$password, PDO::PARAM_STR]
+        ]);
         return $this->getLastInsertedId();
     }
 

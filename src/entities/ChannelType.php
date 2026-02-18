@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 namespace entities;
 
 enum ChannelType: string

@@ -72,7 +72,7 @@ class ProcessManagerTest extends TestCase
         $pid = $pm->runInBackground('sleep 2');
         $this->assertNotEmpty($pid);
 
-        // Le process vient juste d'�tre lanc�
+        // Le process vient juste d'être lancé
         $this->assertTrue($pm->isRunning((int)$pid));
 
         $pm->kill((int)$pid);

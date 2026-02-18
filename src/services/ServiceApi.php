@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 namespace services;
 
 use entities\Channel;
@@ -12,7 +12,9 @@ use factories\ChannelFactory;
 
 class ServiceApi implements IService
 {
-    private $apiUrl = 'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/api/v2/';
+    private $apiUrl =
+        'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-' .
+        'sae-assistant-regie/regie-master/api/v2/';
     private ?int $lastHttpCode = null;
 
     private const TYPE = '$type';
@@ -20,7 +22,9 @@ class ServiceApi implements IService
     // --- Spectacles ---
     public function getAllSpectacles(int $index, int $count): array
     {
-        $response = $this->getUrl($this->apiUrl . "spectacle?id=" . $_SESSION['id'] . "&index=$index&count=$count");
+        $response = $this->getUrl(
+            $this->apiUrl . "spectacle?id=" . $_SESSION['id'] . "&index=$index&count=$count"
+        );
         if ($response === false) {
             return [];
         }
@@ -63,7 +67,9 @@ class ServiceApi implements IService
     public function postSpectacle(string $name): string|bool
     {
         $response = $this->postUrl($this->apiUrl . "spectacle?idUser=$_SESSION[id]", [
-            self::TYPE => "Spectacle", "name" => $name, "elements" => []
+            self::TYPE => "Spectacle",
+            "name" => $name,
+            "elements" => []
         ]);
 
         if ($response == false || $this->lastHttpCode >= 400) {
@@ -88,7 +94,10 @@ class ServiceApi implements IService
 
     public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): void
     {
-        $this->postUrl($this->apiUrl . "spectacle/$idSpectacle/fixture?idMode=$idMode&address=$address", []);
+        $this->postUrl(
+            $this->apiUrl . "spectacle/$idSpectacle/fixture?idMode=$idMode&address=$address",
+            []
+        );
     }
 
     public function deleteFixtureFromSpectacle(int $idFixture): void
@@ -105,7 +114,9 @@ class ServiceApi implements IService
     // --- Fixtures ---
     public function getFixturePaginated(int $offset, int $limit): array
     {
-        $response = $this->getUrl($this->apiUrl . "fixture?id=" . $_SESSION['id'] . "&index=$offset&count=$limit");
+        $response = $this->getUrl(
+            $this->apiUrl . "fixture?id=" . $_SESSION['id'] . "&index=$offset&count=$limit"
+        );
         if ($response === false || $this->lastHttpCode === 404) {
             return [];
         }
@@ -149,7 +160,10 @@ class ServiceApi implements IService
                         }
 
                         $modesData[] = [
-                            'id'           => $mode['id'] ?? null, 'name'         => $mode['name'] ?? '', 'channelCount' => count($channels), 'channel'      => $channels
+                            'id' => $mode['id'] ?? null,
+                            'name' => $mode['name'] ?? '',
+                            'channelCount' => count($channels),
+                            'channel' => $channels
                         ];
                     }
                 }
@@ -194,7 +208,10 @@ class ServiceApi implements IService
         if (!empty($data)) {
 
             foreach ($data as $fixture) {
-                $fixtures[] = [$factory->create($fixture), 'mode' => $fixture['elements'][0]['name']];
+                $fixtures[] = [
+                    $factory->create($fixture),
+                    'mode' => $fixture['elements'][0]['name']
+                ];
             }
         } else {
             $fixtures = [];
@@ -215,7 +232,13 @@ class ServiceApi implements IService
         $data = json_decode($reponse, true);
         if (!empty($data)) {
             foreach($data as $fixture) {
-                $fixtures[] = [$factory->create($fixture), 'mode' => ['id' => $fixture['elements'][0]['id'], 'name' => $fixture['elements'][0]['name']]];
+                $fixtures[] = [
+                    $factory->create($fixture),
+                    'mode' => [
+                        'id' => $fixture['elements'][0]['id'],
+                        'name' => $fixture['elements'][0]['name']
+                    ]
+                ];
             }
         }
         return $fixtures;
@@ -266,19 +289,31 @@ class ServiceApi implements IService
     private function constrFixtureBody(array $fixtureData)
     {
         $fixtureBody = [
-            "id" => 0, self::TYPE => "fixture", "name" => $fixtureData["name"], "elements" => [], "manufacturer" => $fixtureData["manufacturer"], "reference" => $fixtureData["reference"], "address" => 0
+            "id" => 0,
+            self::TYPE => "fixture",
+            "name" => $fixtureData["name"],
+            "elements" => [],
+            "manufacturer" => $fixtureData["manufacturer"],
+            "reference" => $fixtureData["reference"],
+            "address" => 0
         ];
 
         foreach ($fixtureData["modes"] as $mode) {
             $mode_ = [
                 self::TYPE => 'mode', // EN PREMIER
-                'id' => 0, 'name' => $mode['name'], "fixture" => [], 'elements' => []
+                'id' => 0,
+                'name' => $mode['name'],
+                "fixture" => [],
+                'elements' => []
             ];
 
             foreach ($mode['channels'] as $index => $channel) {
                 $mode_['elements'][] = [
                     self::TYPE => 'channel', // EN PREMIER
-                    'id' => 0, 'value' => $index, 'channelType' => $channel['type'] ?? 'DIMMER', 'isTechnical' => isset($channel['isTechnical']) ? (bool)$channel['isTechnical'] : true
+                    'id' => 0,
+                    'value' => $index,
+                    'channelType' => $channel['type'] ?? 'DIMMER',
+                    'isTechnical' => isset($channel['isTechnical']) ? (bool)$channel['isTechnical'] : true
                 ];
             }
             $fixtureBody['elements'][] = $mode_;
@@ -298,7 +333,12 @@ class ServiceApi implements IService
         $factory = new ChannelFactory();
         foreach ($response as $channel) {
             $channels[] = $factory->create([
-                'id' => $channel['channelId'], 'address' => $channel['address'], 'numChannel' => $channel['numChannel'], 'isTechnical' => $channel['isTechnical'], 'type' => $channel['channelType'], 'value' => $channel['value']
+                'id' => $channel['channelId'],
+                'address' => $channel['address'],
+                'numChannel' => $channel['numChannel'],
+                'isTechnical' => $channel['isTechnical'],
+                'type' => $channel['channelType'],
+                'value' => $channel['value']
             ]);
         }
 
@@ -311,11 +351,11 @@ class ServiceApi implements IService
         $content = [];
         foreach ($configs as $key => $config) {
             $content[] = [
-                "channelId" => (int)$key, "value" => (int)$config
+                "channelId" => (int)$key,
+                "value" => (int)$config
             ];
         }
-        $this->putUrl($this->apiUrl . "fixture/$idSpectacleFixture/configurations", $content
-            );
+        $this->putUrl($this->apiUrl . "fixture/$idSpectacleFixture/configurations", $content);
     }
 
     public function getValuesConfigSpectacleFixture(int $idFixture): array
@@ -455,9 +495,16 @@ class ServiceApi implements IService
         $data = json_decode($reponse, true);
         if (!empty($data['channels'])) {
             foreach($data['channels'] as $channel) {
-                $channels[] =
-                    ['value' => $channel['value'], 'id' => $channel['channelId'], 'type' => $channel['channelType'], 'mName' => $channel['modeName'], 'fName' => $channel['fixtureName'], 'numChannel' => $channel['numChannel'], 'address' => $channel['address'], 'isTechnical' => $channel['isTechnical']
-                    ];
+                $channels[] = [
+                    'value' => $channel['value'],
+                    'id' => $channel['channelId'],
+                    'type' => $channel['channelType'],
+                    'mName' => $channel['modeName'],
+                    'fName' => $channel['fixtureName'],
+                    'numChannel' => $channel['numChannel'],
+                    'address' => $channel['address'],
+                    'isTechnical' => $channel['isTechnical']
+                ];
             }
             return $channels;
         }
@@ -512,7 +559,15 @@ class ServiceApi implements IService
     private function constrSceneBody(array $sceneData)
     {
         $sceneBody = [
-            "id" => 0, self::TYPE => "scene", "name" => $sceneData["name"], "elements" => [], "time" => $sceneData["time"], "fadeIn" => $sceneData["fadeIn"], "fadeOut" => $sceneData["fadeOut"], "intensity" => $sceneData["intensity"], "date" => $sceneData["date"]
+            "id" => 0,
+            self::TYPE => "scene",
+            "name" => $sceneData["name"],
+            "elements" => [],
+            "time" => $sceneData["time"],
+            "fadeIn" => $sceneData["fadeIn"],
+            "fadeOut" => $sceneData["fadeOut"],
+            "intensity" => $sceneData["intensity"],
+            "date" => $sceneData["date"]
         ];
         return $sceneBody;
     }
@@ -537,17 +592,24 @@ class ServiceApi implements IService
         $content = [];
         foreach ($configs as $key => $config) {
             $content[] = [
-                "channelId" => (int)$key, "value" => (int)$config
+                "channelId" => (int)$key,
+                "value" => (int)$config
             ];
         }
-        $this->putUrl($this->apiUrl . "scene/$idScene/channels", $content
-        );
+        $this->putUrl($this->apiUrl . "scene/$idScene/channels", $content);
     }
 
     public function updateScene(int $idScene, array $scene)
     {
         $this->putScene($idScene, [
-            "id" => $idScene, self::TYPE => "scene", "name" => $scene["name"], "time" => $scene["time"], "fadeIn" => $scene["fadeIn"], "fadeOut" => $scene["fadeOut"], "intensity" => $scene["intensity"], "date" => $scene["date"]
+            "id" => $idScene,
+            self::TYPE => "scene",
+            "name" => $scene["name"],
+            "time" => $scene["time"],
+            "fadeIn" => $scene["fadeIn"],
+            "fadeOut" => $scene["fadeOut"],
+            "intensity" => $scene["intensity"],
+            "date" => $scene["date"]
         ]);
     }
 
@@ -557,9 +619,12 @@ class ServiceApi implements IService
         if (!empty($response)) {
             $values = [];
             foreach($response as $channel) {
-                $values[] =
-                    ['address' => $channel['address'], 'numChannel' => $channel['numChannel'], 'value' => $channel['value'], 'isTechnical' => $channel['isTechnical']
-                    ];
+                $values[] = [
+                    'address' => $channel['address'],
+                    'numChannel' => $channel['numChannel'],
+                    'value' => $channel['value'],
+                    'isTechnical' => $channel['isTechnical']
+                ];
             }
             return $values;
         }
@@ -585,8 +650,11 @@ class ServiceApi implements IService
 
                 $opts = [
                     "http" => [
-                        "method" => "GET", "header" => "Authorization: Bearer " . trim($token) . "\r\n" .
-                                    "Accept: application/json\r\n", "ignore_errors" => true, "follow_location" => false
+                        "method" => "GET",
+                        "header" => "Authorization: Bearer " . trim($token) . "\r\n"
+                            . "Accept: application/json\r\n",
+                        "ignore_errors" => true,
+                        "follow_location" => false
                     ]
                 ];
                 $context = stream_context_create($opts);
@@ -646,7 +714,13 @@ class ServiceApi implements IService
         session_destroy();
     }
 
-    private function request(string $method, string $url, ?array $data = null, bool $retry = false, ?string $token = null)
+    private function request(
+        string $method,
+        string $url,
+        ?array $data = null,
+        bool $retry = false,
+        ?string $token = null
+    )
     {
         $jsonPayload = $data ? json_encode($data) : null;
 
@@ -702,7 +776,11 @@ class ServiceApi implements IService
         error_log("[API] Using file_get_contents (fallback)");
         $options = [
             "http" => [
-                "method" => $method, "header" => implode("\r\n", $headers), "content" => $jsonPayload, "ignore_errors" => true, ]
+                "method" => $method,
+                "header" => implode("\r\n", $headers),
+                "content" => $jsonPayload,
+                "ignore_errors" => true,
+            ]
         ];
 
         $context = stream_context_create($options);

@@ -20,7 +20,11 @@ class SpectacleGateway extends Gateway
         $query = "SELECT * FROM Spectacle s
         JOIN UserSpectacle us ON s.id = us.idSpectacle and us.idUser = :idUser
         LIMIT :count OFFSET :index";
-        $this->co->executeQuery($query, [self::ID_USER => [$idUser, PDO::PARAM_INT], ':index' => [$index, PDO::PARAM_INT], ':count' => [$count, PDO::PARAM_INT]]);
+        $this->co->executeQuery($query, [
+            self::ID_USER => [$idUser, PDO::PARAM_INT],
+            ':index' => [$index, PDO::PARAM_INT],
+            ':count' => [$count, PDO::PARAM_INT]
+        ]);
         return $this->co->getResults();
     }
 
@@ -50,7 +54,10 @@ class SpectacleGateway extends Gateway
     public function postUserSpectacle(int $idUser, int $idSpectacle): void
     {
         $query = "INSERT INTO UserSpectacle VALUES (:idUser, :idSpectacle)";
-        $this->co->executeQuery($query, [self::ID_USER => [$idUser, PDO::PARAM_INT], self::ID_SPECTACLE => [$idSpectacle, PDO::PARAM_INT]]);
+        $this->co->executeQuery($query, [
+            self::ID_USER => [$idUser, PDO::PARAM_INT],
+            self::ID_SPECTACLE => [$idSpectacle, PDO::PARAM_INT]
+        ]);
     }
 
     public function deleteSpectacle(int $idSpectacle): void
@@ -62,6 +69,9 @@ class SpectacleGateway extends Gateway
     public function putSpectacle(int $idSpectacle, string $name): void
     {
         $query = "UPDATE Spectacle SET name = :name WHERE id = :idSpectacle";
-        $this->co->executeQuery($query, [':name' => [$name, PDO::PARAM_STR], self::ID_SPECTACLE => [$idSpectacle, PDO::PARAM_INT]]);
+        $this->co->executeQuery($query, [
+            ':name' => [$name, PDO::PARAM_STR],
+            self::ID_SPECTACLE => [$idSpectacle, PDO::PARAM_INT]
+        ]);
     }
 }

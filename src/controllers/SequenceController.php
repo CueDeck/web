@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 namespace controllers;
 
 use config\Validation;
@@ -27,7 +27,9 @@ class SequenceController
         $offset = ($page - 1) * $limit;
 
         if (!Validation::valType($idSpectacle, 'int')) {
-            echo $twig->render('spectacle/SpectaclesList.twig', ['dVueError' => ['Identifiant de spectacle invalide.']]);
+            echo $twig->render('spectacle/SpectaclesList.twig', [
+                'dVueError' => ['Identifiant de spectacle invalide.'],
+            ]);
             return;
         }
 
@@ -36,7 +38,12 @@ class SequenceController
         $totalSequences = $this->service->getCountSequences($idSpectacle);
         $totalPages = ceil($totalSequences / $limit);
 
-        echo $twig->render('sequence/SequenceList.twig', ['sequences' => $sequences, 'idSpectacle' => $idSpectacle, 'currentPage' => $page, 'totalPages' => $totalPages]);
+        echo $twig->render('sequence/SequenceList.twig', [
+            'sequences' => $sequences,
+            'idSpectacle' => $idSpectacle,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+        ]);
     }
 
     public function addSequenceForm($params)
@@ -46,7 +53,9 @@ class SequenceController
         $idSpectacle = $params['idSpectacle'] ?? null;
 
         if (!Validation::valType($idSpectacle, 'int')) {
-            echo $twig->render('spectacle/SpectaclesList.twig', ['dVueError' => ['Identifiant de spectacle invalide.']]);
+            echo $twig->render('spectacle/SpectaclesList.twig', [
+                'dVueError' => ['Identifiant de spectacle invalide.'],
+            ]);
             return;
         }
 
@@ -68,7 +77,11 @@ class SequenceController
             return;
         }
 
-        $this->service->postSequence($idSpectacle, ['name' => $name, 'dateCreation' => $date, 'dateLastModif' => $date]);
+        $this->service->postSequence($idSpectacle, [
+            'name' => $name,
+            'dateCreation' => $date,
+            'dateLastModif' => $date,
+        ]);
         $this->showPaginatedSequence(['idSpectacle' => $idSpectacle]);
     }
 
@@ -98,7 +111,10 @@ class SequenceController
         }
         $sequence = $this->service->getSequenceById($idSequence);
 
-        echo $twig->render('sequence/SequenceUpdateForm.twig', ['sequence' => $sequence, 'idSpectacle' => $idSpectacle]);
+        echo $twig->render('sequence/SequenceUpdateForm.twig', [
+            'sequence' => $sequence,
+            'idSpectacle' => $idSpectacle,
+        ]);
 
     }
 
@@ -114,7 +130,10 @@ class SequenceController
 
         if (!Validation::valType($name, 'string')) { $dVueError[] = 'Nom de sequence invalide.'; }
         if (!empty($dVueError)) {
-            echo $twig->render('sequence/SequenceUpdateForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
+            echo $twig->render('sequence/SequenceUpdateForm.twig', [
+                'dVueError' => $dVueError,
+                'idSpectacle' => $idSpectacle,
+            ]);
             return;
         }
 
@@ -138,7 +157,12 @@ class SequenceController
         $scenes = $this->service->getScenesBySequence($idSequence);
         $nbScenes = count($scenes);
 
-        echo $twig->render('sequence/SequenceDetail.twig', ['scenes' => $scenes, 'idSpectacle' => $idSpectacle, 'idSequence' => $idSequence, 'nbScenes' => $nbScenes]);
+        echo $twig->render('sequence/SequenceDetail.twig', [
+            'scenes' => $scenes,
+            'idSpectacle' => $idSpectacle,
+            'idSequence' => $idSequence,
+            'nbScenes' => $nbScenes,
+        ]);
     }
 
     public function addSceneForm($params)
@@ -156,7 +180,12 @@ class SequenceController
 
         $scenes = $this->service->getScenesPaginated($idSpectacle, 0, 1000);
 
-        echo $twig->render('sequence/SequenceAddSceneForm.twig', ['idSpectacle' => $idSpectacle, 'idSequence' => $idSequence, 'scenes' => $scenes, 'place' => $place]);
+        echo $twig->render('sequence/SequenceAddSceneForm.twig', [
+            'idSpectacle' => $idSpectacle,
+            'idSequence' => $idSequence,
+            'scenes' => $scenes,
+            'place' => $place,
+        ]);
     }
 
     public function addScene($params)
@@ -229,7 +258,6 @@ class SequenceController
     public function runSequence($params)
     {
 
-        $idSpectacle = $params['idSpectacle'] ?? null;
         $idSequence = $params['idSequence'] ?? null;
 
         $pidFile = __DIR__ . '/../threads/thread.pid';

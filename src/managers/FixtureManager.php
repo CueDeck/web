@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 namespace managers;
 
 use gateways\FixtureGateway;
