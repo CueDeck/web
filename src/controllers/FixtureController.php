@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 namespace controllers;
 
 use entities\ChannelType;
@@ -12,12 +12,13 @@ class FixtureController
 
     private IService $service;
 
-    public function __construct() {
+    public function __construct()
+    {
         $this->service = new ServiceApi();
-        //$this->service = new ServiceSql();
     }
 
-    public function showPaginated(array $params) {
+    public function showPaginated(array $params)
+    {
         global $twig;
 
         $limit = 10;
@@ -29,9 +30,7 @@ class FixtureController
         $totalPages = ceil($totalFixtures / $limit);
 
         echo $twig->render('fixture/FixturesList.twig', [
-            'fixtures' => $fixtures,
-            'currentPage' => $page,
-            'totalPages' => $totalPages
+            'fixtures' => $fixtures, 'currentPage' => $page, 'totalPages' => $totalPages
         ]);
     }
 
@@ -62,20 +61,16 @@ class FixtureController
 
         if (!Validation::valType($name, 'string')) {$dvueError[] = "Nom invalide.";}
         if (!Validation::valType($manufacturer, 'string')) {$dvueError[] = "Manufacturer invalide.";}
-        if (!Validation::valType($reference, 'string')) {$dvueError[] = "RÃ©fÃ©rence invalide.";}
+        if (!Validation::valType($reference, 'string')) {$dvueError[] = "Référence invalide.";}
 
         if (!empty($dvueError)) {
             echo $twig->render('fixture/FixtureAddForm.twig', [
-                'errors' => $dvueError,
-            ]);
+                'errors' => $dvueError, ]);
             return;
         }
 
         $this->service->postFixture([
-            'name' => $name,
-            'manufacturer' => $manufacturer,
-            'reference' => $reference,
-            'modes' => $modes
+            'name' => $name, 'manufacturer' => $manufacturer, 'reference' => $reference, 'modes' => $modes
         ]);
 
         $this->showPaginated([]);
@@ -93,7 +88,6 @@ class FixtureController
     public function updateFixtureForm(array $params)
     {
         global $twig;
-        $dvueError = [];
 
         $channelCases = ChannelType::cases();
         $channelTypes = [];
@@ -106,10 +100,7 @@ class FixtureController
         $fixture = $this->service->getFixtureById($idFixture);
 
         echo $twig->render('fixture/FixtureUpdateForm.twig', [
-            'fixture' => $fixture['fixture'],
-            'initialModeCount' => count($fixture['modes']),
-            'existingModesJson' => json_encode($fixture['modes']),
-            'channelTypes' => $channelTypes
+            'fixture' => $fixture['fixture'], 'initialModeCount' => count($fixture['modes']), 'existingModesJson' => json_encode($fixture['modes']), 'channelTypes' => $channelTypes
         ]);
     }
 
@@ -127,38 +118,29 @@ class FixtureController
 
         if (!Validation::valType($name, 'string')) {$dvueError[] = "Nom invalide.";}
         if (!Validation::valType($manufacturer, 'string')) {$dvueError[] = "Manufacturer invalide.";}
-        if (!Validation::valType($reference, 'string')) {$dvueError[] = "RÃ©fÃ©rence invalide.";}
+        if (!Validation::valType($reference, 'string')) {$dvueError[] = "Référence invalide.";}
 
-        if (empty($modes))
-        {
+        if (empty($modes)) {
             $dvueError[] = "La fixture doit avoir au moins un mode.";
         }
 
-        if (!empty($dvueError))
-        {
+        if (!empty($dvueError)) {
             // En cas d'erreur, il faut recharger le formulaire
             $channelCases = ChannelType::cases();
             $channelTypes = [];
-            foreach ($channelCases as $case)
-            {
+            foreach ($channelCases as $case) {
                 $channelTypes[$case->value] = $case->value;
             }
 
             echo $twig->render('fixture/FixtureUpdateForm.twig', [
-                'dvueError' => $dvueError,
-                'fixture' => $this->service->getFixtureById($idFixture)['fixture'],
-                'initialModeCount' => $_POST['modeCount'] ?? 1,
-                'existingModesJson' => json_encode($modes), // On renvoie ce qui a Ã©tÃ© postÃ©
+                'dvueError' => $dvueError, 'fixture' => $this->service->getFixtureById($idFixture)['fixture'], 'initialModeCount' => $_POST['modeCount'] ?? 1, 'existingModesJson' => json_encode($modes), // On renvoie ce qui a été posté
                 'channelTypes' => $channelTypes
             ]);
             return;
         }
 
         $this->service->putFixture($idFixture, [
-            'name' => $name,
-            'manufacturer' => $manufacturer,
-            'reference' => $reference,
-            'modes' => $modes
+            'name' => $name, 'manufacturer' => $manufacturer, 'reference' => $reference, 'modes' => $modes
         ]);
 
         $this->showPaginated([]);

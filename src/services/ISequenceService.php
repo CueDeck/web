@@ -1,7 +1,8 @@
 <?php
 namespace services;
 
-interface ISequenceService {
+interface ISequenceService
+{
     public function getSequencesPaginated(int $idSpectacle, int $offset, int $limit): array;
     public function getCountSequences(int $idSpectacle): int;
     public function getSequenceById(int $idSequence);

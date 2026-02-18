@@ -9,7 +9,8 @@ use gateways\SceneGateway;
 use factories\SequenceFactory;
 use factories\SceneFactory;
 
-class SequenceManager {
+class SequenceManager
+{
     private SequenceGateway $sequenceGateway;
     private SceneGateway $sceneGateway;
     private IFactory $factory;
@@ -27,8 +28,7 @@ class SequenceManager {
     {
         $results = $this->sequenceGateway->getPaginated($idSpectacle, $offset, $limit);
         $sequences = [];
-        foreach($results as $result)
-        {
+        foreach($results as $result) {
             $sequences[$result['id']] = $this->factory->create($result);
         }
         return $sequences;
@@ -42,8 +42,7 @@ class SequenceManager {
     public function getSequenceById(int $idSequence)
     {
         $result = $this->sequenceGateway->getSequenceById($idSequence);
-        if ($result)
-        {
+        if ($result) {
             return $this->factory->create($result);
         }
         return null;
@@ -53,8 +52,7 @@ class SequenceManager {
     {
         $place = $this->sequenceGateway->getCount($idSpectacle);
         $idSequence = $this->sequenceGateway->postSequence($idSpectacle, $sequence);
-        if ($idSequence !== false)
-        {
+        if ($idSequence !== false) {
             $this->sequenceGateway->postSpectacleSequence($idSpectacle, (int)$idSequence, $place);
         }
     }

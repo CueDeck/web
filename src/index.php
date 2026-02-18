@@ -12,8 +12,7 @@ use controllers\FrontController;
 //twig
 $loader = new \Twig\Loader\FilesystemLoader('templates/views');
 $twig   = new \Twig\Environment($loader, [
-    'cache' => false,
-]);
+    'cache' => false, ]);
 
 
 $scriptName = dirname($_SERVER['SCRIPT_NAME']);

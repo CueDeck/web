@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 namespace controllers;
 
 use config\Validation;
@@ -6,31 +6,37 @@ use services\IService;
 use services\ServiceApi;
 use services\ServiceSql;
 
-class AuthController {
+class AuthController
+{
 
     private IService $service;
     private const INVALID_PWD = "Invalid password.";
-    public function __construct() {
+    public function __construct()
+    {
         $this->service = new ServiceApi();
     }
 
-    public function goToHome(){
+    public function goToHome()
+    {
         global $twig;
         echo $twig->render('Home.twig');
     }
 
-    public function goToUserHome(){
+    public function goToUserHome()
+    {
         echo "<script>window.location.href='". $GLOBALS['path'] ."/user/fixture/showPaginated';</script>";
         exit();
     }
 
-    public function signInForm() {
+    public function signInForm()
+    {
         global $twig;
 
         echo $twig->render('SignInForm.twig');
     }
 
-    public function signIn() {
+    public function signIn()
+    {
         global $twig;
         $dVueError = [];
 
@@ -44,18 +50,13 @@ class AuthController {
 
         if (!empty($dVueError)) {
             echo $twig->render('SignInForm.twig', [
-                'errors' => $dVueError,
-                'username' => $username,
-                'email' => $email
+                'errors' => $dVueError, 'username' => $username, 'email' => $email
             ]);
             return;
         }
-        if (!$this->service->register($username, $password, $email))
-        {
+        if (!$this->service->register($username, $password, $email)) {
             echo $twig->render('SignInForm.twig', [
-                'errors' => ["Username or email already exists."],
-                'username' => $username,
-                'email' => $email
+                'errors' => ["Username or email already exists."], 'username' => $username, 'email' => $email
             ]);
             return;
         }
@@ -77,14 +78,12 @@ class AuthController {
         $username = $_POST['username'] ?? '';
         $password = $_POST['password'] ?? '';
 
-        if (Validation::valType($username, 'string') && !Validation::valType($username, 'email'))
-        {
+        if (Validation::valType($username, 'string') && !Validation::valType($username, 'email')) {
             if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
             if (!empty($dVueError) || !$this->service->logInByUsername($username, $password)) {
                 $dVueError[] = "Invalid email/username or password.";
                 echo $twig->render('LogInForm.twig', [
-                    'errors' => $dVueError,
-                    'username' => $username
+                    'errors' => $dVueError, 'username' => $username
                 ]);
                 return;
             }
@@ -94,8 +93,7 @@ class AuthController {
             if (!empty($dVueError) || !$this->service->logInByEmail($username, $password)) {
                 $dVueError[] = "Invalid email/username or password.";
                 echo $twig->render('LogInForm.twig', [
-                    'errors' => $dVueError,
-                    'username' => $username
+                    'errors' => $dVueError, 'username' => $username
                 ]);
                 return;
             }
@@ -103,8 +101,7 @@ class AuthController {
         } else {
             $dVueError[] = "Invalid email/username format.";
             echo $twig->render('LogInForm.twig', [
-                'errors' => $dVueError,
-                'username' => $username
+                'errors' => $dVueError, 'username' => $username
             ]);
         }
     }
@@ -118,7 +115,7 @@ class AuthController {
         $isHostname = filter_var($newHost, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) !== false;
 
         if (empty($newHost) || (!$isIp && !$isHostname)) {
-            $dVueError[] = 'Adresse Art-Net invalide. Utilisez une IP ou un nom d\'hÃ´te.';
+            $dVueError[] = 'Adresse Art-Net invalide. Utilisez une IP ou un nom d\'hôte.';
         }
 
         header('Content-Type: application/json');

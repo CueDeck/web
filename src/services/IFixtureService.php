@@ -1,7 +1,8 @@
 <?php
 namespace services;
 
-interface IFixtureService {
+interface IFixtureService
+{
     public function getFixturePaginated(int $offset, int $limit): array;
     public function getFixtureById(int $idFixture): array;
     public function getAllModesByFixture(int $idFixture): array;

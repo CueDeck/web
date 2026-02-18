@@ -1,7 +1,8 @@
 <?php
 namespace services;
 
-interface ISceneService {
+interface ISceneService
+{
     public function getScenesPaginated(int $idSpectacle, int $offset, int $limit): array;
     public function getSceneById(int $idScene);
     public function getDetailScene(int $idScene): array;

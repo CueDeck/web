@@ -1,10 +1,10 @@
-<?php
+﻿<?php
 namespace entities;
 
 enum ChannelType: string
 {
     case GENERIC = "GENERIC";
-    // IntensitÃ©
+    // Intensité
     case DIMMER = "DIMMER";
 
     // Couleurs

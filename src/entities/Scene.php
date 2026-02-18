@@ -21,10 +21,8 @@ class Scene extends Contener
 
     public function setElements(array $elements): void
     {
-        foreach ($elements as $element)
-        {
-            if ($element instanceof Fixture)
-            {
+        foreach ($elements as $element) {
+            if ($element instanceof Fixture) {
                 $this->elements[] = $element;
             }
         }

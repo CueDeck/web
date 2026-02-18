@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 namespace services;
 
 use managers\SpectacleManager;
@@ -8,7 +8,8 @@ use managers\FixtureManager;
 use managers\AuthManager;
 use managers\ProcessManager;
 
-class ServiceSql implements IService {
+class ServiceSql implements IService
+{
 
 
 
@@ -142,12 +143,13 @@ class ServiceSql implements IService {
         $fixtureManager->putSpectacleFixtureConfig($idSpectacleFixture, $configs);
     }
 
-    public function getValuesConfigSpectacleFixture(int $idFixture): array{
+    public function getValuesConfigSpectacleFixture(int $idFixture): array
+    {
         $fixtureManager = new FixtureManager();
         return $fixtureManager->getValuesConfigSpectacleFixture($idFixture);
     }
 
-    // --- SÃ©quences ---
+    // --- Séquences ---
     public function getSequencesPaginated(int $idSpectacle, int $offset, int $limit): array
     {
         $sequenceManager = new SequenceManager();
@@ -196,14 +198,15 @@ class ServiceSql implements IService {
         $sequenceManager->removeSceneFromSequence($idScene);
     }
 
-    public function updateSequenceOrder(int $idSequence, array $orderedIds): void {
+    public function updateSequenceOrder(int $idSequence, array $orderedIds): void
+    {
         $sequenceManager = new SequenceManager();
         foreach ($orderedIds as $place => $idScene) {
             $sequenceManager->updateScenePlaceInSequence((int)$idScene, $place);
         }
     }
 
-    // --- ScÃ¨nes ---
+    // --- Scènes ---
     public function getScenesPaginated(int $idSpectacle, int $offset, int $limit): array
     {
         $sceneManager = new SceneManager();
@@ -276,7 +279,8 @@ class ServiceSql implements IService {
         $sceneManager->updateScene($idScene, $scene);
     }
 
-    public function getValuesConfigScene(int $idScene): array{
+    public function getValuesConfigScene(int $idScene): array
+    {
         $sceneManager = new SceneManager();
         return $sceneManager->getValuesConfigScene($idScene);
     }
@@ -289,17 +293,20 @@ class ServiceSql implements IService {
         return $authManager->logInByEmail($email, $password);
     }
 
-    public function logInByUsername(string $username, string $password): bool {
+    public function logInByUsername(string $username, string $password): bool
+    {
         $authManager = new AuthManager();
         return $authManager->logInByUsername($username, $password);
     }
 
-    public function register(string $username, string $password, string $email): bool {
+    public function register(string $username, string $password, string $email): bool
+    {
         $authManager = new AuthManager();
         return $authManager->register($username, $password, $email);
     }
 
-    public function logout(): void {
+    public function logout(): void
+    {
         $authManager = new AuthManager();
         $authManager->logout();
     }

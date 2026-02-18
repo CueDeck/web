@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 namespace controllers;
 
 use config\Validation;
@@ -26,10 +26,8 @@ class SequenceController
         $limit = 10;
         $offset = ($page - 1) * $limit;
 
-        if (!Validation::valType($idSpectacle, 'int'))
-        {
-            echo $twig->render('spectacle/SpectaclesList.twig',
-             ['dVueError' => ['Identifiant de spectacle invalide.']]);
+        if (!Validation::valType($idSpectacle, 'int')) {
+            echo $twig->render('spectacle/SpectaclesList.twig', ['dVueError' => ['Identifiant de spectacle invalide.']]);
             return;
         }
 
@@ -38,10 +36,7 @@ class SequenceController
         $totalSequences = $this->service->getCountSequences($idSpectacle);
         $totalPages = ceil($totalSequences / $limit);
 
-        echo $twig->render('sequence/SequenceList.twig', ['sequences' => $sequences,
-                            'idSpectacle' => $idSpectacle,
-                            'currentPage' => $page,
-                            'totalPages' => $totalPages]);
+        echo $twig->render('sequence/SequenceList.twig', ['sequences' => $sequences, 'idSpectacle' => $idSpectacle, 'currentPage' => $page, 'totalPages' => $totalPages]);
     }
 
     public function addSequenceForm($params)
@@ -50,10 +45,8 @@ class SequenceController
 
         $idSpectacle = $params['idSpectacle'] ?? null;
 
-        if (!Validation::valType($idSpectacle, 'int'))
-        {
-            echo $twig->render('spectacle/SpectaclesList.twig',
-             ['dVueError' => ['Identifiant de spectacle invalide.']]);
+        if (!Validation::valType($idSpectacle, 'int')) {
+            echo $twig->render('spectacle/SpectaclesList.twig', ['dVueError' => ['Identifiant de spectacle invalide.']]);
             return;
         }
 
@@ -70,14 +63,12 @@ class SequenceController
         $date = date('Y-m-d');
 
         if (!Validation::valType($name, 'string')) { $dVueError[] = 'Nom de sequence invalide.'; }
-        if (!empty($dVueError))
-        {
+        if (!empty($dVueError)) {
             echo $twig->render('sequence/SequenceAddForm.twig', ['dVueError' => $dVueError]);
             return;
         }
 
-        $this->service->postSequence($idSpectacle,
-        ['name' => $name, 'dateCreation' => $date, 'dateLastModif' => $date]);
+        $this->service->postSequence($idSpectacle, ['name' => $name, 'dateCreation' => $date, 'dateLastModif' => $date]);
         $this->showPaginatedSequence(['idSpectacle' => $idSpectacle]);
     }
 
@@ -87,8 +78,7 @@ class SequenceController
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idSequence = $params['idSequence'] ?? null;
 
-        if (Validation::valType($idSequence, 'int'))
-        {
+        if (Validation::valType($idSequence, 'int')) {
             $this->service->deleteSequence($idSequence);
         }
 
@@ -102,15 +92,13 @@ class SequenceController
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idSequence = $params['idSequence'] ?? null;
 
-        if (!Validation::valType($idSequence, 'int'))
-        {
+        if (!Validation::valType($idSequence, 'int')) {
             $this->showPaginatedSequence(['idSpectacle' => $idSpectacle]);
             return;
         }
         $sequence = $this->service->getSequenceById($idSequence);
 
-        echo $twig->render('sequence/SequenceUpdateForm.twig',
-         ['sequence' => $sequence, 'idSpectacle' => $idSpectacle]);
+        echo $twig->render('sequence/SequenceUpdateForm.twig', ['sequence' => $sequence, 'idSpectacle' => $idSpectacle]);
 
     }
 
@@ -125,10 +113,8 @@ class SequenceController
         $dateLastModif = date('Y-m-d');
 
         if (!Validation::valType($name, 'string')) { $dVueError[] = 'Nom de sequence invalide.'; }
-        if (!empty($dVueError))
-        {
-            echo $twig->render('sequence/SequenceUpdateForm.twig',
-             ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
+        if (!empty($dVueError)) {
+            echo $twig->render('sequence/SequenceUpdateForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
             return;
         }
 
@@ -144,8 +130,7 @@ class SequenceController
         $idSequence = $params['idSequence'] ?? null;
 
 
-        if (!Validation::valType($idSequence, 'int'))
-        {
+        if (!Validation::valType($idSequence, 'int')) {
             $this->showPaginatedSequence(['idSpectacle' => $idSpectacle]);
             return;
         }
@@ -153,8 +138,7 @@ class SequenceController
         $scenes = $this->service->getScenesBySequence($idSequence);
         $nbScenes = count($scenes);
 
-        echo $twig->render('sequence/SequenceDetail.twig',
-        ['scenes' => $scenes, 'idSpectacle' => $idSpectacle, 'idSequence' => $idSequence, 'nbScenes' => $nbScenes]);
+        echo $twig->render('sequence/SequenceDetail.twig', ['scenes' => $scenes, 'idSpectacle' => $idSpectacle, 'idSequence' => $idSequence, 'nbScenes' => $nbScenes]);
     }
 
     public function addSceneForm($params)
@@ -165,16 +149,14 @@ class SequenceController
         $idSequence = $params['idSequence'] ?? null;
         $place = $params['place'] ?? null;
 
-        if (!Validation::valType($idSequence, 'int') || !Validation::valType($place, 'int'))
-        {
+        if (!Validation::valType($idSequence, 'int') || !Validation::valType($place, 'int')) {
             $this->showPaginatedSequence(['idSpectacle' => $idSpectacle]);
             return;
         }
 
         $scenes = $this->service->getScenesPaginated($idSpectacle, 0, 1000);
 
-        echo $twig->render('sequence/SequenceAddSceneForm.twig',
-        ['idSpectacle' => $idSpectacle, 'idSequence' => $idSequence, 'scenes' => $scenes, 'place' => $place]);
+        echo $twig->render('sequence/SequenceAddSceneForm.twig', ['idSpectacle' => $idSpectacle, 'idSequence' => $idSequence, 'scenes' => $scenes, 'place' => $place]);
     }
 
     public function addScene($params)
@@ -188,15 +170,13 @@ class SequenceController
         $idScene = $_POST['idScene'] ?? null;
 
 
-        if (!Validation::valType($idSequence, 'int'))
-        {
+        if (!Validation::valType($idSequence, 'int')) {
             $this->showPaginatedSequence(['idSpectacle' => $idSpectacle]);
             return;
         }
-        if (!Validation::valType($idScene, 'int')) { $dVueError[] = 'ID de scÃ¨ne invalide.'; }
+        if (!Validation::valType($idScene, 'int')) { $dVueError[] = 'ID de scène invalide.'; }
         if (!Validation::valType($place, 'int')) { $dVueError[] = 'Place invalide.'; }
-        if (!empty($dVueError))
-        {
+        if (!empty($dVueError)) {
             echo $twig->render('Error.twig', ['dVueError' => $dVueError]);
             return;
         }
@@ -216,14 +196,12 @@ class SequenceController
         $idScene = $params['place'] ?? null;
 
 
-        if (!Validation::valType($idSequence, 'int'))
-        {
+        if (!Validation::valType($idSequence, 'int')) {
             $this->showPaginatedSequence(['idSpectacle' => $idSpectacle]);
             return;
         }
-        if (!Validation::valType($idScene, 'int')) { $dVueError[] = 'ID de scÃ¨ne invalide.'; }
-        if (!empty($dVueError))
-        {
+        if (!Validation::valType($idScene, 'int')) { $dVueError[] = 'ID de scène invalide.'; }
+        if (!empty($dVueError)) {
             echo $twig->render('Error.twig', ['dVueError' => $dVueError]);
             return;
         }
@@ -238,8 +216,7 @@ class SequenceController
         $idSequence = $params['idSequence'];
         $orderedIds = json_decode($_POST['orderedIds'], true);
 
-        if ($orderedIds)
-        {
+        if ($orderedIds) {
             $this->service->updateSequenceOrder((int)$idSequence, $orderedIds);
             echo json_encode(['status' => 'success']);
         } else
@@ -262,17 +239,15 @@ class SequenceController
         $currentPid = file_exists($pidFile) ? file_get_contents($pidFile) : null;
         $isRunning = $currentPid;
 
-        if ($isRunning && !$force)
-        {
+        if ($isRunning && !$force) {
             echo json_encode(['status' => 'conflict']);
             exit;
         }
 
-        if ($isRunning && $force)
-        {
+        if ($isRunning && $force) {
             $processManager->kill($currentPid);
             unlink($pidFile);
-            // On attend un court instant pour libÃ©rer le port socket si nÃ©cessaire
+            // On attend un court instant pour libérer le port socket si nécessaire
             usleep(100000);
         }
 

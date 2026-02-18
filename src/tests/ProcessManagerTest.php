@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use managers\ProcessManager;
 use PHPUnit\Framework\TestCase;
@@ -72,7 +72,7 @@ class ProcessManagerTest extends TestCase
         $pid = $pm->runInBackground('sleep 2');
         $this->assertNotEmpty($pid);
 
-        // Le process vient juste d'être lancé
+        // Le process vient juste d'�tre lanc�
         $this->assertTrue($pm->isRunning((int)$pid));
 
         $pm->kill((int)$pid);

@@ -20,54 +20,49 @@ class ProcessManager
         }
     }
 
-    public function __construct() {
+    public function __construct()
+    {
         $this->service = new ServiceApi();
         $this->host = $_SESSION["host"] ?? "127.0.0.1";
     }
 
     public function isRunning($pid)
     {
-        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN')
-        {
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
             // @codeCoverageIgnoreStart
             $out = [];
             exec("tasklist /FI \"PID eq $pid\"", $out);
             return count($out) > 1 && strpos($out[1], (string)$pid) !== false;
             // @codeCoverageIgnoreEnd
         }
-        else
-        {
+        else {
             return posix_getpgid($pid) !== false;
         }
     }
 
     public function kill($pid)
     {
-        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN')
-     {
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
             // @codeCoverageIgnoreStart
             exec("taskkill /F /PID $pid");
             // @codeCoverageIgnoreEnd
         }
-        else
-        {
+        else {
             exec("kill -9 $pid");
         }
     }
 
     public function runInBackground($command)
     {
-        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN')
-        {
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
             // @codeCoverageIgnoreStart
-            // Utilise 'pclose' et 'popen' pour dÃ©tacher le processus sous Windows
+            // Utilise 'pclose' et 'popen' pour détacher le processus sous Windows
             $finalCommand = 'start /B "" cmd /S /C "' . $command . '"';
             pclose(popen($finalCommand, "r"));
             return null;
             // @codeCoverageIgnoreEnd
         }
-        else
-        {
+        else {
             return exec($command . " & echo $!");
         }
     }
@@ -76,12 +71,10 @@ class ProcessManager
     {
         $extDir = '';
 
-        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN')
-        {
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
             // @codeCoverageIgnoreStart
             $phpPath = str_replace(['httpd.exe', 'php-cgi.exe'], 'php.exe', PHP_BINARY);
-            if (!file_exists($phpPath))
-            {
+            if (!file_exists($phpPath)) {
                 $phpDir = 'C:\MAMP\bin\php\php8.1.0';
                 $phpExec = $phpDir . '\php.exe';
                 $extDir = $phpDir . '\ext';
@@ -91,8 +84,7 @@ class ProcessManager
             }
             // @codeCoverageIgnoreEnd
         }
-        else
-        {
+        else {
             $phpExec = PHP_BINARY ?: 'php';
             if (!@is_executable($phpExec)) {
                 $phpExec = 'php';
@@ -116,9 +108,10 @@ class ProcessManager
 
 
     /**
-     * Encode les donnÃ©es pour le protocole WebSocket (Binary frame)
+     * Encode les données pour le protocole WebSocket (Binary frame)
      */
-    private function encodeWebSocketFrame($payload): string {
+    private function encodeWebSocketFrame($payload): string
+    {
         $length = strlen($payload);
         if ($length <= 125) {
         $header = pack('CC', 0x82, 0x80 | $length);
@@ -139,7 +132,8 @@ class ProcessManager
     /**
      * Construit un paquet Art-Net standard
      */
-    private function buildArtNetPacket(array $dmxData): string {
+    private function buildArtNetPacket(array $dmxData): string
+    {
         $packet = "Art-Net\0" . pack("v", 0x5000) . pack("n", 14) . pack("C", 0)
         . pack("C", 0) . pack("v", 0) . pack("n", 512);
         for ($i = 0; $i < 512; $i++) {
@@ -149,7 +143,7 @@ class ProcessManager
     }
 
     /**
-     * GÃ¨re la connexion SSL et le Handshake pour chaque envoi
+     * Gère la connexion SSL et le Handshake pour chaque envoi
      */
     private function sendWebsocketArtNet($dmxData)
     {
@@ -161,10 +155,7 @@ class ProcessManager
 
         $context = stream_context_create([
             "ssl" => [
-                "verify_peer" => false,
-                "verify_peer_name" => false,
-            ],
-        ]);
+                "verify_peer" => false, "verify_peer_name" => false, ], ]);
 
         // Ouverture de la connexion avec le contexte SSL
         $sp = stream_socket_client($remote, $errno, $errstr, 2, STREAM_CLIENT_CONNECT, $context);
@@ -193,8 +184,7 @@ class ProcessManager
         while (!feof($sp) && time() < $timeout) {
             $line = fgets($sp, 1024);
             $response .= $line;
-            if ($line === "\r\n")
-            {
+            if ($line === "\r\n") {
                 break;
             }
         }
@@ -215,17 +205,14 @@ class ProcessManager
     public function runScene(int $idScene): void
     {
         $scene = $this->service->getSceneById($idScene);
-        if ($scene === null)
-        {
+        if ($scene === null) {
             return;
         }
 
         $fadeInMs = $scene->getFadeIn();
         $fadeOutMs = $scene->getFadeOut();
         $intensityFactor = max(0, min(255, $scene->getIntensity())) / 255;
-        $this->logDebug("[Scene {$idScene}] Starting scene. fadeIn={$fadeInMs}ms,
-            time={$scene->getTime()}s, fadeOut={$fadeOutMs}ms,
-             intensityFactor=" . number_format($intensityFactor, 2));
+        $this->logDebug("[Scene {$idScene}] Starting scene. fadeIn={$fadeInMs}ms, time={$scene->getTime()}s, fadeOut={$fadeOutMs}ms, intensityFactor=" . number_format($intensityFactor, 2));
 
         $configs = $this->service->getValuesConfigScene($idScene);
         $dmx_base = array_fill(0, 512, [0, false]);
@@ -236,10 +223,10 @@ class ProcessManager
             $dmx_base[$config['address'] + $config['numChannel']] = [$adjusted, $isTechnical];
         }
 
-        $numberOfStep = 20; // RÃ©duit pour Ã©viter de saturer le tunnel SSL
+        $numberOfStep = 20; // Réduit pour éviter de saturer le tunnel SSL
 
         // --- FADE IN ---
-        $sleepTime = $fadeInMs > 0 ? (int)(($fadeInMs * 1000) / $numberOfStep) : 0; // fadeIn is in ms; sleep is Âµs
+        $sleepTime = $fadeInMs > 0 ? (int)(($fadeInMs * 1000) / $numberOfStep) : 0; // fadeIn is in ms; sleep is µs
         for ($step = 1; $step <= $numberOfStep; $step++) {
             $current_dmx = array_fill(0, 512, 0);
             $ratio = ($sleepTime == 0) ? 1 : ($step / $numberOfStep);
@@ -252,8 +239,7 @@ class ProcessManager
             }
 
             $this->sendWebsocketArtNet($current_dmx);
-            if ($sleepTime > 0)
-            {
+            if ($sleepTime > 0) {
                 usleep($sleepTime);
             }
         }
@@ -263,7 +249,7 @@ class ProcessManager
         usleep($scene->getTime() * 1000000);
 
         // --- FADE OUT ---
-        $sleepOut = $fadeOutMs > 0 ? (int)(($fadeOutMs * 1000) / $numberOfStep) : 0; // fadeOut is in ms; sleep is Âµs
+        $sleepOut = $fadeOutMs > 0 ? (int)(($fadeOutMs * 1000) / $numberOfStep) : 0; // fadeOut is in ms; sleep is µs
         if ($sleepOut > 0) {
             for ($step = $numberOfStep; $step >= 0; $step--) {
                 $current_dmx = array_fill(0, 512, 0);

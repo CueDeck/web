@@ -1,7 +1,8 @@
 <?php
 namespace entities;
 
-class User {
+class User
+{
     private int $id;
     private string $username;
     private string $email;
@@ -59,10 +60,8 @@ class User {
 
     public function setElements(array $elements): void
     {
-        foreach ($elements as $element)
-        {
-            if ($element instanceof Element)
-            {
+        foreach ($elements as $element) {
+            if ($element instanceof Element) {
                 $this->elements[] = $element;
             }
         }
