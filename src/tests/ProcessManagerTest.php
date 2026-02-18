@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use managers\ProcessManager;
 use PHPUnit\Framework\TestCase;
