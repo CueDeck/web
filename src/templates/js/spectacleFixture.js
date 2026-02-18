@@ -10,8 +10,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (selectedFixtureId && modesData[selectedFixtureId]) {
             const modes = modesData[selectedFixtureId];
-            
-            // 2. Ajouter les options pour la Fixture sélectionnée
+
+            // 2. Ajouter les options pour la Fixture sÃ©lectionnÃ©e
             modes.forEach(mode => {
                 const option = document.createElement('option');
                 option.value = mode.id;
@@ -22,16 +22,16 @@ document.addEventListener('DOMContentLoaded', function() {
             // 3. Afficher le conteneur du Mode
             modeContainer.style.display = 'block';
         } else {
-            // 4. Cacher le conteneur si aucune Fixture n'est sélectionnée
+            // 4. Cacher le conteneur si aucune Fixture n'est sÃ©lectionnÃ©e
             modeContainer.style.display = 'none';
         }
     }
 
-    // Écouter le changement sur le sélecteur de Fixture
+    // Ã‰couter le changement sur le sÃ©lecteur de Fixture
     fixtureSelect.addEventListener('change', function() {
         updateModes(this.value);
     });
-    
-    // Exécuter au chargement pour initialiser l'état (utile si l'utilisateur revient après une erreur de soumission)
+
+    // ExÃ©cuter au chargement pour initialiser l'Ã©tat (utile si l'utilisateur revient aprÃ¨s une erreur de soumission)
     updateModes(fixtureSelect.value);
 });

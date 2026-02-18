@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const container = document.getElementById('scenes-container');
     const saveBtn = document.getElementById('btn-save-order');
 
-    // Gestion du lancement de la séquence
+    // Gestion du lancement de la sÃ©quence
     if (btnPlay) {
         btnPlay.addEventListener('click', () => {
             const sequenceId = btnPlay.getAttribute('data-sequence-id');
@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Gestion du mouvement des scènes (Flèches)
+    // Gestion du mouvement des scÃ¨nes (FlÃ¨ches)
     if (container) {
         container.addEventListener('click', (e) => {
             const btn = e.target.closest('.btn-move-up, .btn-move-down');
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     listContainer.insertBefore(currentItem, prev);
                     saveBtn.style.display = 'inline-block';
                 }
-            } 
+            }
             else if (btn.classList.contains('btn-move-down')) {
                 const next = currentItem.nextElementSibling;
                 if (next && next.classList.contains('scene-item')) {
@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * Fonction d'exécution de la séquence
+ * Fonction d'exÃ©cution de la sÃ©quence
  */
 function executeSequence(id, url, force = false) {
     const formData = new FormData();

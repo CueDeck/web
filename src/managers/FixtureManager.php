@@ -33,7 +33,7 @@ class FixtureManager
         return $fixtures;
     }
 
-    //retourne la fixture + ses model mappé en json pour le js
+    //retourne la fixture + ses model mappÃ© en json pour le js
     public function getById(int $idFixture)
     {
         $result = $this->fGateway->getById($idFixture);
@@ -51,7 +51,7 @@ class FixtureManager
         return ['fixture' => $fixture, 'modes' => $modesData];
     }
 
-    //renvoit un tableau de donnée non tranformé en objet
+    //renvoit un tableau de donnÃ©e non tranformÃ© en objet
     public function getAllModes(int $idFixture): array
     {
         return $this->mGateway->getAllModes($idFixture);
@@ -118,7 +118,7 @@ class FixtureManager
                         $numChannel++;
                     }
                 }
-                
+
             }
         }
         if($fId){
@@ -132,7 +132,7 @@ class FixtureManager
         $this->fGateway->putFixture($idFixture, $fixture);
 
 
-        $existingModes = $this->mGateway->getAllModes($idFixture); // Récupère les modes actuels en base
+        $existingModes = $this->mGateway->getAllModes($idFixture); // RÃ©cupÃ¨re les modes actuels en base
         $existingModeIds = array_column($existingModes, 'id');
         $postedModeIds = array_filter(array_column($fixture['modes'], 'id'));
 
@@ -147,27 +147,27 @@ class FixtureManager
 
         foreach($fixture['modes'] as $mode)
         {
-            if(isset($mode['id'])) 
+            if(isset($mode['id']))
             {
                 $this->mGateway->putMode($mode['id'], $mode['name']);
                 $idMode = $mode['id'];
-            } else 
+            } else
             {
                 $idMode = $this->mGateway->postMode($idFixture, $mode['name']);
             }
-            
-            // Gérer les CANAUX du mode
+
+            // GÃ©rer les CANAUX du mode
             $this->handleChannelsUpdate($idMode, $mode['channels'] ?? []);
         }
     }
 
     private function handleChannelsUpdate(int $idMode, array $postedChannels)
     {
-        $existingChannels = $this->cGateway->getAllChannels($idMode); //Récupère les channels actuels en base
+        $existingChannels = $this->cGateway->getAllChannels($idMode); //RÃ©cupÃ¨re les channels actuels en base
         $existingChannelIds = array_column($existingChannels, 'id');
         $postedChannelIds = array_filter(array_column($postedChannels, 'id'));
 
-        // Supprimer les canaux retirés
+        // Supprimer les canaux retirÃ©s
         foreach ($existingChannelIds as $existingId)
         {
             if (!in_array($existingId, $postedChannelIds))
@@ -183,7 +183,7 @@ class FixtureManager
             if (isset($channel['id']))
             {
                 $this->cGateway->putChannel($channel['id'], $channel);
-            } else 
+            } else
             {
                 $this->cGateway->postChannel($idMode, $channel);
             }

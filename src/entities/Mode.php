@@ -1,7 +1,7 @@
 <?php
 namespace entities;
 
-class Mode extends Contener 
+class Mode extends Contener
 {
 
     public function __construct(int $id, string $name, array $elements = [])

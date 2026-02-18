@@ -20,7 +20,7 @@ class SceneController
     {
         $this->service = new ServiceApi();
     }
-    
+
     public function showPaginatedScene(array $params)
     {
         global $twig;
@@ -79,11 +79,11 @@ class SceneController
         $date = date('Y-m-d');
 
         if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
-        if (!Validation::valType($name, 'string')) { $dVueError[] = 'Nom de scène invalide.'; }
-        if (!Validation::valType($time, 'string')) { $dVueError[] = 'Durée de scène invalide.'; }
+        if (!Validation::valType($name, 'string')) { $dVueError[] = 'Nom de scÃ¨ne invalide.'; }
+        if (!Validation::valType($time, 'string')) { $dVueError[] = 'DurÃ©e de scÃ¨ne invalide.'; }
         if (!Validation::valType($fadeIn, 'int')) { $dVueError[] = 'Fade In invalide.'; }
         if (!Validation::valType($fadeOut, 'int')) { $dVueError[] = 'Fade Out invalide.'; }
-        if (!Validation::valType($intensity, 'int')) { $dVueError[] = 'Intensité invalide.'; }
+        if (!Validation::valType($intensity, 'int')) { $dVueError[] = 'IntensitÃ© invalide.'; }
 
         if (!empty($dVueError))
         {
@@ -127,7 +127,7 @@ class SceneController
     {
         global $twig;
         $dVueError = [];
-        
+
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idScene = $params['idScene'] ?? null;
 
@@ -151,7 +151,7 @@ class SceneController
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idScene = $params['idScene'] ?? null;
         if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
-        if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }        
+        if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }
         if (!empty($dVueError))
         {
             echo $twig->render(self::SPECTACLE_LIST_VIEW, ['dVueError' => $dVueError]);
@@ -207,7 +207,7 @@ class SceneController
         if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
         if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }
         if (empty($configs) || !is_array($configs)) {
-            $dVueError[] ='Aucune donnée valide reçue.';
+            $dVueError[] ='Aucune donnÃ©e valide reÃ§ue.';
         }
 
 
@@ -218,8 +218,8 @@ class SceneController
             return;
         }
         $this->service->updateConfig($idScene, $configs);
-        
-        
+
+
         $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
     }
 
@@ -251,11 +251,11 @@ class SceneController
 
         if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
         if (!Validation::valType($idScene, 'int')) { $dVueError[] = 'Identifiant de scene invalide'; }
-        if (!Validation::valType($name, 'string')) { $dVueError[] = 'Nom de scène invalide.'; }
-        if (!Validation::valType($time, 'string')) { $dVueError[] = 'Durée de scène invalide.'; }
+        if (!Validation::valType($name, 'string')) { $dVueError[] = 'Nom de scÃ¨ne invalide.'; }
+        if (!Validation::valType($time, 'string')) { $dVueError[] = 'DurÃ©e de scÃ¨ne invalide.'; }
         if (!Validation::valType($fadeIn, 'int')) { $dVueError[] = 'Fade In invalide.'; }
         if (!Validation::valType($fadeOut, 'int')) { $dVueError[] = 'Fade Out invalide.'; }
-        if (!Validation::valType($intensity, 'int')) { $dVueError[] = 'Intensité invalide.'; }
+        if (!Validation::valType($intensity, 'int')) { $dVueError[] = 'IntensitÃ© invalide.'; }
 
         if (!empty($dVueError))
         {
@@ -271,7 +271,7 @@ class SceneController
             'fadeOut' => $fadeOut,
             'intensity' => $intensity,
             'date' => $date]);
-        
+
         $this->showPaginatedScene(['idSpectacle' => $idSpectacle]);
 
     }
@@ -297,11 +297,11 @@ class SceneController
         {
             $processManager->kill($currentPid);
             unlink($pidFile);
-            // On attend un court instant pour libérer le port socket si nécessaire
+            // On attend un court instant pour libÃ©rer le port socket si nÃ©cessaire
             usleep(100000);
         }
         $processManager->luch('RunScene.php', $idScene);
-        
+
         header('Content-Type: application/json');
         echo json_encode(['status' => 'success']);
         exit;
@@ -322,7 +322,7 @@ class SceneController
     /**
      * Return the current thread log content as JSON. Polled by the log page.
      */
-    public function getLogContent(array $params)
+    public function getLogContent()
     {
         $logFile = __DIR__ . '/../threads/error.log';
         $content = '';
@@ -379,7 +379,6 @@ class SceneController
         if ($elem !== null ) {
             $elem = explode('-', $elem);
             $idFixture = (int)$elem[0];
-            $idMode = (int)$elem[1];
         }
 
         if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }

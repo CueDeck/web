@@ -1,7 +1,7 @@
 <?php
 namespace entities;
 
-class Channel extends Element 
+class Channel extends Element
 {
     private int $numChannel;
     private int $value;

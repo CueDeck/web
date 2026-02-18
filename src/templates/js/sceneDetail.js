@@ -5,9 +5,9 @@ document.addEventListener('DOMContentLoaded', function() {
     sliders.forEach(slider => {
         const channelNum = slider.getAttribute('data-channel-num');
         const valueDisplay = document.getElementById(`value-display-${channelNum}`);
-        
-        if (valueDisplay) { 
-            // Événement déclenché à chaque mouvement du curseur
+
+        if (valueDisplay) {
+            // Ã‰vÃ©nement dÃ©clenchÃ© Ã  chaque mouvement du curseur
             slider.addEventListener('input', function() {
                 valueDisplay.textContent = this.value;
             });
@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 /**
- * Fonction d'exécution de la scene
+ * Fonction d'exÃ©cution de la scene
  */
 function executeScene(id, url, force = false) {
     const formData = new FormData();
@@ -53,3 +53,4 @@ function executeScene(id, url, force = false) {
     })
     .catch(err => console.error("AJAX error:", err));
 }
+

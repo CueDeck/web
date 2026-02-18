@@ -9,7 +9,7 @@ use managers\AuthManager;
 use managers\ProcessManager;
 
 class ServiceSql implements IService {
-    
+
 
 
     // --- Spectacles ---
@@ -147,7 +147,7 @@ class ServiceSql implements IService {
         return $fixtureManager->getValuesConfigSpectacleFixture($idFixture);
     }
 
-    // --- Séquences ---
+    // --- SÃ©quences ---
     public function getSequencesPaginated(int $idSpectacle, int $offset, int $limit): array
     {
         $sequenceManager = new SequenceManager();
@@ -203,7 +203,7 @@ class ServiceSql implements IService {
         }
     }
 
-    // --- Scènes ---
+    // --- ScÃ¨nes ---
     public function getScenesPaginated(int $idSpectacle, int $offset, int $limit): array
     {
         $sceneManager = new SceneManager();

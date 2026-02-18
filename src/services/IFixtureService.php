@@ -14,5 +14,5 @@ interface IFixtureService {
     public function deleteFixture(int $idFixture): void;
     public function getFixtureSpectacleConfig(int $idSpectacleFixture): array;
     public function putFixtureConfig(int $idSpectacleFixture, array $configs): void;
-    public function getValuesConfigSpectacleFixture(int $idFixture): array;    
+    public function getValuesConfigSpectacleFixture(int $idFixture): array;
 }

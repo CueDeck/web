@@ -18,7 +18,7 @@ class UserGateway extends Gateway
     public function postUser(string $username, string $email, string $password)
     {
         $query = "INSERT INTO User VALUES (null, :email, :username, :password, 0)";
-        $this->co->executeQuery($query, 
+        $this->co->executeQuery($query,
         [self::USERNAME => [$username, PDO::PARAM_STR],
          self::EMAIL => [$email, PDO::PARAM_STR],
          ':password' => [$password, PDO::PARAM_STR]]);
@@ -28,7 +28,7 @@ class UserGateway extends Gateway
     public function getUserByUsername(string $username)
     {
         $query = "SELECT id, email, username, isAdmin FROM User WHERE username = :username";
-        $this->co->executeQuery($query, 
+        $this->co->executeQuery($query,
         [self::USERNAME => [$username, PDO::PARAM_STR]]);
         return $this->co->getResults();
     }
@@ -36,7 +36,7 @@ class UserGateway extends Gateway
     public function getUserByEmail(string $email)
     {
         $query = "SELECT id, email, username, isAdmin FROM User WHERE email = :email";
-        $this->co->executeQuery($query, 
+        $this->co->executeQuery($query,
         [self::EMAIL => [$email, PDO::PARAM_STR]]);
         return $this->co->getResults();
     }
@@ -44,7 +44,7 @@ class UserGateway extends Gateway
     public function getPasswordHashByUsername(string $username)
     {
         $query = "SELECT password FROM User WHERE username = :username";
-        $this->co->executeQuery($query, 
+        $this->co->executeQuery($query,
         [self::USERNAME => [$username, PDO::PARAM_STR]]);
         $result = $this->co->getResults();
         return $result[0]['password'] ?? null;
@@ -53,7 +53,7 @@ class UserGateway extends Gateway
     public function getPasswordHashByEmail(string $email)
     {
         $query = "SELECT password FROM User WHERE email = :email";
-        $this->co->executeQuery($query, 
+        $this->co->executeQuery($query,
         [self::EMAIL => [$email, PDO::PARAM_STR]]);
         $result = $this->co->getResults();
         return $result[0]['password'] ?? null;

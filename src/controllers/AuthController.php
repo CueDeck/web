@@ -118,7 +118,7 @@ class AuthController {
         $isHostname = filter_var($newHost, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) !== false;
 
         if (empty($newHost) || (!$isIp && !$isHostname)) {
-            $dVueError[] = 'Adresse Art-Net invalide. Utilisez une IP ou un nom d\'hôte.';
+            $dVueError[] = 'Adresse Art-Net invalide. Utilisez une IP ou un nom d\'hÃ´te.';
         }
 
         header('Content-Type: application/json');
@@ -134,7 +134,7 @@ class AuthController {
         echo json_encode(['ok' => true, 'host' => $newHost]);
     }
 
-    public function logout() 
+    public function logout()
     {
         $this->service->logout();
         $this->goToHome();

@@ -18,7 +18,7 @@ class SceneManager
     public function __construct()
     {
         global $dsn, $user, $passwd;
-        
+
         $this->sceneGateway = new SceneGateway(new Connection($dsn, $user, $passwd));
         $this->fixtureGateway = new FixtureGateway(new Connection($dsn, $user, $passwd));
         $this->channelGateway = new ChannelGateway(new Connection($dsn, $user, $passwd));
@@ -50,7 +50,7 @@ class SceneManager
     {
         return $this->sceneGateway->getDetailScene($idScene);
     }
-    
+
     public function getCount(int $idSpectacle): int
     {
         return $this->sceneGateway->getCount($idSpectacle);

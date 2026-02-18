@@ -1,7 +1,7 @@
 <?php
 namespace entities;
 
-class Spectacle extends Contener 
+class Spectacle extends Contener
 {
 
     public function __construct(int $id, string $name, array $elements = [])
@@ -11,9 +11,9 @@ class Spectacle extends Contener
 
     public function setElements(array $elements): void
     {
-        foreach ($elements as $element) 
+        foreach ($elements as $element)
         {
-            if ($element instanceof Sequence) 
+            if ($element instanceof Sequence)
             {
                 $this->elements[] = $element;
             }

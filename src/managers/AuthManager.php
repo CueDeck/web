@@ -17,7 +17,7 @@ class AuthManager {
     public function logInByEmail(string $email, string $password): bool
     {
         $pwHash = $this->uGateway->getPasswordHashByEmail($email);
-        if ($pwHash && password_verify($password, $pwHash)) 
+        if ($pwHash && password_verify($password, $pwHash))
         {
             $this->logIn($email);
             return true;
@@ -29,15 +29,15 @@ class AuthManager {
     {
         $user = $this->uGateway->getUserByEmail($username)[0];
         $_SESSION['id'] = $user['id'];
-        if ($user['isAdmin']) 
+        if ($user['isAdmin'])
         {
-            $_SESSION['role'] = 'admin';  
+            $_SESSION['role'] = 'admin';
         } else {
             $_SESSION['role'] = 'user';
         }
     }
 
-    public function logInByUsername(string $username, string $password): bool 
+    public function logInByUsername(string $username, string $password): bool
     {
         $pwHash = $this->uGateway->getPasswordHashByUsername($username);
         if ($pwHash && password_verify($password, $pwHash))
@@ -49,13 +49,13 @@ class AuthManager {
         return false;
     }
 
-    public function logout(): void 
+    public function logout(): void
     {
         session_unset();
         session_destroy();
     }
 
-    public function register(string $username, string $password, string $email): bool 
+    public function register(string $username, string $password, string $email): bool
     {
 
         if (!empty($this->uGateway->getUserByUsername($username)) || !empty($this->uGateway->getUserByEmail($email)))

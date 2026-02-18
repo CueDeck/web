@@ -31,7 +31,7 @@ class FrontController
             if ($path !== '/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master-php') {
                 $this->router->setBasePath($path);
             }
-            
+
             $this->router->map('GET', '/index.php', 'AuthController');
             $this->router->map(self::METHODE, '/[a:action]?', 'AuthController');
 
@@ -54,7 +54,8 @@ class FrontController
             $this->router->map(self::METHODE,
                 '/user/spectacle/[i:idSpectacle]/sequence/[a:action]/[i:place]?', 'SequenceController');
             $this->router->map(self::METHODE,
-                '/user/spectacle/[i:idSpectacle]/sequence/change/[a:action]/[i:idSequence]/[i:place]?', 'SequenceController');
+                '/user/spectacle/[i:idSpectacle]/sequence/change/[a:action]/[i:idSequence]/[i:place]?'
+                , 'SequenceController');
 
         } catch (\Exception $exception) {
             $dVueError[] = $exception->getMessage();
@@ -79,13 +80,13 @@ class FrontController
             try {
                 $controller = '\\controllers\\' . $controller;
                 $controller = new $controller;
-                
+
                 if (empty($action)) {
                     $action = 'goToHome';
                 }
-                
+
                 if (is_callable(array($controller, $action))) {
-                    
+
                     call_user_func_array(array($controller, $action),
                         array($match['params']));
                 }
@@ -106,3 +107,4 @@ class FrontController
         }
     }
 }
+

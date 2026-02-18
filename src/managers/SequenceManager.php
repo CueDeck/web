@@ -17,12 +17,12 @@ class SequenceManager {
     public function __construct()
     {
         global $dsn, $user, $passwd;
-        
+
         $this->sequenceGateway = new SequenceGateway(new Connection($dsn, $user, $passwd));
         $this->sceneGateway = new SceneGateway(new Connection($dsn, $user, $passwd));
         $this->factory = new SequenceFactory();
     }
-    
+
     public function getPaginated(int $idSpectacle, int $offset, int $limit): array
     {
         $results = $this->sequenceGateway->getPaginated($idSpectacle, $offset, $limit);
@@ -76,9 +76,9 @@ class SequenceManager {
         $factory = new SceneFactory();
         foreach($result as $res){
             $scenes[$res['sequenceSceneId']] = $factory->create($res);
-        }   
+        }
         return $scenes;
-    }   
+    }
 
     public function addSceneToSequence(int $idSequence, int $idScene, int $place): void
     {

@@ -14,7 +14,7 @@ class SceneGateway extends Gateway
     {
         parent::__construct($co);
     }
-    
+
     public function getPaginated(int $idSpectacle, int $offset, int $limit): array
     {
         $query = "SELECT * FROM Scene WHERE idSpectacle = :idSpectacle
@@ -46,7 +46,7 @@ class SceneGateway extends Gateway
     public function postScene(int $idSpectacle, array $scene): string|bool
     {
         $query = "INSERT INTO Scene VALUES (null, :name, :time, :fadeIn, :fadeOut, :intensity, :date, :idSpectacle)";
-        $this->co->executeQuery($query, 
+        $this->co->executeQuery($query,
         [':name' => [$scene['name'], PDO::PARAM_STR],
             ':time' => [$scene['time'], PDO::PARAM_INT],
             ':fadeIn' => [$scene['fadeIn'], PDO::PARAM_INT],
@@ -59,10 +59,11 @@ class SceneGateway extends Gateway
 
     public function putScene(int $idScene, array $scene): void
     {
-        $query = "UPDATE Scene 
-                SET name = :name, time = :time, fadeIn = :fadeIn, fadeOut = :fadeOut, intensity = :intensity, date = :date
+        $query = "UPDATE Scene
+                SET name = :name, time = :time, fadeIn = :fadeIn, fadeOut = :fadeOut,
+                    intensity = :intensity, date = :date
                 WHERE id = :idScene";
-        $this->co->executeQuery($query, 
+        $this->co->executeQuery($query,
         [':name' => [$scene['name'], PDO::PARAM_STR],
             ':time' => [$scene['time'], PDO::PARAM_INT],
             ':fadeIn' => [$scene['fadeIn'], PDO::PARAM_INT],
@@ -105,7 +106,7 @@ class SceneGateway extends Gateway
     public function postSceneToSequence(int $idSequence, int $idScene, int $place): void
     {
         $query = "INSERT INTO Sequence_Scene VALUES (null, :idSequence, :idScene, :place)";
-        $this->co->executeQuery($query, 
+        $this->co->executeQuery($query,
         [':idSequence' => [$idSequence, PDO::PARAM_INT],
          self::ID_SCENE => [$idScene, PDO::PARAM_INT],
          ':place' => [$place, PDO::PARAM_INT]]);
@@ -114,14 +115,14 @@ class SceneGateway extends Gateway
     public function deleteSceneFromSequence(int $idScene): void
     {
         $query = "DELETE FROM Sequence_Scene WHERE id = :idScene";
-        $this->co->executeQuery($query, 
+        $this->co->executeQuery($query,
         [self::ID_SCENE => [$idScene, PDO::PARAM_INT]]);
     }
 
     public function updateScenePlaceInSequence(int $idScene, int $place): void
     {
         $query = "UPDATE Sequence_Scene SET classify = :place WHERE id = :idScene";
-        $this->co->executeQuery($query, 
+        $this->co->executeQuery($query,
         [':place' => [$place, PDO::PARAM_INT],
          self::ID_SCENE => [$idScene, PDO::PARAM_INT]]);
     }
@@ -138,3 +139,4 @@ class SceneGateway extends Gateway
         return $this->co->getResults();
     }
 }
+

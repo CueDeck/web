@@ -21,7 +21,7 @@ class SpectacleManager
     public function __construct()
     {
         global $dsn, $user, $passwd;
-        
+
         $this->spectacleGateway = new SpectacleGateway(new Connection($dsn, $user, $passwd));
         $this->fixtureGateway = new FixtureGateway(new Connection($dsn, $user, $passwd));
         $this->channelGateway = new ChannelGateway(new Connection($dsn, $user, $passwd));

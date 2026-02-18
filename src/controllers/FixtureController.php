@@ -7,7 +7,7 @@ use services\ServiceSql;
 use config\Validation;
 use services\ServiceApi;
 
-class FixtureController 
+class FixtureController
 {
 
     private IService $service;
@@ -16,7 +16,7 @@ class FixtureController
         $this->service = new ServiceApi();
         //$this->service = new ServiceSql();
     }
-    
+
     public function showPaginated(array $params) {
         global $twig;
 
@@ -62,8 +62,8 @@ class FixtureController
 
         if (!Validation::valType($name, 'string')) {$dvueError[] = "Nom invalide.";}
         if (!Validation::valType($manufacturer, 'string')) {$dvueError[] = "Manufacturer invalide.";}
-        if (!Validation::valType($reference, 'string')) {$dvueError[] = "Référence invalide.";}
-        
+        if (!Validation::valType($reference, 'string')) {$dvueError[] = "RÃ©fÃ©rence invalide.";}
+
         if (!empty($dvueError)) {
             echo $twig->render('fixture/FixtureAddForm.twig', [
                 'errors' => $dvueError,
@@ -127,28 +127,28 @@ class FixtureController
 
         if (!Validation::valType($name, 'string')) {$dvueError[] = "Nom invalide.";}
         if (!Validation::valType($manufacturer, 'string')) {$dvueError[] = "Manufacturer invalide.";}
-        if (!Validation::valType($reference, 'string')) {$dvueError[] = "Référence invalide.";}
-        
-        if (empty($modes)) 
+        if (!Validation::valType($reference, 'string')) {$dvueError[] = "RÃ©fÃ©rence invalide.";}
+
+        if (empty($modes))
         {
             $dvueError[] = "La fixture doit avoir au moins un mode.";
         }
 
-        if (!empty($dvueError)) 
+        if (!empty($dvueError))
         {
             // En cas d'erreur, il faut recharger le formulaire
             $channelCases = ChannelType::cases();
             $channelTypes = [];
-            foreach ($channelCases as $case) 
+            foreach ($channelCases as $case)
             {
                 $channelTypes[$case->value] = $case->value;
             }
 
             echo $twig->render('fixture/FixtureUpdateForm.twig', [
-                'dvueError' => $dvueError, 
+                'dvueError' => $dvueError,
                 'fixture' => $this->service->getFixtureById($idFixture)['fixture'],
                 'initialModeCount' => $_POST['modeCount'] ?? 1,
-                'existingModesJson' => json_encode($modes), // On renvoie ce qui a été posté
+                'existingModesJson' => json_encode($modes), // On renvoie ce qui a Ã©tÃ© postÃ©
                 'channelTypes' => $channelTypes
             ]);
             return;
@@ -164,5 +164,5 @@ class FixtureController
         $this->showPaginated([]);
     }
 
-    
+
 }

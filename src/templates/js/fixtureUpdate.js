@@ -3,10 +3,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const container = document.getElementById('modeFieldsContainer');
 
     const channelTypes = CHANNEL_TYPES;
-    const existingModes = typeof EXISTING_MODES !== 'undefined' ? EXISTING_MODES : {}; 
+    const existingModes = typeof EXISTING_MODES !== 'undefined' ? EXISTING_MODES : {};
 
 
-    // --- Fonction pour générer les champs de CHANNEL pour un MODE donné ---
+    // --- Fonction pour gÃ©nÃ©rer les champs de CHANNEL pour un MODE donnÃ© ---
     function generateChannelFields(modeIndex, channelCountInput, channelContainer) {
         channelContainer.innerHTML = '';
         const count = parseInt(channelCountInput.value, 10);
@@ -15,16 +15,16 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        // Récupérer les données existantes de ce mode si elles existent
+        // RÃ©cupÃ©rer les donnÃ©es existantes de ce mode si elles existent
         const currentMode = existingModes[modeIndex] || {};
         const existingChannels = Array.isArray(currentMode.channel) ? currentMode.channel : []
-        
+
         for (let j = 0; j <= count-1; j++) {
             const channelDiv = document.createElement('div');
             channelDiv.style.marginLeft = '20px';
             channelDiv.style.marginTop = '8px';
-            
-            // Récupérer le type existant du canal pour le pré-sélectionner
+
+            // RÃ©cupÃ©rer le type existant du canal pour le prÃ©-sÃ©lectionner
             const existingChannelData = existingChannels[j] || {};
             const existingType = existingChannelData.type || '';
             const isTechnicalChecked = existingChannelData.IsTechnical === 1 ? 'checked' : '';
@@ -32,53 +32,53 @@ document.addEventListener('DOMContentLoaded', function() {
             let channelHtml = '';
             if (existingChannelData.id) {
                 channelHtml += `
-                    <input type="hidden" 
-                        name="modes[${modeIndex}][channels][${j}][id]" 
+                    <input type="hidden"
+                        name="modes[${modeIndex}][channels][${j}][id]"
                         value="${existingChannelData.id}">
                 `;
             }
 
             channelHtml += `
                 <label for="channel_type_${modeIndex}_${j}">Type Canal ${j+1} :</label>
-                <select id="channel_type_${modeIndex}_${j}"  
-                        name="modes[${modeIndex}][channels][${j}][type]"  
+                <select id="channel_type_${modeIndex}_${j}"
+                        name="modes[${modeIndex}][channels][${j}][type]"
                         required>
                     <option value="">-- Select a type --</option>
             `;
 
             for (const value in channelTypes) {
-                const enumValue = channelTypes[value]; 
-                // Pré-sélectionner l'option existante
+                const enumValue = channelTypes[value];
+                // PrÃ©-sÃ©lectionner l'option existante
                 const selected = enumValue === existingType ? 'selected' : '';
-                channelHtml += `<option value="${enumValue}" ${selected}>${enumValue}</option>`; 
+                channelHtml += `<option value="${enumValue}" ${selected}>${enumValue}</option>`;
             }
-            
+
             channelHtml += `</select>`;
 
-            // Champ Hidden (pour 0) et Checkbox (avec état prédéfini)
+            // Champ Hidden (pour 0) et Checkbox (avec Ã©tat prÃ©dÃ©fini)
             channelHtml += `
                 <div style="margin-top: 5px;">
-                    <input type="hidden" 
-                           name="modes[${modeIndex}][channels][${j}][IsTechnical]" 
-                           value="0"> 
-                    <input type="checkbox" 
-                           id="channel_technical_${modeIndex}_${j}" 
-                           name="modes[${modeIndex}][channels][${j}][IsTechnical]" 
-                           value="1" 
-                           ${isTechnicalChecked}> 
+                    <input type="hidden"
+                           name="modes[${modeIndex}][channels][${j}][IsTechnical]"
+                           value="0">
+                    <input type="checkbox"
+                           id="channel_technical_${modeIndex}_${j}"
+                           name="modes[${modeIndex}][channels][${j}][IsTechnical]"
+                           value="1"
+                           ${isTechnicalChecked}>
                     <label for="channel_technical_${modeIndex}_${j}">Technical Channel</label>
                 </div>
             `;
-            
-            channelDiv.innerHTML = channelHtml; 
+
+            channelDiv.innerHTML = channelHtml;
             channelContainer.appendChild(channelDiv);
         }
     }
 
 
-    // Fonction pour générer les champs de Mode
+    // Fonction pour gÃ©nÃ©rer les champs de Mode
     function generateModeFields() {
-        container.innerHTML = ''; 
+        container.innerHTML = '';
         const count = parseInt(modeCountInput.value, 10);
 
         if (isNaN(count) || count <= 0) {
@@ -86,7 +86,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         for (let i = 0; i <= count-1; i++) {
-            // Récupérer les données existantes de ce mode si elles existent
+            // RÃ©cupÃ©rer les donnÃ©es existantes de ce mode si elles existent
             const existingMode = existingModes[i] || {};
             const modeNameValue = existingMode.name || '';
             const channelCountValue = existingMode.channelCount || 0;
@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 idModeInput.value = existingMode.id;
                 modeGroup.appendChild(idModeInput);
             }
-            
+
             const legend = document.createElement('legend');
             legend.textContent = `Details of Mode ${i+1}:`;
             modeGroup.appendChild(legend);
@@ -119,27 +119,27 @@ document.addEventListener('DOMContentLoaded', function() {
             const channelsDiv = document.createElement('div');
             channelsDiv.innerHTML = `
                 <label for="mode_channels_${i}">Number of channels (Mode ${i+1}) :</label>
-                <input type="number" 
-                       id="mode_channels_${i}" 
-                       name="modes[${i}][channel_count]" 
-                       min="1" 
-                       value="${channelCountValue}" 
+                <input type="number"
+                       id="mode_channels_${i}"
+                       name="modes[${i}][channel_count]"
+                       min="1"
+                       value="${channelCountValue}"
                        required>
             `;
             modeGroup.appendChild(channelsDiv);
-            
+
             const channelDetailContainer = document.createElement('div');
             channelDetailContainer.id = `channel_details_container_${i}`;
             modeGroup.appendChild(channelDetailContainer);
 
             container.appendChild(modeGroup);
-            
+
             const channelCountInput = document.getElementById(`mode_channels_${i}`);
-            
+
             channelCountInput.addEventListener('input', function() {
                 generateChannelFields(i, channelCountInput, channelDetailContainer);
             });
-            
+
             if (channelCountValue > 0) {
                  generateChannelFields(i, channelCountInput, channelDetailContainer);
             }
@@ -147,6 +147,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     modeCountInput.addEventListener('input', generateModeFields);
-    
-    generateModeFields(); 
+
+    generateModeFields();
 });

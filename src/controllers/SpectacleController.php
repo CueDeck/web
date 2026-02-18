@@ -8,7 +8,7 @@ use services\ServiceApi;
 use managers\ProcessManager;
 
 class SpectacleController {
-    
+
     private IService $service;
 
     public function __construct() {
@@ -65,7 +65,7 @@ class SpectacleController {
 
     public function updateSpectacleForm(array $params) {
         global $twig;
-        
+
         $idSpectacle = $params['idSpectacle'] ?? null;
 
         if (!Validation::valType($idSpectacle, 'int')) {
@@ -109,7 +109,7 @@ class SpectacleController {
 
         $fixtures = $this->service->getFixturesBySpectacle($idSpectacle);
 
-        echo $twig->render('fixture/SpectacleFixturesList.twig', 
+        echo $twig->render('fixture/SpectacleFixturesList.twig',
         ['fixtures' => $fixtures, 'idSpectacle' => $idSpectacle]);
     }
 
@@ -127,7 +127,7 @@ class SpectacleController {
         foreach($fixtures as $fixture) {
             $modes[$fixture->getId()] = $this->service->getAllModesByFixture($fixture->getId());
         }
-        
+
         echo $twig->render('fixture/SpectacleFixtureAddForm.twig',
          ['idSpectacle' => $idSpectacle, 'fixtures' => $fixtures, 'modes' => $modes ]);
     }
@@ -198,12 +198,12 @@ class SpectacleController {
 
         if ($isRunning && $force) {
             $processManager->kill($currentPid);
-            // On attend un court instant pour libérer le port socket si nécessaire
+            // On attend un court instant pour libÃ©rer le port socket si nÃ©cessaire
             usleep(100000);
         }
 
             $processManager->luch('RunSpectacle.php', $idSpectacle);
-            
+
         header('Content-Type: application/json');
         echo json_encode(['status' => 'success']);
         exit;
@@ -284,15 +284,15 @@ class SpectacleController {
         if ($isRunning && $force) {
             $processManager->kill($currentPid);
             unlink($pidFile);
-            // On attend un court instant pour libérer le port socket si nécessaire
+            // On attend un court instant pour libÃ©rer le port socket si nÃ©cessaire
             usleep(100000);
         }
 
         $processManager->runFixture($idSpectacleFixture);
-        
+
         header('Content-Type: application/json');
         echo json_encode(['status' => 'success']);
         exit;
-        
+
     }
 }
