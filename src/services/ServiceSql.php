@@ -149,6 +149,11 @@ class ServiceSql implements IService
         return $fixtureManager->getValuesConfigSpectacleFixture($idFixture);
     }
 
+    public function importFixtureFromQlcFile(string $filePath): array
+    {
+        throw new \RuntimeException('QLC+ import is not supported by the SQL service.');
+    }
+
     // --- Séquences ---
     public function getSequencesPaginated(int $idSpectacle, int $offset, int $limit): array
     {

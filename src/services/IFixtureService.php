@@ -16,4 +16,5 @@ interface IFixtureService
     public function getFixtureSpectacleConfig(int $idSpectacleFixture): array;
     public function putFixtureConfig(int $idSpectacleFixture, array $configs): void;
     public function getValuesConfigSpectacleFixture(int $idFixture): array;
+    public function importFixtureFromQlcFile(string $filePath): array;
 }

@@ -330,6 +330,67 @@ class ServiceApi implements IService
         $this->deleteUrl($this->apiUrl . "fixture/$idFixture");
     }
 
+    /**
+     * Import a QLC+ fixture definition (.qxf/.xml) and create the corresponding fixture
+     * in the remote API. Files are expected to be complete (no external lookup).
+     *
+     * @return array{success:bool,createdId:string|bool|null,fixture:array|null,errors:array<int,string>}
+     */
+    public function importFixtureFromQlcFile(string $filePath): array
+    {
+        $errors = [];
+
+        if (!is_readable($filePath)) {
+            return [
+                'success' => false,
+                'createdId' => null,
+                'fixture' => null,
+                'errors' => ['File not readable or missing.'],
+            ];
+        }
+
+        $xmlContent = file_get_contents($filePath);
+        if ($xmlContent === false) {
+            return [
+                'success' => false,
+                'createdId' => null,
+                'fixture' => null,
+                'errors' => ['Unable to read uploaded file.'],
+            ];
+        }
+
+        $parsed = $this->parseQlcFixtureXml($xmlContent);
+        if ($parsed === null) {
+            return [
+                'success' => false,
+                'createdId' => null,
+                'fixture' => null,
+                'errors' => ['The file is not a valid QLC+ XML.'],
+            ];
+        }
+
+        if (empty($parsed['fixture']['modes'])) {
+            return [
+                'success' => false,
+                'createdId' => null,
+                'fixture' => $parsed['fixture'],
+                'errors' => ['No usable mode found in the QLC+ definition.'],
+            ];
+        }
+
+        $createdId = $this->postFixture($parsed['fixture']);
+        if ($createdId === false) {
+            $errors[] = "Fixture creation failed on remote API.";
+        }
+
+        return [
+            'success' => $createdId !== false,
+            'createdId' => $createdId,
+            'fixture' => $parsed['fixture'],
+            'errors' => $errors,
+        ];
+    }
+
     public function getFixtureSpectacleConfig(int $idSpectacleFixture): array
     {
         $response = $this->getValuesConfigSpectacleFixture($idSpectacleFixture);
@@ -838,6 +899,189 @@ class ServiceApi implements IService
     private function deleteUrl(string $url)
     {
         return $this->request("DELETE", $url);
+    }
+
+    /**
+     * Parse a QLC+ fixture XML into the format expected by postFixture().
+     *
+     * @param string      $xmlContent        Raw XML content.
+     * @param string|null $manufacturerHint  Manufacturer to use if missing in XML.
+     * @param string|null $modelHint         Model to use if missing in XML.
+     *
+     * @return array|null
+     */
+    private function parseQlcFixtureXml(string $xmlContent, ?string $manufacturerHint = null, ?string $modelHint = null): ?array
+    {
+        libxml_use_internal_errors(true);
+        $xml = simplexml_load_string($xmlContent);
+        if ($xml === false) {
+            return null;
+        }
+
+        $manufacturer = trim((string)($xml->Manufacturer ?? $manufacturerHint ?? ''));
+        $model = trim((string)($xml->Model ?? $modelHint ?? ''));
+
+        // Build channel definitions map from the <Channel> section.
+        $channelDefinitions = [];
+        if (isset($xml->Channel)) {
+            foreach ($xml->Channel as $channelNode) {
+                $name = trim((string)$channelNode['Name']);
+                if ($name === '') {
+                    continue;
+                }
+
+                $group = strtoupper(trim((string)$channelNode->Group));
+                $channelDefinitions[$name] = [
+                    'group' => $group,
+                    'name' => $name,
+                    'type' => $this->mapQlcChannelType($group, $name),
+                    'isTechnical' => $this->isTechnicalChannel($group, $name),
+                ];
+            }
+        }
+
+        $modes = [];
+        $modeIndex = 1;
+
+        if (isset($xml->Mode)) {
+            foreach ($xml->Mode as $modeNode) {
+                $modeName = trim((string)$modeNode['Name']);
+                if ($modeName === '') {
+                    $modeName = 'Mode ' . $modeIndex;
+                }
+
+                $channelsForMode = [];
+                $ordered = [];
+                foreach ($modeNode->Channel as $channelRef) {
+                    $refName = trim((string)$channelRef);
+                    $order = isset($channelRef['Number']) ? (int)$channelRef['Number'] : count($ordered);
+
+                    if (!isset($channelDefinitions[$refName])) {
+                        continue;
+                    }
+
+                    $ordered[] = [
+                        'order' => $order,
+                        'channel' => [
+                            'type' => $channelDefinitions[$refName]['type'],
+                            'isTechnical' => $channelDefinitions[$refName]['isTechnical'],
+                        ],
+                    ];
+                }
+
+                usort($ordered, function(array $a, array $b) {
+                    return $a['order'] <=> $b['order'];
+                });
+
+                foreach ($ordered as $item) {
+                    $channelsForMode[] = $item['channel'];
+                }
+
+                if (!empty($channelsForMode)) {
+                    $modes[] = [
+                        'name' => $modeName,
+                        'channels' => $channelsForMode,
+                    ];
+                }
+                $modeIndex++;
+            }
+        }
+
+        $fallbackName = $model !== '' ? $model : ($manufacturer !== '' ? $manufacturer . ' fixture' : 'QLC Fixture');
+        $reference = $model !== '' ? $model : ($manufacturer !== '' ? $manufacturer : 'QLC');
+
+        return [
+            'fixture' => [
+                'name' => $fallbackName,
+                'manufacturer' => $manufacturer !== '' ? $manufacturer : 'Unknown',
+                'reference' => $reference,
+                'modes' => $modes,
+            ],
+            'manufacturer' => $manufacturer,
+            'model' => $model,
+        ];
+    }
+
+    /**
+     * Try to download an official fixture definition from the QLC+ GitHub library.
+     */
+
+    /**
+     * Map a QLC+ channel group/name to the closest ChannelType.
+     */
+    private function mapQlcChannelType(string $group, string $name): string
+    {
+        $groupUpper = strtoupper($group);
+        $nameUpper = strtoupper($name);
+
+        if (str_contains($nameUpper, 'DIM') || $groupUpper === 'INTENSITY') {
+            return ChannelType::DIMMER->value;
+        }
+        if (str_contains($nameUpper, 'RED')) {
+            return ChannelType::RED->value;
+        }
+        if (str_contains($nameUpper, 'GREEN')) {
+            return ChannelType::GREEN->value;
+        }
+        if (str_contains($nameUpper, 'BLUE')) {
+            return ChannelType::BLUE->value;
+        }
+        if (str_contains($nameUpper, 'WHITE')) {
+            return ChannelType::WHITE->value;
+        }
+        if (str_contains($nameUpper, 'AMBER')) {
+            return ChannelType::AMBER->value;
+        }
+        if (str_contains($nameUpper, 'UV')) {
+            return ChannelType::UV->value;
+        }
+        if ($groupUpper === 'COLOUR' || $groupUpper === 'COLOR') {
+            return ChannelType::COLOR_WHEEL->value;
+        }
+        if ($groupUpper === 'PAN' || str_contains($nameUpper, 'PAN')) {
+            return ChannelType::PAN->value;
+        }
+        if ($groupUpper === 'TILT' || str_contains($nameUpper, 'TILT')) {
+            return ChannelType::TILT->value;
+        }
+        if ($groupUpper === 'SHUTTER' || str_contains($nameUpper, 'SHUTTER')) {
+            return ChannelType::SHUTTER->value;
+        }
+        if (str_contains($nameUpper, 'ZOOM')) {
+            return ChannelType::ZOOM->value;
+        }
+        if (str_contains($nameUpper, 'FOCUS')) {
+            return ChannelType::FOCUS->value;
+        }
+        if (str_contains($nameUpper, 'IRIS')) {
+            return ChannelType::IRIS->value;
+        }
+        if (str_contains($nameUpper, 'FROST')) {
+            return ChannelType::FROST->value;
+        }
+        if ($groupUpper === 'GOBO' || str_contains($nameUpper, 'GOBO')) {
+            return ChannelType::GOBO->value;
+        }
+
+        return ChannelType::CONTROL->value;
+    }
+
+    /**
+     * Flag channels that are likely technical (control/maintenance) rather than scenic.
+     */
+    private function isTechnicalChannel(string $group, string $name): bool
+    {
+        $groupUpper = strtoupper($group);
+        $nameUpper = strtoupper($name);
+
+        $technicalGroups = ['CONTROL', 'MAINTENANCE', 'SPEED', 'NOFUNCTION', 'NO FUNCTION', 'EFFECTS'];
+        foreach ($technicalGroups as $technical) {
+            if (str_contains($groupUpper, $technical)) {
+                return true;
+            }
+        }
+
+        return str_contains($nameUpper, 'RESET') || str_contains($nameUpper, 'TEST');
     }
 }
 

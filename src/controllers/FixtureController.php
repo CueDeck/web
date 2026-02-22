@@ -17,7 +17,7 @@ class FixtureController
         $this->service = new ServiceApi();
     }
 
-    public function showPaginated(array $params)
+    public function showPaginated(array $params, array $flash = [])
     {
         global $twig;
 
@@ -33,7 +33,39 @@ class FixtureController
             'fixtures' => $fixtures,
             'currentPage' => $page,
             'totalPages' => $totalPages,
+            'flash' => $flash,
         ]);
+    }
+
+    public function importFromQlc()
+    {
+        $errors = [];
+        $flash = [];
+
+        if (!isset($_FILES['qlcFixture']) || $_FILES['qlcFixture']['error'] !== UPLOAD_ERR_OK) {
+            $errors[] = "Please select a .qxf or .xml file exported from QLC+.";
+            $this->showPaginated([], ['errors' => $errors]);
+            return;
+        }
+
+        $filePath = $_FILES['qlcFixture']['tmp_name'];
+
+        try {
+            $result = $this->service->importFixtureFromQlcFile($filePath);
+        } catch (\Throwable $throwable) {
+            $this->showPaginated([], ['errors' => ["Import failed: " . $throwable->getMessage()]]);
+            return;
+        }
+
+        if (($result['success'] ?? false) === true) {
+            $flash['success'] = "Fixture imported successfully.";
+        }
+
+        if (!empty($result['errors'])) {
+            $flash['errors'] = $result['errors'];
+        }
+
+        $this->showPaginated([], $flash);
     }
 
     public function addFixtureForm()
