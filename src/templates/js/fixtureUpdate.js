@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const existingModes = typeof EXISTING_MODES !== 'undefined' ? EXISTING_MODES : {};
 
 
-    // --- Fonction pour gÃ©nÃ©rer les champs de CHANNEL pour un MODE donnÃ© ---
+    // --- Fonction pour générer les champs de CHANNEL pour un MODE donné ---
     function generateChannelFields(modeIndex, channelCountInput, channelContainer) {
         channelContainer.innerHTML = '';
         const count = parseInt(channelCountInput.value, 10);
@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        // RÃ©cupÃ©rer les donnÃ©es existantes de ce mode si elles existent
+        // Récupérer les données existantes de ce mode si elles existent
         const currentMode = existingModes[modeIndex] || {};
         const existingChannels = Array.isArray(currentMode.channel) ? currentMode.channel : []
 
@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', function() {
             channelDiv.style.marginLeft = '20px';
             channelDiv.style.marginTop = '8px';
 
-            // RÃ©cupÃ©rer le type existant du canal pour le prÃ©-sÃ©lectionner
+            // Récupérer le type existant du canal pour le pré-sélectionner
             const existingChannelData = existingChannels[j] || {};
             const existingType = existingChannelData.type || '';
             const isTechnicalChecked = existingChannelData.IsTechnical === 1 ? 'checked' : '';
@@ -48,14 +48,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
             for (const value in channelTypes) {
                 const enumValue = channelTypes[value];
-                // PrÃ©-sÃ©lectionner l'option existante
+                // Pré-sélectionner l'option existante
                 const selected = enumValue === existingType ? 'selected' : '';
                 channelHtml += `<option value="${enumValue}" ${selected}>${enumValue}</option>`;
             }
 
             channelHtml += `</select>`;
 
-            // Champ Hidden (pour 0) et Checkbox (avec Ã©tat prÃ©dÃ©fini)
+            // Champ Hidden (pour 0) et Checkbox (avec état prédéfini)
             channelHtml += `
                 <div style="margin-top: 5px;">
                     <input type="hidden"
@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
 
-    // Fonction pour gÃ©nÃ©rer les champs de Mode
+    // Fonction pour générer les champs de Mode
     function generateModeFields() {
         container.innerHTML = '';
         const count = parseInt(modeCountInput.value, 10);
@@ -86,7 +86,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         for (let i = 0; i <= count-1; i++) {
-            // RÃ©cupÃ©rer les donnÃ©es existantes de ce mode si elles existent
+            // Récupérer les données existantes de ce mode si elles existent
             const existingMode = existingModes[i] || {};
             const modeNameValue = existingMode.name || '';
             const channelCountValue = existingMode.channelCount || 0;

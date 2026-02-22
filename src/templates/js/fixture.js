@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const channelTypes = CHANNEL_TYPES;
 
-    // --- Fonction pour gÃ©nÃ©rer les champs de CHANNEL pour un MODE donnÃ© ---
+    // --- Fonction pour générer les champs de CHANNEL pour un MODE donné ---
     function generateChannelFields(modeIndex, channelCountInput, channelContainer) {
         channelContainer.innerHTML = '';
 
@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <option value="">-- Select a type --</option>
             `;
 
-            // Ajouter les options de l'Ã©numÃ©ration
+            // Ajouter les options de l'enumération
             for (const value in channelTypes) {
                 const enumValue = channelTypes[value]; // Ex: 'R', 'G', 'B', 'DIMMER'
                 channelHtml += `<option value="${enumValue}">${enumValue}</option>`;
@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
 
-    // --- Fonction pour gÃ©nÃ©rer les champs de MODE (y compris les Ã©couteurs de canaux) ---
+    // --- Fonction pour générer les champs de MODE (y compris les écouteurs de canaux) ---
     function generateModeFields() {
         container.innerHTML = '';
 
@@ -67,14 +67,14 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         for (let i = 0; i <= count - 1; i++) {
-            // CrÃ©ation du groupe de mode
+            // Création du groupe de mode
             const modeGroup = document.createElement('fieldset');
             modeGroup.style.marginTop = '15px';
             modeGroup.style.border = '1px solid #ccc';
             modeGroup.style.padding = '10px';
 
             const legend = document.createElement('legend');
-            legend.textContent = `DÃ©tails du Mode ${i+1}:`;
+            legend.textContent = `Détails du Mode ${i+1}:`;
             modeGroup.appendChild(legend);
 
             // Champ pour le nom du mode
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', function() {
             `;
             modeGroup.appendChild(channelsDiv);
 
-            // NOUVEAU CONTENEUR pour les dÃ©tails des canaux de ce mode spÃ©cifique
+            // NOUVEAU CONTENEUR pour les détails des canaux de ce mode spécifique
             const channelDetailContainer = document.createElement('div');
             channelDetailContainer.id = `channel_details_container_${i}`;
             modeGroup.appendChild(channelDetailContainer);
@@ -101,22 +101,22 @@ document.addEventListener('DOMContentLoaded', function() {
             container.appendChild(modeGroup);
 
 
-            // --- AJOUT DE L'Ã‰COUTEUR D'Ã‰VÃ‰NEMENT POUR CE CHAMP 'NOMBRE DE CANAUX' ---
+            // --- AJOUT DE L'ÉCOUTEUR D'ÉVÉNEMENT POUR CE CHAMP 'NOMBRE DE CANAUX' ---
             const channelCountInput = document.getElementById(`mode_channels_${i}`);
 
-            // Lier l'Ã©vÃ©nement 'input' Ã  la nouvelle fonction
+            // Lier l'événement 'input' à la nouvelle fonction
             channelCountInput.addEventListener('input', function() {
                 generateChannelFields(i, channelCountInput, channelDetailContainer);
             });
 
-            // GÃ©nÃ©rer les champs au chargement si une valeur existe dÃ©jÃ 
+            // Générer les champs au chargement si une valeur existe déjà
             generateChannelFields(i, channelCountInput, channelDetailContainer);
         }
     }
 
-    // Ã‰couter l'Ã©vÃ©nement 'input' sur le champ 'modeCount'
+    // Écouter l'événement 'input' sur le champ 'modeCount'
     modeCountInput.addEventListener('input', generateModeFields);
 
-    // GÃ©nÃ©rer les champs de mode au chargement de la page
+    // Générer les champs de mode au chargement de la page
     generateModeFields();
 });

@@ -24,7 +24,8 @@ class AuthController
 
     public function goToUserHome()
     {
-        echo "<script>window.location.href='". $GLOBALS['path'] ."/user/fixture/showPaginated';</script>";
+        //echo "<script>window.location.href='". $GLOBALS['path'] ."/user/fixture/showPaginated';</script>";
+        header('Location: ' . $GLOBALS['path'] . '/user/fixture/showPaginated');
         exit();
     }
 

@@ -308,12 +308,16 @@ class ServiceApi implements IService
             ];
 
             foreach ($mode['channels'] as $index => $channel) {
+                // Normalize legacy key casing and convert to bool
+                $rawIsTechnical = $channel['isTechnical'] ?? $channel['IsTechnical'] ?? false;
+                $isTechnical = filter_var($rawIsTechnical, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+
                 $mode_['elements'][] = [
                     self::TYPE => 'channel', // EN PREMIER
                     'id' => 0,
                     'value' => $index,
                     'channelType' => $channel['type'] ?? 'DIMMER',
-                    'isTechnical' => isset($channel['isTechnical']) ? (bool)$channel['isTechnical'] : true
+                    'isTechnical' => $isTechnical === null ? false : $isTechnical
                 ];
             }
             $fixtureBody['elements'][] = $mode_;
