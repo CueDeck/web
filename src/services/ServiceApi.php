@@ -701,7 +701,6 @@ class ServiceApi implements IService
     // --- Authentification ---
     public function logInByEmail(string $email, string $password): bool
     {
-        $password = password_hash($password, PASSWORD_BCRYPT);
         $response = $this->postUrl($this->apiUrl . "auth/login", [
             "email" => $email, "password" => $password
             ]);
@@ -767,7 +766,6 @@ class ServiceApi implements IService
 
     public function register(string $username, string $password, string $email): bool
     {
-        $password = password_hash($password, PASSWORD_BCRYPT);
         $response = $this->postUrl($this->apiUrl . "auth/register", [
             "email" => $email, "password" => $password, "username" => $username, ]);
 
