@@ -459,7 +459,6 @@ class ServiceApi implements IService
         } else {
             $sequences = [];
         }
-        var_dump($sequences);
         return $sequences;
     }
 
