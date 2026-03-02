@@ -97,7 +97,7 @@ sonarqube-check-php:
       -Dsonar.host.url="$SONAR_HOST_URL"
       -Dsonar.login="$SONAR_TOKEN"
       -Dsonar.sourceEncoding=UTF-8
-      -Dsonar.exclusions="vendor/**,src/config/config.php,src/tests/**"
+      -Dsonar.exclusions="vendor/**,src/config/config.php,src/tests/**,src/templates/**"
       -Dsonar.coverage.exclusions="src/tests/**"
       -Dsonar.php.coverage.reportPaths="src/coverage.xml"
       -Dsonar.qualitygate.wait=false

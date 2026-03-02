@@ -229,7 +229,16 @@ class ProcessManager
 
         $numberOfStep = 20; // Réduit pour éviter de saturer le tunnel SSL
 
-        // --- FADE IN ---
+        $this->fadeIn($idScene, $dmx_base, $fadeInMs, $numberOfStep);
+
+        $this->logDebug("[Scene {$idScene}] Holding scene for {$scene->getTime()}s");
+        usleep($scene->getTime() * 1000000);
+
+        $this->fadeOut($idScene, $dmx_base, $fadeOutMs, $numberOfStep);
+        $this->logDebug("[Scene {$idScene}] Scene finished");
+    }
+
+    private function fadeIn(int $idScene, array $dmx_base, int $fadeInMs, int $numberOfStep): void{
         $sleepTime = $fadeInMs > 0 ? (int)(($fadeInMs * 1000) / $numberOfStep) : 0; // fadeIn is in ms; sleep is µs
         for ($step = 1; $step <= $numberOfStep; $step++) {
             $current_dmx = array_fill(0, 512, 0);
@@ -247,33 +256,29 @@ class ProcessManager
                 usleep($sleepTime);
             }
         }
+    }
 
-        // --- MAINTIEN ---
-        $this->logDebug("[Scene {$idScene}] Holding scene for {$scene->getTime()}s");
-        usleep($scene->getTime() * 1000000);
+    private function fadeOut(int $idScene, array $dmx_base, int $fadeOutMs, int $numberOfStep): void{
+        $sleepTime = $fadeOutMs > 0 ? (int)(($fadeOutMs * 1000) / $numberOfStep) : 0; // fadeOut is in ms; sleep is µs
+        for ($step = $numberOfStep; $step >= 0; $step--) {
+            $current_dmx = array_fill(0, 512, 0);
+            $ratio = ($sleepTime == 0) ? 1 : ($step / $numberOfStep);
 
-        // --- FADE OUT ---
-        $sleepOut = $fadeOutMs > 0 ? (int)(($fadeOutMs * 1000) / $numberOfStep) : 0; // fadeOut is in ms; sleep is µs
-        if ($sleepOut > 0) {
-            for ($step = $numberOfStep; $step >= 0; $step--) {
-                $current_dmx = array_fill(0, 512, 0);
-                $ratio = $step / $numberOfStep;
+            $this->logDebug("[Scene {$idScene}] Fade out step {$step}/{$numberOfStep}
+                ratio=" . number_format($ratio, 2));
 
-                $this->logDebug("[Scene {$idScene}] Fade out step {$step}/{$numberOfStep}
-                    ratio=" . number_format($ratio, 2));
+            for ($i = 0; $i < 512; $i++) {
+                $current_dmx[$i] = $dmx_base[$i][1] ? ($step == 0 ? 0 : $dmx_base[$i][0])
+                    : (int)($dmx_base[$i][0] * $ratio);
+            }
 
-                for ($i = 0; $i < 512; $i++) {
-                    $current_dmx[$i] = $dmx_base[$i][1] ? ($step == 0 ? 0 : $dmx_base[$i][0])
-                        : (int)($dmx_base[$i][0] * $ratio);
-                }
-
-                $this->sendWebsocketArtNet($current_dmx);
-                usleep($sleepOut);
+            $this->sendWebsocketArtNet($current_dmx);
+            if ($sleepTime > 0) {
+                usleep($sleepTime);
             }
         }
-
-        $this->logDebug("[Scene {$idScene}] Scene finished");
     }
+    
 
     public function runFixture(int $idFixture): void
     {

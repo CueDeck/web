@@ -80,25 +80,9 @@ class AuthController
         $password = $_POST['password'] ?? '';
 
         if (Validation::valType($username, 'string') && !Validation::valType($username, 'email')) {
-            if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
-            if (!empty($dVueError) || !$this->service->logInByUsername($username, $password)) {
-                $dVueError[] = "Invalid email/username or password.";
-                echo $twig->render('LogInForm.twig', [
-                    'errors' => $dVueError, 'username' => $username
-                ]);
-                return;
-            }
-            $this->goToUserHome();
+            $this->logInByUsername($username, $password);
         } else if (Validation::valType($username, 'email')) {
-            if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
-            if (!empty($dVueError) || !$this->service->logInByEmail($username, $password)) {
-                $dVueError[] = "Invalid email/username or password.";
-                echo $twig->render('LogInForm.twig', [
-                    'errors' => $dVueError, 'username' => $username
-                ]);
-                return;
-            }
-            $this->goToUserHome();
+            $this->logInByEmail($username, $password);
         } else {
             $dVueError[] = "Invalid email/username format.";
             echo $twig->render('LogInForm.twig', [
@@ -106,6 +90,39 @@ class AuthController
             ]);
         }
     }
+
+    private function logInByUsername(string $username, string $password): void
+    {
+        global $twig;
+        $dVueError = [];
+
+        if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
+        if (!empty($dVueError) || !$this->service->logInByUsername($username, $password)) {
+            $dVueError[] = "Invalid username or password.";
+            echo $twig->render('LogInForm.twig', [
+                'errors' => $dVueError, 'username' => $username
+            ]);
+            return;
+        }
+        $this->goToUserHome();
+    }
+
+    private function logInByEmail(string $email, string $password): void
+    {
+        global $twig;
+        $dVueError = [];
+
+        if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
+        if (!empty($dVueError) || !$this->service->logInByEmail($email, $password)) {
+            $dVueError[] = "Invalid email or password.";
+            echo $twig->render('LogInForm.twig', [
+                'errors' => $dVueError, 'username' => $email
+            ]);
+            return;
+        }
+        $this->goToUserHome();
+    }
+
 
     public function updateHost(): void
     {

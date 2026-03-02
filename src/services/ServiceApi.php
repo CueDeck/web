@@ -803,9 +803,6 @@ class ServiceApi implements IService
 
         if ($activeToken) {
             $headers[] = "Authorization: Bearer " . trim($activeToken);
-            error_log("[API] Token present: YES");
-        } else {
-            error_log("[API] Token present: NO");
         }
 
         // Utiliser cURL pour une meilleure gestion HTTPS
