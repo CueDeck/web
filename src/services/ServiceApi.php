@@ -15,7 +15,7 @@ class ServiceApi implements IService
     private $apiUrl =
         'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-' .
         'sae-assistant-regie/regie-master/api/v2/';
-    private ?int $lastHttpCode = null;
+    protected ?int $lastHttpCode = null;
 
     private const TYPE = '$type';
 
@@ -778,7 +778,7 @@ class ServiceApi implements IService
         session_destroy();
     }
 
-    private function request(
+    protected function request(
         string $method,
         string $url,
         ?array $data = null,
