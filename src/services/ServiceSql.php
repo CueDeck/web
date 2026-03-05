@@ -8,8 +8,9 @@ use managers\FixtureManager;
 use managers\AuthManager;
 use managers\ProcessManager;
 
-class ServiceSql implements IService {
-    
+class ServiceSql implements IService
+{
+
 
 
     // --- Spectacles ---
@@ -142,9 +143,15 @@ class ServiceSql implements IService {
         $fixtureManager->putSpectacleFixtureConfig($idSpectacleFixture, $configs);
     }
 
-    public function getValuesConfigSpectacleFixture(int $idFixture): array{
+    public function getValuesConfigSpectacleFixture(int $idFixture): array
+    {
         $fixtureManager = new FixtureManager();
         return $fixtureManager->getValuesConfigSpectacleFixture($idFixture);
+    }
+
+    public function importFixtureFromQlcFile(string $filePath): array
+    {
+        throw new \RuntimeException('QLC+ import is not supported by the SQL service.');
     }
 
     // --- Séquences ---
@@ -196,7 +203,8 @@ class ServiceSql implements IService {
         $sequenceManager->removeSceneFromSequence($idScene);
     }
 
-    public function updateSequenceOrder(int $idSequence, array $orderedIds): void {
+    public function updateSequenceOrder(int $idSequence, array $orderedIds): void
+    {
         $sequenceManager = new SequenceManager();
         foreach ($orderedIds as $place => $idScene) {
             $sequenceManager->updateScenePlaceInSequence((int)$idScene, $place);
@@ -276,7 +284,8 @@ class ServiceSql implements IService {
         $sceneManager->updateScene($idScene, $scene);
     }
 
-    public function getValuesConfigScene(int $idScene): array{
+    public function getValuesConfigScene(int $idScene): array
+    {
         $sceneManager = new SceneManager();
         return $sceneManager->getValuesConfigScene($idScene);
     }
@@ -289,17 +298,20 @@ class ServiceSql implements IService {
         return $authManager->logInByEmail($email, $password);
     }
 
-    public function logInByUsername(string $username, string $password): bool {
+    public function logInByUsername(string $username, string $password): bool
+    {
         $authManager = new AuthManager();
         return $authManager->logInByUsername($username, $password);
     }
 
-    public function register(string $username, string $password, string $email): bool {
+    public function register(string $username, string $password, string $email): bool
+    {
         $authManager = new AuthManager();
         return $authManager->register($username, $password, $email);
     }
 
-    public function logout(): void {
+    public function logout(): void
+    {
         $authManager = new AuthManager();
         $authManager->logout();
     }

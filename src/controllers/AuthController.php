@@ -6,32 +6,38 @@ use services\IService;
 use services\ServiceApi;
 use services\ServiceSql;
 
-class AuthController {
+class AuthController
+{
 
     private IService $service;
     private const INVALID_PWD = "Invalid password.";
-    public function __construct() {
-        //$this->service = new ServiceSql();
+    public function __construct()
+    {
         $this->service = new ServiceApi();
     }
 
-    public function goToHome(){
+    public function goToHome()
+    {
         global $twig;
         echo $twig->render('Home.twig');
     }
 
-    public function goToUserHome(){
-        echo "<script>window.location.href='". $GLOBALS['path'] ."/user/fixture/showPaginated';</script>";
+    public function goToUserHome()
+    {
+        //echo "<script>window.location.href='". $GLOBALS['path'] ."/user/fixture/showPaginated';</script>";
+        header('Location: ' . $GLOBALS['path'] . '/user/fixture/showPaginated');
         exit();
     }
 
-    public function signInForm() {
+    public function signInForm()
+    {
         global $twig;
 
         echo $twig->render('SignInForm.twig');
     }
 
-    public function signIn(array $params) {
+    public function signIn()
+    {
         global $twig;
         $dVueError = [];
 
@@ -45,18 +51,13 @@ class AuthController {
 
         if (!empty($dVueError)) {
             echo $twig->render('SignInForm.twig', [
-                'errors' => $dVueError,
-                'username' => $username,
-                'email' => $email
+                'errors' => $dVueError, 'username' => $username, 'email' => $email
             ]);
             return;
         }
-        if (!$this->service->register($username, $password, $email))
-        {
+        if (!$this->service->register($username, $password, $email)) {
             echo $twig->render('SignInForm.twig', [
-                'errors' => ["Username or email already exists."],
-                'username' => $username,
-                'email' => $email
+                'errors' => ["Username or email already exists."], 'username' => $username, 'email' => $email
             ]);
             return;
         }
@@ -70,7 +71,7 @@ class AuthController {
         echo $twig->render('LogInForm.twig');
     }
 
-    public function logIn(array $params)
+    public function logIn()
     {
         global $twig;
         $dVueError = [];
@@ -78,52 +79,50 @@ class AuthController {
         $username = $_POST['username'] ?? '';
         $password = $_POST['password'] ?? '';
 
-        if (Validation::valType($username, 'string') && !Validation::valType($username, 'email'))
-        {
-            if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
-            if (!empty($dVueError)) {
-                echo $twig->render('LogInForm.twig', [
-                    'errors' => $dVueError,
-                    'username' => $username
-                ]);
-                return;
-            }
-            if (!$this->service->logInByUsername($username, $password))
-            {
-                $dVueError[] = "Invalid email/username or password.";
-                echo $twig->render('LogInForm.twig', [
-                    'errors' => $dVueError,
-                    'username' => $username
-                ]);
-                return;
-            }
-            $this->goToUserHome();
+        if (Validation::valType($username, 'string') && !Validation::valType($username, 'email')) {
+            $this->logInByUsername($username, $password);
         } else if (Validation::valType($username, 'email')) {
-            if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
-            if (!empty($dVueError)) {
-                echo $twig->render('LogInForm.twig', [
-                    'errors' => $dVueError,
-                    'username' => $username
-                ]);
-                return;
-            }
-            if (!$this->service->logInByEmail($username, $password)) {
-                $dVueError[] = "Invalid email/username or password.";
-                echo $twig->render('LogInForm.twig', [
-                    'errors' => $dVueError,
-                    'username' => $username
-                ]);
-                return;
-            }
-            $this->goToUserHome();
+            $this->logInByEmail($username, $password);
         } else {
             $dVueError[] = "Invalid email/username format.";
             echo $twig->render('LogInForm.twig', [
-                'errors' => $dVueError,
-                'username' => $username
+                'errors' => $dVueError, 'username' => $username
             ]);
         }
     }
+
+    private function logInByUsername(string $username, string $password): void
+    {
+        global $twig;
+        $dVueError = [];
+
+        if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
+        if (!empty($dVueError) || !$this->service->logInByUsername($username, $password)) {
+            $dVueError[] = "Invalid username or password.";
+            echo $twig->render('LogInForm.twig', [
+                'errors' => $dVueError, 'username' => $username
+            ]);
+            return;
+        }
+        $this->goToUserHome();
+    }
+
+    private function logInByEmail(string $email, string $password): void
+    {
+        global $twig;
+        $dVueError = [];
+
+        if (!Validation::valType($password, 'string')) {$dVueError[] = self::INVALID_PWD;}
+        if (!empty($dVueError) || !$this->service->logInByEmail($email, $password)) {
+            $dVueError[] = "Invalid email or password.";
+            echo $twig->render('LogInForm.twig', [
+                'errors' => $dVueError, 'username' => $email
+            ]);
+            return;
+        }
+        $this->goToUserHome();
+    }
+
 
     public function updateHost(): void
     {
@@ -131,8 +130,7 @@ class AuthController {
         $dVueError = [];
 
         $isIp = filter_var($newHost, FILTER_VALIDATE_IP) !== false;
-        $hostnameRegex = '/^(?=.{1,253}$)(?:(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)\.)*(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)$/';
-        $isHostname = preg_match($hostnameRegex, $newHost) === 1;
+        $isHostname = filter_var($newHost, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) !== false;
 
         if (empty($newHost) || (!$isIp && !$isHostname)) {
             $dVueError[] = 'Adresse Art-Net invalide. Utilisez une IP ou un nom d\'hôte.';
@@ -151,7 +149,7 @@ class AuthController {
         echo json_encode(['ok' => true, 'host' => $newHost]);
     }
 
-    public function logout() 
+    public function logout()
     {
         $this->service->logout();
         $this->goToHome();

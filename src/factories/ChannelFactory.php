@@ -7,7 +7,7 @@ use entities\ChannelType;
 class ChannelFactory implements IFactory
 {
     public function create(array $object)
-{
+    {
         return new Channel(
             $object['id'],
             $object['numChannel'],

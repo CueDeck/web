@@ -18,7 +18,7 @@ class SceneManager
     public function __construct()
     {
         global $dsn, $user, $passwd;
-        
+
         $this->sceneGateway = new SceneGateway(new Connection($dsn, $user, $passwd));
         $this->fixtureGateway = new FixtureGateway(new Connection($dsn, $user, $passwd));
         $this->channelGateway = new ChannelGateway(new Connection($dsn, $user, $passwd));
@@ -29,8 +29,7 @@ class SceneManager
     {
         $results = $this->sceneGateway->getPaginated($idSpectacle, $offset, $limit);
         $scenes = [];
-        foreach($results as $result)
-        {
+        foreach($results as $result) {
             $scenes[] = $this->factory->create($result);
         }
         return $scenes;
@@ -39,8 +38,7 @@ class SceneManager
     public function getSceneById(int $idScene)
     {
         $result = $this->sceneGateway->getSceneById($idScene);
-        if ($result)
-        {
+        if ($result) {
             return $this->factory->create($result);
         }
         return null;
@@ -50,7 +48,7 @@ class SceneManager
     {
         return $this->sceneGateway->getDetailScene($idScene);
     }
-    
+
     public function getCount(int $idSpectacle): int
     {
         return $this->sceneGateway->getCount($idSpectacle);
@@ -75,8 +73,7 @@ class SceneManager
     {
         $this->fixtureGateway->postFixtureToScene($idScene, $idFixture);
         $channels = $this->channelGateway->getAllChannels($idMode);
-        foreach($channels as $channel)
-        {
+        foreach($channels as $channel) {
             $this->channelGateway->postConfig($idScene, $channel);
         }
     }
@@ -89,8 +86,7 @@ class SceneManager
 
     public function updateConfig(int $idScene, array $configs): void
     {
-        foreach($configs as $idChannel => $value)
-        {
+        foreach($configs as $idChannel => $value) {
             $this->channelGateway->updateConfig($idScene, $idChannel, $value);
         }
     }

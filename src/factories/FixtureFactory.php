@@ -3,9 +3,9 @@ namespace factories;
 
 use entities\Fixture;
 
-class FixtureFactory implements IFactory 
+class FixtureFactory implements IFactory
 {
-    public function create(array $object) 
+    public function create(array $object)
     {
         return new Fixture(
             $object['id'],

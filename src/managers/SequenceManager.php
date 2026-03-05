@@ -9,7 +9,8 @@ use gateways\SceneGateway;
 use factories\SequenceFactory;
 use factories\SceneFactory;
 
-class SequenceManager {
+class SequenceManager
+{
     private SequenceGateway $sequenceGateway;
     private SceneGateway $sceneGateway;
     private IFactory $factory;
@@ -17,18 +18,17 @@ class SequenceManager {
     public function __construct()
     {
         global $dsn, $user, $passwd;
-        
+
         $this->sequenceGateway = new SequenceGateway(new Connection($dsn, $user, $passwd));
         $this->sceneGateway = new SceneGateway(new Connection($dsn, $user, $passwd));
         $this->factory = new SequenceFactory();
     }
-    
+
     public function getPaginated(int $idSpectacle, int $offset, int $limit): array
     {
         $results = $this->sequenceGateway->getPaginated($idSpectacle, $offset, $limit);
         $sequences = [];
-        foreach($results as $result)
-        {
+        foreach($results as $result) {
             $sequences[$result['id']] = $this->factory->create($result);
         }
         return $sequences;
@@ -42,8 +42,7 @@ class SequenceManager {
     public function getSequenceById(int $idSequence)
     {
         $result = $this->sequenceGateway->getSequenceById($idSequence);
-        if ($result)
-        {
+        if ($result) {
             return $this->factory->create($result);
         }
         return null;
@@ -53,8 +52,7 @@ class SequenceManager {
     {
         $place = $this->sequenceGateway->getCount($idSpectacle);
         $idSequence = $this->sequenceGateway->postSequence($idSpectacle, $sequence);
-        if ($idSequence !== false)
-        {
+        if ($idSequence !== false) {
             $this->sequenceGateway->postSpectacleSequence($idSpectacle, (int)$idSequence, $place);
         }
     }
@@ -76,9 +74,9 @@ class SequenceManager {
         $factory = new SceneFactory();
         foreach($result as $res){
             $scenes[$res['sequenceSceneId']] = $factory->create($res);
-        }   
+        }
         return $scenes;
-    }   
+    }
 
     public function addSceneToSequence(int $idSequence, int $idScene, int $place): void
     {

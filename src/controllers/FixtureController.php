@@ -7,17 +7,18 @@ use services\ServiceSql;
 use config\Validation;
 use services\ServiceApi;
 
-class FixtureController 
+class FixtureController
 {
 
     private IService $service;
 
-    public function __construct() {
+    public function __construct()
+    {
         $this->service = new ServiceApi();
-        //$this->service = new ServiceSql();
     }
-    
-    public function showPaginated(array $params) {
+
+    public function showPaginated(array $params, array $flash = [])
+    {
         global $twig;
 
         $limit = 10;
@@ -31,8 +32,40 @@ class FixtureController
         echo $twig->render('fixture/FixturesList.twig', [
             'fixtures' => $fixtures,
             'currentPage' => $page,
-            'totalPages' => $totalPages
+            'totalPages' => $totalPages,
+            'flash' => $flash,
         ]);
+    }
+
+    public function importFromQlc()
+    {
+        $errors = [];
+        $flash = [];
+
+        if (!isset($_FILES['qlcFixture']) || $_FILES['qlcFixture']['error'] !== UPLOAD_ERR_OK) {
+            $errors[] = "Please select a .qxf or .xml file exported from QLC+.";
+            $this->showPaginated([], ['errors' => $errors]);
+            return;
+        }
+
+        $filePath = $_FILES['qlcFixture']['tmp_name'];
+
+        try {
+            $result = $this->service->importFixtureFromQlcFile($filePath);
+        } catch (\Throwable $throwable) {
+            $this->showPaginated([], ['errors' => ["Import failed: " . $throwable->getMessage()]]);
+            return;
+        }
+
+        if (($result['success'] ?? false) === true) {
+            $flash['success'] = "Fixture imported successfully.";
+        }
+
+        if (!empty($result['errors'])) {
+            $flash['errors'] = $result['errors'];
+        }
+
+        $this->showPaginated([], $flash);
     }
 
     public function addFixtureForm()
@@ -46,7 +79,7 @@ class FixtureController
         }
 
         echo $twig->render('fixture/FixtureAddForm.twig', [
-            'channelTypes' => $channelTypes
+            'channelTypes' => $channelTypes,
         ]);
     }
 
@@ -60,10 +93,16 @@ class FixtureController
         $reference = $_POST['reference'];
         $modes = $_POST['modes'] ?? [];
 
-        if (!Validation::valType($name, 'string')) {$dvueError[] = "Nom invalide.";}
-        if (!Validation::valType($manufacturer, 'string')) {$dvueError[] = "Manufacturer invalide.";}
-        if (!Validation::valType($reference, 'string')) {$dvueError[] = "Référence invalide.";}
-        
+        if (!Validation::valType($name, 'string')) {
+            $dvueError[] = "Nom invalide.";
+        }
+        if (!Validation::valType($manufacturer, 'string')) {
+            $dvueError[] = "Manufacturer invalide.";
+        }
+        if (!Validation::valType($reference, 'string')) {
+            $dvueError[] = "Référence invalide.";
+        }
+
         if (!empty($dvueError)) {
             echo $twig->render('fixture/FixtureAddForm.twig', [
                 'errors' => $dvueError,
@@ -75,7 +114,7 @@ class FixtureController
             'name' => $name,
             'manufacturer' => $manufacturer,
             'reference' => $reference,
-            'modes' => $modes
+            'modes' => $modes,
         ]);
 
         $this->showPaginated([]);
@@ -93,7 +132,6 @@ class FixtureController
     public function updateFixtureForm(array $params)
     {
         global $twig;
-        $dvueError = [];
 
         $channelCases = ChannelType::cases();
         $channelTypes = [];
@@ -125,27 +163,30 @@ class FixtureController
         $reference = $_POST['reference'];
         $modes = $_POST['modes'] ?? [];
 
-        if (!Validation::valType($name, 'string')) {$dvueError[] = "Nom invalide.";}
-        if (!Validation::valType($manufacturer, 'string')) {$dvueError[] = "Manufacturer invalide.";}
-        if (!Validation::valType($reference, 'string')) {$dvueError[] = "Référence invalide.";}
-        
-        if (empty($modes)) 
-        {
+        if (!Validation::valType($name, 'string')) {
+            $dvueError[] = "Nom invalide.";
+        }
+        if (!Validation::valType($manufacturer, 'string')) {
+            $dvueError[] = "Manufacturer invalide.";
+        }
+        if (!Validation::valType($reference, 'string')) {
+            $dvueError[] = "Référence invalide.";
+        }
+
+        if (empty($modes)) {
             $dvueError[] = "La fixture doit avoir au moins un mode.";
         }
 
-        if (!empty($dvueError)) 
-        {
+        if (!empty($dvueError)) {
             // En cas d'erreur, il faut recharger le formulaire
             $channelCases = ChannelType::cases();
             $channelTypes = [];
-            foreach ($channelCases as $case) 
-            {
+            foreach ($channelCases as $case) {
                 $channelTypes[$case->value] = $case->value;
             }
 
             echo $twig->render('fixture/FixtureUpdateForm.twig', [
-                'dvueError' => $dvueError, 
+                'dvueError' => $dvueError,
                 'fixture' => $this->service->getFixtureById($idFixture)['fixture'],
                 'initialModeCount' => $_POST['modeCount'] ?? 1,
                 'existingModesJson' => json_encode($modes), // On renvoie ce qui a été posté
@@ -154,15 +195,18 @@ class FixtureController
             return;
         }
 
-        $this->service->putFixture($idFixture, [
-            'name' => $name,
-            'manufacturer' => $manufacturer,
-            'reference' => $reference,
-            'modes' => $modes
-        ]);
+        $this->service->putFixture(
+            $idFixture,
+            [
+                'name' => $name,
+                'manufacturer' => $manufacturer,
+                'reference' => $reference,
+                'modes' => $modes
+            ]
+        );
 
         $this->showPaginated([]);
     }
 
-    
+
 }

@@ -3,12 +3,12 @@ namespace config;
 
 use entities\ChannelType;
 
-class Validation {
+class Validation
+{
 
     public static function valType($value, string $type): bool
     {
-        switch ($type)
-        {
+        switch ($type) {
             case 'string':
                 return filter_var($value, FILTER_SANITIZE_FULL_SPECIAL_CHARS) == $value;
             case 'email':

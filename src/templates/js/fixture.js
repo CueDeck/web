@@ -18,16 +18,16 @@ document.addEventListener('DOMContentLoaded', function() {
             const channelDiv = document.createElement('div');
             channelDiv.style.marginLeft = '20px';
             channelDiv.style.marginTop = '8px';
-            
+
             let channelHtml = `
                 <label for="channel_type_${modeIndex}_${j}">Type Canal ${j+1} :</label>
-                <select id="channel_type_${modeIndex}_${j}"  
-                        name="modes[${modeIndex}][channels][${j}][type]"  
+                <select id="channel_type_${modeIndex}_${j}"
+                        name="modes[${modeIndex}][channels][${j}][type]"
                         required>
                     <option value="">-- Select a type --</option>
             `;
 
-            // Ajouter les options de l'énumération
+            // Ajouter les options de l'enumération
             for (const value in channelTypes) {
                 const enumValue = channelTypes[value]; // Ex: 'R', 'G', 'B', 'DIMMER'
                 channelHtml += `<option value="${enumValue}">${enumValue}</option>`;
@@ -36,20 +36,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
             channelHtml += `
                 <div style="margin-top: 5px;">
-                    <input type="hidden" 
-                           name="modes[${modeIndex}][channels][${j}][isTechnical]" 
+                    <input type="hidden"
+                           name="modes[${modeIndex}][channels][${j}][isTechnical]"
                            value="0">
 
-                    <input type="checkbox" 
-                           id="channel_technical_${modeIndex}_${j}" 
-                           name="modes[${modeIndex}][channels][${j}][isTechnical]" 
-                           value="1"> 
+                    <input type="checkbox"
+                           id="channel_technical_${modeIndex}_${j}"
+                           name="modes[${modeIndex}][channels][${j}][isTechnical]"
+                           value="1">
                     <label for="channel_technical_${modeIndex}_${j}">Technical Channel</label>
                 </div>
             `;
-            
+
             // Assigner le HTML complet au conteneur
-            channelDiv.innerHTML = channelHtml; 
+            channelDiv.innerHTML = channelHtml;
 
             channelContainer.appendChild(channelDiv);
         }
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // --- Fonction pour générer les champs de MODE (y compris les écouteurs de canaux) ---
     function generateModeFields() {
-        container.innerHTML = ''; 
+        container.innerHTML = '';
 
         const count = parseInt(modeCountInput.value, 10);
 
@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', function() {
             modeGroup.style.marginTop = '15px';
             modeGroup.style.border = '1px solid #ccc';
             modeGroup.style.padding = '10px';
-            
+
             const legend = document.createElement('legend');
             legend.textContent = `Détails du Mode ${i+1}:`;
             modeGroup.appendChild(legend);
@@ -92,23 +92,23 @@ document.addEventListener('DOMContentLoaded', function() {
                 <input type="number" id="mode_channels_${i}" name="modes[${i}][channel_count]" min="1" required>
             `;
             modeGroup.appendChild(channelsDiv);
-            
+
             // NOUVEAU CONTENEUR pour les détails des canaux de ce mode spécifique
             const channelDetailContainer = document.createElement('div');
             channelDetailContainer.id = `channel_details_container_${i}`;
             modeGroup.appendChild(channelDetailContainer);
 
             container.appendChild(modeGroup);
-            
-            
+
+
             // --- AJOUT DE L'ÉCOUTEUR D'ÉVÉNEMENT POUR CE CHAMP 'NOMBRE DE CANAUX' ---
             const channelCountInput = document.getElementById(`mode_channels_${i}`);
-            
+
             // Lier l'événement 'input' à la nouvelle fonction
             channelCountInput.addEventListener('input', function() {
                 generateChannelFields(i, channelCountInput, channelDetailContainer);
             });
-            
+
             // Générer les champs au chargement si une valeur existe déjà
             generateChannelFields(i, channelCountInput, channelDetailContainer);
         }
@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Écouter l'événement 'input' sur le champ 'modeCount'
     modeCountInput.addEventListener('input', generateModeFields);
-    
+
     // Générer les champs de mode au chargement de la page
-    generateModeFields(); 
+    generateModeFields();
 });

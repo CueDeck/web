@@ -1,0 +1,39 @@
+{% extends 'Base2.twig' %}
+
+{% block title %} Scene logs {% endblock %}
+
+{% block body %}
+    <h1>Logs de la scène {{ idScene }}</h1>
+    <div style="margin-bottom:10px;">
+        <button id="btn-refresh">Refresh</button>
+    </div>
+    <pre id="log-output" style="white-space:pre-wrap; background:#111; color:#0f0; padding:12px; height:70vh; overflow:auto; border-radius:6px;">Chargement...</pre>
+
+    <script>
+        const logOutput = document.getElementById('log-output');
+        const btnRefresh = document.getElementById('btn-refresh');
+        const pollUrl = '{{ path }}/user/spectacle/{{ idSpectacle }}/scene/change/logContent/{{ idScene }}';
+
+        async function fetchLog() {
+            try {
+                const res = await fetch(pollUrl, {cache: 'no-store'});
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                logOutput.textContent = data.log || '';
+                // Scroll to bottom
+                logOutput.scrollTop = logOutput.scrollHeight;
+            } catch (e) {
+                logOutput.textContent = 'Erreur de récupération des logs: ' + e.message;
+            }
+        }
+
+        // Poll every 1000ms
+        let pollInterval = setInterval(fetchLog, 1000);
+        fetchLog();
+
+        btnRefresh.addEventListener('click', fetchLog);
+        // Stop polling when window/tab is closed/unloaded
+        window.addEventListener('beforeunload', () => clearInterval(pollInterval));
+    </script>
+
+{% endblock %}

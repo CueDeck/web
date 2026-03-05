@@ -1,7 +1,8 @@
 <?php
 namespace services;
 
-interface ISpectacleService {
+interface ISpectacleService
+{
     public function getAllSpectacles(int $index, int $count): array;
     public function getCountSpectacles(): int;
     public function getSpectacleById(int $id);

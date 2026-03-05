@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Gestion du mouvement des sequences (Flèches)
+    // Gestion du mouvement des sequences (FlÃ¨ches)
     if (container) {
         container.addEventListener('click', (e) => {
             const btn = e.target.closest('.btn-move-up, .btn-move-down');
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     listContainer.insertBefore(currentItem, prev);
                     saveBtn.style.display = 'inline-block';
                 }
-            } 
+            }
             else if (btn.classList.contains('btn-move-down')) {
                 const next = currentItem.nextElementSibling;
                 if (next && next.classList.contains('sequence-item')) {
@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * Fonction d'exécution de la séquence
+ * Fonction d'exÃ©cution de la sÃ©quence
  */
 function executeSpectacle(id, url, force = false) {
     const formData = new FormData();

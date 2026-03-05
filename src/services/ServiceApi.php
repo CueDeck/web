@@ -10,23 +10,30 @@ use factories\SceneFactory;
 use factories\SequenceFactory;
 use factories\ChannelFactory;
 
-class ServiceApi implements IService {
-    private $apiUrl = 'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/api/v2/';
+class ServiceApi implements IService
+{
+    private $apiUrl =
+        'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-' .
+        'sae-assistant-regie/regie-master/api/v2/';
     private ?int $lastHttpCode = null;
+
+    private const TYPE = '$type';
 
     // --- Spectacles ---
     public function getAllSpectacles(int $index, int $count): array
     {
-        $response = $this->getUrl($this->apiUrl . "spectacle?id=" . $_SESSION['id'] . "&index=$index&count=$count");
+        $response = $this->getUrl(
+            $this->apiUrl . "spectacle?id=" . $_SESSION['id'] . "&index=$index&count=$count"
+        );
         if ($response === false) {
             return [];
         }
         $factory = new SpectacleFactory();
         $data = json_decode($response, true);
         if (!empty($data)) {
-            $items = $data['items'];  
+            $items = $data['items'];
             $spectacles = array_map(function($item) use ($factory) {
-                return $factory->create($item); 
+                return $factory->create($item);
             }, $items);
         } else {
             $spectacles = [];
@@ -54,13 +61,13 @@ class ServiceApi implements IService {
             }
         }
         return null;
-        
+
     }
 
     public function postSpectacle(string $name): string|bool
     {
         $response = $this->postUrl($this->apiUrl . "spectacle?idUser=$_SESSION[id]", [
-            '$type' => "Spectacle",
+            self::TYPE => "Spectacle",
             "name" => $name,
             "elements" => []
         ]);
@@ -84,10 +91,13 @@ class ServiceApi implements IService {
     {
         $this->deleteUrl($this->apiUrl . "spectacle/$id");
     }
-        
+
     public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): void
     {
-        $this->postUrl($this->apiUrl . "spectacle/$idSpectacle/fixture?idMode=$idMode&address=$address", []);
+        $this->postUrl(
+            $this->apiUrl . "spectacle/$idSpectacle/fixture?idMode=$idMode&address=$address",
+            []
+        );
     }
 
     public function deleteFixtureFromSpectacle(int $idFixture): void
@@ -97,24 +107,25 @@ class ServiceApi implements IService {
 
     public function updateSpectacleOrder(int $idSpectacle, array $orderedIds): void
     {
-        $this->putUrl($this->apiUrl . "spectacle/$idSpectacle/order", 
-            $orderedIds
+        $this->putUrl($this->apiUrl . "spectacle/$idSpectacle/order", $orderedIds
         );
     }
 
     // --- Fixtures ---
     public function getFixturePaginated(int $offset, int $limit): array
     {
-        $response = $this->getUrl($this->apiUrl . "fixture?id=" . $_SESSION['id'] . "&index=$offset&count=$limit");
-        if ($response === false) {
+        $response = $this->getUrl(
+            $this->apiUrl . "fixture?id=" . $_SESSION['id'] . "&index=$offset&count=$limit"
+        );
+        if ($response === false || $this->lastHttpCode === 404) {
             return [];
         }
         $factory = new FixtureFactory();
         $data = json_decode($response, true);
         if (!empty($data)) {
-            $items = $data['items'];  
+            $items = $data['items'];
             $fixtures = array_map(function($item) use ($factory) {
-                return $factory->create($item); 
+                return $factory->create($item);
             }, $items);
         } else {
             $fixtures = [];
@@ -125,7 +136,7 @@ class ServiceApi implements IService {
     public function getFixtureById(int $idFixture): array
     {
         $response = $this->getUrl($this->apiUrl . "fixture/$idFixture");
-        if ($response === false) {
+        if ($response === false || $this->lastHttpCode === 404) {
             return [];
         }
         $factory = new FixtureFactory();
@@ -135,12 +146,12 @@ class ServiceApi implements IService {
             $modesData = [];
             if (isset($data['elements'])) {
                 foreach ($data['elements'] as $mode) {
-                    if (isset($mode['$type']) && $mode['$type'] === 'mode') {
-                        
+                    if (isset($mode[self::TYPE]) && $mode[self::TYPE] === 'mode') {
+
                         $channels = [];
                         if (isset($mode['elements']) && is_array($mode['elements'])) {
                             foreach ($mode['elements'] as $channel) {
-                                if (isset($channel['$type']) && $channel['$type'] === 'channel') {
+                                if (isset($channel[self::TYPE]) && $channel[self::TYPE] === 'channel') {
                                     $channel['type'] = ChannelType::tryFrom($channel['channelType']);
                                     $channel['IsTechnical'] = $channel['isTechnical'] ? 1:0;
                                     $channels[] = $channel;
@@ -149,10 +160,10 @@ class ServiceApi implements IService {
                         }
 
                         $modesData[] = [
-                            'id'           => $mode['id'] ?? null,
-                            'name'         => $mode['name'] ?? '',
+                            'id' => $mode['id'] ?? null,
+                            'name' => $mode['name'] ?? '',
                             'channelCount' => count($channels),
-                            'channel'      => $channels
+                            'channel' => $channels
                         ];
                     }
                 }
@@ -195,12 +206,15 @@ class ServiceApi implements IService {
         $factory = new FixtureFactory();
         $data = json_decode($reponse, true);
         if (!empty($data)) {
-            
+
             foreach ($data as $fixture) {
-                $fixtures[] = [$factory->create($fixture), 'mode' => $fixture['elements'][0]['name']]; 
-            } 
+                $fixtures[] = [
+                    $factory->create($fixture),
+                    'mode' => $fixture['elements'][0]['name']
+                ];
+            }
         } else {
-            $fixtures = [];    
+            $fixtures = [];
         }
         return $fixtures;
     }
@@ -216,9 +230,15 @@ class ServiceApi implements IService {
         $fixtures = [];
         $factory = new FixtureFactory();
         $data = json_decode($reponse, true);
-        if (!empty($data)) {  
+        if (!empty($data)) {
             foreach($data as $fixture) {
-                $fixtures[] = [$factory->create($fixture), 'mode' => ['id' => $fixture['elements'][0]['id'], 'name' => $fixture['elements'][0]['name']]]; 
+                $fixtures[] = [
+                    $factory->create($fixture),
+                    'mode' => [
+                        'id' => $fixture['elements'][0]['id'],
+                        'name' => $fixture['elements'][0]['name']
+                    ]
+                ];
             }
         }
         return $fixtures;
@@ -233,9 +253,9 @@ class ServiceApi implements IService {
         $factory = new FixtureFactory();
         $data = json_decode($response, true);
         if (!empty($data)) {
-            $items = $data['items'];  
+            $items = $data['items'];
             $fixtures = array_map(function($item) use ($factory) {
-                return $factory->create($item); 
+                return $factory->create($item);
             }, $items);
         } else {
             $fixtures = [];
@@ -245,9 +265,9 @@ class ServiceApi implements IService {
 
     public function postFixture(array $fixtureData): string|bool
     {
-        
+
         $fixtureBody = $this->constrFixtureBody($fixtureData);
-        
+
         $response = $this->postUrl($this->apiUrl . "fixture?userId=$_SESSION[id]", $fixtureBody);
 
         if ($response == false || $this->lastHttpCode >= 400) {
@@ -266,10 +286,11 @@ class ServiceApi implements IService {
 
     }
 
-    private function constrFixtureBody(array $fixtureData){
+    private function constrFixtureBody(array $fixtureData)
+    {
         $fixtureBody = [
             "id" => 0,
-            '$type' => "fixture",
+            self::TYPE => "fixture",
             "name" => $fixtureData["name"],
             "elements" => [],
             "manufacturer" => $fixtureData["manufacturer"],
@@ -279,7 +300,7 @@ class ServiceApi implements IService {
 
         foreach ($fixtureData["modes"] as $mode) {
             $mode_ = [
-                '$type' => 'mode', // EN PREMIER
+                self::TYPE => 'mode', // EN PREMIER
                 'id' => 0,
                 'name' => $mode['name'],
                 "fixture" => [],
@@ -287,12 +308,16 @@ class ServiceApi implements IService {
             ];
 
             foreach ($mode['channels'] as $index => $channel) {
+                // Normalize legacy key casing and convert to bool
+                $rawIsTechnical = $channel['isTechnical'] ?? $channel['IsTechnical'] ?? false;
+                $isTechnical = filter_var($rawIsTechnical, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+
                 $mode_['elements'][] = [
-                    '$type' => 'channel', // EN PREMIER
+                    self::TYPE => 'channel', // EN PREMIER
                     'id' => 0,
                     'value' => $index,
                     'channelType' => $channel['type'] ?? 'DIMMER',
-                    'isTechnical' => isset($channel['isTechnical']) ? (bool)$channel['isTechnical'] : true
+                    'isTechnical' => $isTechnical === null ? false : $isTechnical
                 ];
             }
             $fixtureBody['elements'][] = $mode_;
@@ -303,6 +328,67 @@ class ServiceApi implements IService {
     public function deleteFixture(int $idFixture): void
     {
         $this->deleteUrl($this->apiUrl . "fixture/$idFixture");
+    }
+
+    /**
+     * Import a QLC+ fixture definition (.qxf/.xml) and create the corresponding fixture
+     * in the remote API. Files are expected to be complete (no external lookup).
+     *
+     * @return array{success:bool,createdId:string|bool|null,fixture:array|null,errors:array<int,string>}
+     */
+    public function importFixtureFromQlcFile(string $filePath): array
+    {
+        $errors = [];
+
+        if (!is_readable($filePath)) {
+            return [
+                'success' => false,
+                'createdId' => null,
+                'fixture' => null,
+                'errors' => ['File not readable or missing.'],
+            ];
+        }
+
+        $xmlContent = file_get_contents($filePath);
+        if ($xmlContent === false) {
+            return [
+                'success' => false,
+                'createdId' => null,
+                'fixture' => null,
+                'errors' => ['Unable to read uploaded file.'],
+            ];
+        }
+
+        $parsed = $this->parseQlcFixtureXml($xmlContent);
+        if ($parsed === null) {
+            return [
+                'success' => false,
+                'createdId' => null,
+                'fixture' => null,
+                'errors' => ['The file is not a valid QLC+ XML.'],
+            ];
+        }
+
+        if (empty($parsed['fixture']['modes'])) {
+            return [
+                'success' => false,
+                'createdId' => null,
+                'fixture' => $parsed['fixture'],
+                'errors' => ['No usable mode found in the QLC+ definition.'],
+            ];
+        }
+
+        $createdId = $this->postFixture($parsed['fixture']);
+        if ($createdId === false) {
+            $errors[] = "Fixture creation failed on remote API.";
+        }
+
+        return [
+            'success' => $createdId !== false,
+            'createdId' => $createdId,
+            'fixture' => $parsed['fixture'],
+            'errors' => $errors,
+        ];
     }
 
     public function getFixtureSpectacleConfig(int $idSpectacleFixture): array
@@ -320,8 +406,8 @@ class ServiceApi implements IService {
                 'value' => $channel['value']
             ]);
         }
-        
-        
+
+
         return $channels;
     }
 
@@ -334,18 +420,17 @@ class ServiceApi implements IService {
                 "value" => (int)$config
             ];
         }
-        $this->putUrl($this->apiUrl . "fixture/$idSpectacleFixture/configurations", 
-            $content
-            );
+        $this->putUrl($this->apiUrl . "fixture/$idSpectacleFixture/configurations", $content);
     }
 
-    public function getValuesConfigSpectacleFixture(int $idFixture): array{
+    public function getValuesConfigSpectacleFixture(int $idFixture): array
+    {
         $response = $this->getUrl($this->apiUrl . "fixture/$idFixture/configurations");
         if ($response === false) {
             return [];
         }
         $data = json_decode($response, true);
-        
+
         if (!empty($data)) {
             return $data;
         }
@@ -358,7 +443,7 @@ class ServiceApi implements IService {
         $reponse = $this->getUrl($this->apiUrl . "sequence?id=$idSpectacle&index=$offset&count=$limit");
         if ($reponse === false) {
             return [];
-        } 
+        }
         $factory = new SequenceFactory();
         $data = json_decode($reponse, true);
         if (!empty($data)) {
@@ -372,10 +457,9 @@ class ServiceApi implements IService {
                 $sequences[$item['id']] = $factory->create($item);
             }
         } else {
-            $sequences = [];    
+            $sequences = [];
         }
-        var_dump($sequences);
-        return $sequences;   
+        return $sequences;
     }
 
     public function getCountSequences(int $idSpectacle): int
@@ -426,7 +510,8 @@ class ServiceApi implements IService {
         $this->deleteUrl($this->apiUrl . "sequence/scene/$idScene");
     }
 
-    public function updateSequenceOrder(int $idSequence, array $orderedIds): void {
+    public function updateSequenceOrder(int $idSequence, array $orderedIds): void
+    {
         $url = rtrim($this->apiUrl, '/') . "/sequence/$idSequence/reorder";
         $this->putUrl($url, $orderedIds);
     }
@@ -441,12 +526,12 @@ class ServiceApi implements IService {
         $factory = new SceneFactory();
         $data = json_decode($reponse, true);
         if (!empty($data)) {
-            $items = $data['items'];  
+            $items = $data['items'];
             $scenes = array_map(function($item) use ($factory) {
-                return $factory->create($item); 
+                return $factory->create($item);
             }, $items);
         } else {
-            $scenes = [];    
+            $scenes = [];
         }
         return $scenes;
     }
@@ -474,8 +559,8 @@ class ServiceApi implements IService {
         $data = json_decode($reponse, true);
         if (!empty($data['channels'])) {
             foreach($data['channels'] as $channel) {
-                $channels[] = 
-                    ['value' => $channel['value'],  
+                $channels[] = [
+                    'value' => $channel['value'],
                     'id' => $channel['channelId'],
                     'type' => $channel['channelType'],
                     'mName' => $channel['modeName'],
@@ -483,7 +568,7 @@ class ServiceApi implements IService {
                     'numChannel' => $channel['numChannel'],
                     'address' => $channel['address'],
                     'isTechnical' => $channel['isTechnical']
-                    ];
+                ];
             }
             return $channels;
         }
@@ -539,7 +624,7 @@ class ServiceApi implements IService {
     {
         $sceneBody = [
             "id" => 0,
-            '$type' => "scene",
+            self::TYPE => "scene",
             "name" => $sceneData["name"],
             "elements" => [],
             "time" => $sceneData["time"],
@@ -548,7 +633,7 @@ class ServiceApi implements IService {
             "intensity" => $sceneData["intensity"],
             "date" => $sceneData["date"]
         ];
-        return $sceneBody;        
+        return $sceneBody;
     }
 
     public function deleteScene(int $idScene): void
@@ -575,16 +660,14 @@ class ServiceApi implements IService {
                 "value" => (int)$config
             ];
         }
-        $this->putUrl($this->apiUrl . "scene/$idScene/channels", 
-            $content
-        );
+        $this->putUrl($this->apiUrl . "scene/$idScene/channels", $content);
     }
 
     public function updateScene(int $idScene, array $scene)
     {
         $this->putScene($idScene, [
             "id" => $idScene,
-            '$type' => "scene",
+            self::TYPE => "scene",
             "name" => $scene["name"],
             "time" => $scene["time"],
             "fadeIn" => $scene["fadeIn"],
@@ -594,17 +677,18 @@ class ServiceApi implements IService {
         ]);
     }
 
-    public function getValuesConfigScene(int $idScene): array{
+    public function getValuesConfigScene(int $idScene): array
+    {
         $response = $this->getDetailScene($idScene);
         if (!empty($response)) {
             $values = [];
             foreach($response as $channel) {
-                $values[] = 
-                    ['address' => $channel['address'],
+                $values[] = [
+                    'address' => $channel['address'],
                     'numChannel' => $channel['numChannel'],
                     'value' => $channel['value'],
                     'isTechnical' => $channel['isTechnical']
-                    ];
+                ];
             }
             return $values;
         }
@@ -617,8 +701,7 @@ class ServiceApi implements IService {
     public function logInByEmail(string $email, string $password): bool
     {
         $response = $this->postUrl($this->apiUrl . "auth/login", [
-            "email" => $email,
-            "password" => $password
+            "email" => $email, "password" => $password
             ]);
         if ($response !== false && $this->lastHttpCode === 200) {
             $data = json_decode($response, true);
@@ -628,12 +711,12 @@ class ServiceApi implements IService {
                 $_SESSION['refresh_token'] = $data['refreshToken'];
 
                 $urlMe = $this->apiUrl . "auth/me/";
-                
+
                 $opts = [
                     "http" => [
                         "method" => "GET",
-                        "header" => "Authorization: Bearer " . trim($token) . "\r\n" .
-                                    "Accept: application/json\r\n",
+                        "header" => "Authorization: Bearer " . trim($token) . "\r\n"
+                            . "Accept: application/json\r\n",
                         "ignore_errors" => true,
                         "follow_location" => false
                     ]
@@ -654,26 +737,25 @@ class ServiceApi implements IService {
         return false;
     }
 
-    public function logInByUsername(string $username, string $password): bool {
+    public function logInByUsername(string $username, string $password): bool
+    {
         throw new \Exception("Not implemented yet");
     }
 
     private function refresh(): bool
     {
-        if (!isset($_SESSION['refresh_token'])) return false;
+        if (!isset($_SESSION['refresh_token'])) {
+            return false;
+        }
 
         $response = $this->request(
-            "POST",
-            $this->apiUrl . "auth/refresh", [
-            "refreshToken" => $_SESSION['refresh_token']],
-            true);
+            "POST", $this->apiUrl . "auth/refresh", [
+            "refreshToken" => $_SESSION['refresh_token']], true);
 
-        if ($response !== false && $this->lastHttpCode === 200)
-        {
+        if ($response !== false && $this->lastHttpCode === 200) {
             $data = json_decode($response, true);
             $_SESSION['auth_token'] = $data['accessToken'] ?? null;
-            if (isset($data['refreshToken']))
-            {
+            if (isset($data['refreshToken'])) {
                 $_SESSION['refresh_token'] = $data['refreshToken'];
             }
             return true;
@@ -681,29 +763,33 @@ class ServiceApi implements IService {
         return false;
     }
 
-    public function register(string $username, string $password, string $email): bool {
+    public function register(string $username, string $password, string $email): bool
+    {
         $response = $this->postUrl($this->apiUrl . "auth/register", [
-            "email" => $email,
-            "password" => $password,
-            "username" => $username,
-        ]);
-    
+            "email" => $email, "password" => $password, "username" => $username, ]);
+
         return $response !== false && ($this->lastHttpCode === 200 || $this->lastHttpCode === 201);
     }
 
-    public function logout(): void {
+    public function logout(): void
+    {
         $this->lastHttpCode = null;
         session_unset();
         session_destroy();
     }
 
-    private function request(string $method, string $url, ?array $data = null, bool $retry = false, ?string $token = null) {
+    private function request(
+        string $method,
+        string $url,
+        ?array $data = null,
+        bool $retry = false,
+        ?string $token = null
+    )
+    {
         $jsonPayload = $data ? json_encode($data) : null;
-        
+
         $headers = [
-            "Accept: application/json",
-            "Content-Type: application/json",
-        ];
+            "Accept: application/json", "Content-Type: application/json", ];
 
         // LOG: Afficher la requête
         error_log("[API] $method " . $url);
@@ -716,9 +802,6 @@ class ServiceApi implements IService {
 
         if ($activeToken) {
             $headers[] = "Authorization: Bearer " . trim($activeToken);
-            error_log("[API] Token present: YES");
-        } else {
-            error_log("[API] Token present: NO");
         }
 
         // Utiliser cURL pour une meilleure gestion HTTPS
@@ -731,21 +814,21 @@ class ServiceApi implements IService {
             curl_setopt($ch, CURLOPT_HEADER, true);
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-            
+
             if ($jsonPayload) {
                 curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonPayload);
             }
-            
+
             $response = curl_exec($ch);
             $this->lastHttpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $header_size = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
             $curlError = curl_error($ch);
-            
+
             error_log("[API] Response Code: " . $this->lastHttpCode);
             if ($curlError) {
                 error_log("[API] cURL Error: " . $curlError);
             }
-            
+
             // Séparer les headers de la réponse
             return substr($response, $header_size);
         }
@@ -794,19 +877,207 @@ class ServiceApi implements IService {
         return $response;
     }
 
-    private function getUrl(string $url) {
+    private function getUrl(string $url)
+    {
         return $this->request("GET", $url);
     }
 
-    private function postUrl(string $url, array $data) {
+    private function postUrl(string $url, array $data)
+    {
         return $this->request("POST", $url, $data);
     }
 
-    private function putUrl(string $url, array $data) {
+    private function putUrl(string $url, array $data)
+    {
         return $this->request("PUT", $url, $data);
     }
 
-    private function deleteUrl(string $url) {
+    private function deleteUrl(string $url)
+    {
         return $this->request("DELETE", $url);
     }
+
+    /**
+     * Parse a QLC+ fixture XML into the format expected by postFixture().
+     *
+     * @param string      $xmlContent        Raw XML content.
+     * @param string|null $manufacturerHint  Manufacturer to use if missing in XML.
+     * @param string|null $modelHint         Model to use if missing in XML.
+     *
+     * @return array|null
+     */
+    private function parseQlcFixtureXml(string $xmlContent, ?string $manufacturerHint = null, ?string $modelHint = null): ?array
+    {
+        libxml_use_internal_errors(true);
+        $xml = simplexml_load_string($xmlContent);
+        if ($xml === false) {
+            return null;
+        }
+
+        $manufacturer = trim((string)($xml->Manufacturer ?? $manufacturerHint ?? ''));
+        $model = trim((string)($xml->Model ?? $modelHint ?? ''));
+
+        // Build channel definitions map from the <Channel> section.
+        $channelDefinitions = [];
+        if (isset($xml->Channel)) {
+            foreach ($xml->Channel as $channelNode) {
+                $name = trim((string)$channelNode['Name']);
+                if ($name === '') {
+                    continue;
+                }
+
+                $group = strtoupper(trim((string)$channelNode->Group));
+                $channelDefinitions[$name] = [
+                    'group' => $group,
+                    'name' => $name,
+                    'type' => $this->mapQlcChannelType($group, $name),
+                    'isTechnical' => $this->isTechnicalChannel($group, $name),
+                ];
+            }
+        }
+
+        $modes = [];
+        $modeIndex = 1;
+
+        if (isset($xml->Mode)) {
+            foreach ($xml->Mode as $modeNode) {
+                $modeName = trim((string)$modeNode['Name']);
+                if ($modeName === '') {
+                    $modeName = 'Mode ' . $modeIndex;
+                }
+
+                $channelsForMode = [];
+                $ordered = [];
+                foreach ($modeNode->Channel as $channelRef) {
+                    $refName = trim((string)$channelRef);
+                    $order = isset($channelRef['Number']) ? (int)$channelRef['Number'] : count($ordered);
+
+                    if (!isset($channelDefinitions[$refName])) {
+                        continue;
+                    }
+
+                    $ordered[] = [
+                        'order' => $order,
+                        'channel' => [
+                            'type' => $channelDefinitions[$refName]['type'],
+                            'isTechnical' => $channelDefinitions[$refName]['isTechnical'],
+                        ],
+                    ];
+                }
+
+                usort($ordered, function(array $a, array $b) {
+                    return $a['order'] <=> $b['order'];
+                });
+
+                foreach ($ordered as $item) {
+                    $channelsForMode[] = $item['channel'];
+                }
+
+                if (!empty($channelsForMode)) {
+                    $modes[] = [
+                        'name' => $modeName,
+                        'channels' => $channelsForMode,
+                    ];
+                }
+                $modeIndex++;
+            }
+        }
+
+        $fallbackName = $model !== '' ? $model : ($manufacturer !== '' ? $manufacturer . ' fixture' : 'QLC Fixture');
+        $reference = $model !== '' ? $model : ($manufacturer !== '' ? $manufacturer : 'QLC');
+
+        return [
+            'fixture' => [
+                'name' => $fallbackName,
+                'manufacturer' => $manufacturer !== '' ? $manufacturer : 'Unknown',
+                'reference' => $reference,
+                'modes' => $modes,
+            ],
+            'manufacturer' => $manufacturer,
+            'model' => $model,
+        ];
+    }
+
+    /**
+     * Try to download an official fixture definition from the QLC+ GitHub library.
+     */
+
+    /**
+     * Map a QLC+ channel group/name to the closest ChannelType.
+     */
+    private function mapQlcChannelType(string $group, string $name): string
+    {
+        $groupUpper = strtoupper($group);
+        $nameUpper = strtoupper($name);
+
+        if (str_contains($nameUpper, 'DIM') || $groupUpper === 'INTENSITY') {
+            return ChannelType::DIMMER->value;
+        }
+        if (str_contains($nameUpper, 'RED')) {
+            return ChannelType::RED->value;
+        }
+        if (str_contains($nameUpper, 'GREEN')) {
+            return ChannelType::GREEN->value;
+        }
+        if (str_contains($nameUpper, 'BLUE')) {
+            return ChannelType::BLUE->value;
+        }
+        if (str_contains($nameUpper, 'WHITE')) {
+            return ChannelType::WHITE->value;
+        }
+        if (str_contains($nameUpper, 'AMBER')) {
+            return ChannelType::AMBER->value;
+        }
+        if (str_contains($nameUpper, 'UV')) {
+            return ChannelType::UV->value;
+        }
+        if ($groupUpper === 'COLOUR' || $groupUpper === 'COLOR') {
+            return ChannelType::COLOR_WHEEL->value;
+        }
+        if ($groupUpper === 'PAN' || str_contains($nameUpper, 'PAN')) {
+            return ChannelType::PAN->value;
+        }
+        if ($groupUpper === 'TILT' || str_contains($nameUpper, 'TILT')) {
+            return ChannelType::TILT->value;
+        }
+        if ($groupUpper === 'SHUTTER' || str_contains($nameUpper, 'SHUTTER')) {
+            return ChannelType::SHUTTER->value;
+        }
+        if (str_contains($nameUpper, 'ZOOM')) {
+            return ChannelType::ZOOM->value;
+        }
+        if (str_contains($nameUpper, 'FOCUS')) {
+            return ChannelType::FOCUS->value;
+        }
+        if (str_contains($nameUpper, 'IRIS')) {
+            return ChannelType::IRIS->value;
+        }
+        if (str_contains($nameUpper, 'FROST')) {
+            return ChannelType::FROST->value;
+        }
+        if ($groupUpper === 'GOBO' || str_contains($nameUpper, 'GOBO')) {
+            return ChannelType::GOBO->value;
+        }
+
+        return ChannelType::CONTROL->value;
+    }
+
+    /**
+     * Flag channels that are likely technical (control/maintenance) rather than scenic.
+     */
+    private function isTechnicalChannel(string $group, string $name): bool
+    {
+        $groupUpper = strtoupper($group);
+        $nameUpper = strtoupper($name);
+
+        $technicalGroups = ['CONTROL', 'MAINTENANCE', 'SPEED', 'NOFUNCTION', 'NO FUNCTION', 'EFFECTS'];
+        foreach ($technicalGroups as $technical) {
+            if (str_contains($groupUpper, $technical)) {
+                return true;
+            }
+        }
+
+        return str_contains($nameUpper, 'RESET') || str_contains($nameUpper, 'TEST');
+    }
 }
+

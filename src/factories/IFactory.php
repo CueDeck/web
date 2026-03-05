@@ -1,7 +1,7 @@
 <?php
 namespace factories;
 
-interface IFactory 
+interface IFactory
 {
     public function create(array $object);
 }

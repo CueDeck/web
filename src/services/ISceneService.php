@@ -1,7 +1,8 @@
 <?php
 namespace services;
 
-interface ISceneService {
+interface ISceneService
+{
     public function getScenesPaginated(int $idSpectacle, int $offset, int $limit): array;
     public function getSceneById(int $idScene);
     public function getDetailScene(int $idScene): array;
@@ -14,5 +15,5 @@ interface ISceneService {
     public function removeFixtureFromScene(int $idScene, int $idSpectacleFixture): void;
     public function updateConfig(int $idScene, array $configs): void;
     public function updateScene(int $idScene, array $scene);
-    public function getValuesConfigScene(int $idScene): array; //renvoit une adresse, une valeur , un numChannel et isTechnical
+    public function getValuesConfigScene(int $idScene): array;
 }
