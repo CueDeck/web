@@ -92,7 +92,7 @@ class ServiceSql implements IService
     public function getCountFixtures(): int
     {
         $fixtureManager = new FixtureManager();
-        return $fixtureManager->getCount();
+        return (int) $fixtureManager->getCount();
     }
 
     public function getFixturesBySpectacle(int $idSpectacle): array
