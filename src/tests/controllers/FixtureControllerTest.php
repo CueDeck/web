@@ -47,39 +47,42 @@ class FixtureControllerTest extends TestCase
         $controller->showPaginated([]);
     }
 
-    // //Test de la méthode showPaginated avec des fixtures
-    // public function testShowPaginatedWithFixtures(){
-    //     global $twig;
+    // Test de la méthode importFromQlc
+    public function testImportFromQlc()
+    {
+        $controller = new FixtureController();
 
-    //     // Mock du service
-    //     $serviceMock = $this->createMock(IService::class);
+        // Mock du service
+        $serviceMock = $this->createMock(IService::class);
+        $serviceMock->method('importFixtureFromQlcFile')
+            ->willReturn(['success' => true]);
 
-    //     $fixtures = [
-    //         ['id' => 1, 'name' => 'Fixture 1'],
-    //         ['id' => 2, 'name' => 'Fixture 2'],
-    //     ];
+        // Remplacement de la propriété privée $service
+        $reflection = new ReflectionClass($controller);
+        $property = $reflection->getProperty('service');
+        $property->setAccessible(true);
+        $property->setValue($controller, $serviceMock);
 
-    //     $serviceMock->method('getFixturePaginated')
-    //         ->willReturn($fixtures);
+        // Simuler un fichier uploadé 
+        $_FILES['qlcFixture'] = [
+            'name' => 'fixtures.qxf',
+            'type' => 'application/octet-stream',
+            'tmp_name' => '/tmp/phpYzdqkD',
+            'error' => UPLOAD_ERR_OK,
+            'size' => 12345,
+        ];
 
-    //     $serviceMock->method('getCountFixtures')
-    //         ->willReturn(20);
-        
-    //     $controller = new FixtureController();
+        // Mock de Twig
+        global $twig;
+        $twig = $this->createMock(\Twig\Environment::class);
+        $twig->method('render')
+            ->willReturn('html rendu');
 
-    //     // Remplacement de la propriété privée $service
-    //     $reflection = new ReflectionClass($controller);
-    //     $property = $reflection->getProperty('service');
-    //     $property->setAccessible(true);
-    //     $property->setValue($controller, $serviceMock);
-    //     // Mock de Twig
-    //     $twig = $this->createMock(\Twig\Environment::class);
-    //     $twig->method('render')
-    //         ->willReturn('html rendu');
-    //     $this->expectOutputString('html rendu');
-    //     // appel de la fonction
-    //     $controller->showPaginated([]);
-    // }
+        $this->expectOutputString('html rendu');
+
+        // appel de la fonction
+        $controller->importFromQlc();
+    }
 
     
 }
