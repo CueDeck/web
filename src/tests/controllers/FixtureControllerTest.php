@@ -13,87 +13,73 @@ class FixtureControllerTest extends TestCase
         $this->assertInstanceOf(FixtureController::class, $controller);
     }
 
-    // public function testShowPaginated()
-    // {
+    // Test de la méthode showPaginated avec aucune fixture
+    public function testShowPaginated()
+    {
+        global $twig;
+
+        // Mock du service
+        $serviceMock = $this->createMock(IService::class);
+
+        $serviceMock->method('getFixturePaginated')
+            ->willReturn([]);
+
+        $serviceMock->method('getCountFixtures')
+            ->willReturn(20);
+
+
+        $controller = new FixtureController();
+
+        // Remplacement de la propriété privée $service
+        $reflection = new ReflectionClass($controller);
+        $property = $reflection->getProperty('service');
+        $property->setAccessible(true);
+        $property->setValue($controller, $serviceMock);
+
+        // Mock de Twig
+        $twig = $this->createMock(\Twig\Environment::class);
+        $twig->method('render')
+            ->willReturn('html rendu');
+
+        $this->expectOutputString('html rendu');
+
+        // appel de la fonction
+        $controller->showPaginated([]);
+    }
+
+    // //Test de la méthode showPaginated avec des fixtures
+    // public function testShowPaginatedWithFixtures(){
     //     global $twig;
 
     //     // Mock du service
     //     $serviceMock = $this->createMock(IService::class);
 
     //     $fixtures = [
-    //         ["id" => 1, "name" => "fixture1"],
-    //         ["id" => 2, "name" => "fixture2"]
+    //         ['id' => 1, 'name' => 'Fixture 1'],
+    //         ['id' => 2, 'name' => 'Fixture 2'],
     //     ];
 
-    //     $serviceMock->expects($this->once())
-    //         ->method('getFixturePaginated')
-    //         ->with(0, 10)
+    //     $serviceMock->method('getFixturePaginated')
     //         ->willReturn($fixtures);
 
-    //     $serviceMock->expects($this->once())
-    //         ->method('getCountFixtures')
+    //     $serviceMock->method('getCountFixtures')
     //         ->willReturn(20);
+        
+    //     $controller = new FixtureController();
 
+    //     // Remplacement de la propriété privée $service
+    //     $reflection = new ReflectionClass($controller);
+    //     $property = $reflection->getProperty('service');
+    //     $property->setAccessible(true);
+    //     $property->setValue($controller, $serviceMock);
     //     // Mock de Twig
     //     $twig = $this->createMock(\Twig\Environment::class);
-
-    //     $twig->expects($this->once())
-    //         ->method('render')
-    //         ->with(
-    //             'fixture/FixturesList.twig',
-    //             [
-    //                 'fixtures' => $fixtures,
-    //                 'currentPage' => 1,
-    //                 'totalPages' => 2,
-    //                 'flash' => []
-    //             ]
-    //         )
+    //     $twig->method('render')
     //         ->willReturn('html rendu');
-
-    //     // Création du contrôleur
-    //     $controller = new FixtureController($serviceMock);
-
-    //     // capture du echo
-    //     ob_start();
+    //     $this->expectOutputString('html rendu');
+    //     // appel de la fonction
     //     $controller->showPaginated([]);
-    //     $output = ob_get_clean();
-
-    //     // vérification du rendu
-    //     $this->assertEquals('html rendu', $output);
     // }
-
-
-    public function testShowPaginated()
-    {
-        global $twig;
-
-        $serviceMock = $this->createMock(IService::class);
-
-        $fixtures = [
-            ["id" => 1, "name" => "fixture1"]
-        ];
-
-        $serviceMock->method('getFixturePaginated')
-            ->willReturn($fixtures);
-
-        $serviceMock->method('getCountFixtures')
-            ->willReturn("20");
-
-        $twig = $this->createMock(\Twig\Environment::class);
-        $twig->method('render')
-            ->willReturn('html rendu');
-
-        $controller = new FixtureController($serviceMock);
-
-        ob_start();
-        $controller->showPaginated([]);
-        $output = ob_get_contents();
-        ob_end_clean();
-
-        $this->assertEquals('html rendu', $output);
-    }
 
     
 }
-
-?>
