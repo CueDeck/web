@@ -86,43 +86,137 @@ class FixtureControllerTest extends TestCase
 
     // Test de la méthode importFromQlc avec un fichier invalide
     public function testImportFromQlcWithInvalidFile()
-{
-    $controller = new FixtureController();
+    {
+        $controller = new FixtureController();
 
-    // Mock du service
-    $serviceMock = $this->createMock(IService::class);
+        // Mock du service
+        $serviceMock = $this->createMock(IService::class);
 
-    $serviceMock->method('getFixturePaginated')
-        ->willReturn([]);
+        $serviceMock->method('getFixturePaginated')
+            ->willReturn([]);
 
-    $serviceMock->method('getCountFixtures')
-        ->willReturn(20);
+        $serviceMock->method('getCountFixtures')
+            ->willReturn(20);
 
-    // Remplacer la propriété privée $service
-    $reflection = new ReflectionClass($controller);
-    $property = $reflection->getProperty('service');
-    $property->setAccessible(true);
-    $property->setValue($controller, $serviceMock);
+        // Remplacer la propriété privée $service
+        $reflection = new ReflectionClass($controller);
+        $property = $reflection->getProperty('service');
+        $property->setAccessible(true);
+        $property->setValue($controller, $serviceMock);
 
-    // Simuler un fichier uploadé
-    $_FILES['qlcFixture'] = [
-        'name' => 'fixtures.txt',
-        'type' => 'text/plain',
-        'tmp_name' => '/tmp/phpYzdqkD',
-        'error' => UPLOAD_ERR_OK,
-        'size' => 12345,
-    ];
+        // Simuler un fichier uploadé
+        $_FILES['qlcFixture'] = [
+            'name' => 'fixtures.txt',
+            'type' => 'text/plain',
+            'tmp_name' => '/tmp/phpYzdqkD',
+            'error' => UPLOAD_ERR_OK,
+            'size' => 12345,
+        ];
 
-    // Mock Twig
-    global $twig;
-    $twig = $this->createMock(\Twig\Environment::class);
-    $twig->method('render')
-        ->willReturn('html rendu');
+        // Mock Twig
+        global $twig;
+        $twig = $this->createMock(\Twig\Environment::class);
+        $twig->method('render')
+            ->willReturn('html rendu');
 
-    $this->expectOutputString('html rendu');
+        $this->expectOutputString('html rendu');
 
-    $controller->importFromQlc();
-}
+        $controller->importFromQlc();
+    }
+
+    // Test de la méthode importFromQlc avec un fichier non uploadé
+    public function testImportFromQlcWithNoFile()
+    {
+        $controller = new FixtureController();
+
+        $_FILES = []; // aucun fichier envoyé
+
+        $serviceMock = $this->createMock(IService::class);
+        $serviceMock->method('getFixturePaginated')->willReturn([]);
+        $serviceMock->method('getCountFixtures')->willReturn(20);
+
+        $reflection = new ReflectionClass($controller);
+        $property = $reflection->getProperty('service');
+        $property->setAccessible(true);
+        $property->setValue($controller, $serviceMock);
+
+        global $twig;
+        $twig = $this->createMock(\Twig\Environment::class);
+        $twig->method('render')->willReturn('html rendu');
+
+        $this->expectOutputString('html rendu');
+
+        $controller->importFromQlc();
+    }
+
+    // Test de la méthode importFromQlc avec une exception levée par le service
+    public function testImportFromQlcWithServiceException()
+    {
+        $controller = new FixtureController();
+
+        $_FILES['qlcFixture'] = [
+            'name' => 'fixtures.qxf',
+            'tmp_name' => '/tmp/file.qxf',
+            'error' => UPLOAD_ERR_OK
+        ];
+
+        $serviceMock = $this->createMock(IService::class);
+
+        $serviceMock->method('importFixtureFromQlcFile')
+            ->willThrowException(new Exception("Erreur import"));
+
+        $serviceMock->method('getFixturePaginated')->willReturn([]);
+        $serviceMock->method('getCountFixtures')->willReturn(20);
+
+        $reflection = new ReflectionClass($controller);
+        $property = $reflection->getProperty('service');
+        $property->setAccessible(true);
+        $property->setValue($controller, $serviceMock);
+
+        global $twig;
+        $twig = $this->createMock(\Twig\Environment::class);
+        $twig->method('render')->willReturn('html rendu');
+
+        $this->expectOutputString('html rendu');
+
+        $controller->importFromQlc();
+    }
+
+    // Test de la méthode importFromQlc avec un résultat d'import contenant des erreurs
+    public function testImportFromQlcWithResultErrors()
+    {
+        $controller = new FixtureController();
+
+        $_FILES['qlcFixture'] = [
+            'name' => 'fixtures.qxf',
+            'tmp_name' => '/tmp/file.qxf',
+            'error' => UPLOAD_ERR_OK
+        ];
+
+        $serviceMock = $this->createMock(IService::class);
+
+        $serviceMock->method('importFixtureFromQlcFile')
+            ->willReturn([
+                'success' => false,
+                'errors' => ['fixture invalid']
+            ]);
+
+        $serviceMock->method('getFixturePaginated')->willReturn([]);
+        $serviceMock->method('getCountFixtures')->willReturn(20);
+
+        $reflection = new ReflectionClass($controller);
+        $property = $reflection->getProperty('service');
+        $property->setAccessible(true);
+        $property->setValue($controller, $serviceMock);
+
+        global $twig;
+        $twig = $this->createMock(\Twig\Environment::class);
+        $twig->method('render')->willReturn('html rendu');
+
+        $this->expectOutputString('html rendu');
+
+        $controller->importFromQlc();
+    }
 
     
 }
