@@ -13,8 +13,8 @@ class ProcessManagerTest extends TestCase
         // buildArtNetPacket is private in production; use reflection to invoke it without changing code.
         $ref = new \ReflectionClass($pm);
         $method = $ref->getMethod('buildArtNetPacket');
-        $method->setAccessible(true);
-        $packet = $method->invoke($pm, $payload);
+        $closure = $method->getClosure($pm);
+        $packet = $closure($payload);
 
         // Header must start with "Art-Net\0" and opcode 0x5000 (ArtDMX)
         $this->assertStringStartsWith("Art-Net\0", $packet);
