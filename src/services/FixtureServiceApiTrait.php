@@ -56,6 +56,13 @@ trait FixtureServiceApiTrait
                             }
                         }
 
+                        // Order channels by their numChannel 
+                        usort($channels, function($a, $b) {
+                            $na = $a['numChannel'];
+                            $nb = $b['numChannel'];
+                            return $na <=> $nb;
+                        });
+
                         $modesData[] = [
                             'id' => $mode['id'] ?? null,
                             'name' => $mode['name'] ?? '',
@@ -69,6 +76,7 @@ trait FixtureServiceApiTrait
             $fixtures = [];
             $modesData = [];
         }
+        var_dump($modesData);
         return ['fixture' => $fixtures, 'modes' => $modesData];
     }
 
@@ -198,7 +206,7 @@ trait FixtureServiceApiTrait
         foreach ($fixtureData["modes"] as $mode) {
             $mode_ = [
                 self::TYPE => 'mode', // EN PREMIER
-                'id' => 0,
+                'id' => isset($mode['id']) ? (int)$mode['id'] : 0,
                 'name' => $mode['name'],
                 "fixture" => [],
                 'elements' => []
@@ -211,7 +219,7 @@ trait FixtureServiceApiTrait
 
                 $mode_['elements'][] = [
                     self::TYPE => 'channel', // EN PREMIER
-                    'id' => 0,
+                    'id' => isset($channel['id']) ? (int)$channel['id'] : 0,
                     'value' => $index,
                     'channelType' => $channel['type'] ?? 'DIMMER',
                     'isTechnical' => $isTechnical === null ? false : $isTechnical
