@@ -82,4 +82,17 @@ trait AuthServiceApiTrait
         session_unset();
         session_destroy();
     }
+
+    public function getHost(): string
+    {
+        $response = $this->getUrl($this->apiUrl . "user/me");
+        if ($response !== false && $this->lastHttpCode === 200) {
+            $data = json_decode($response, true);
+            $url = $data['url'] ?? '';
+            $url = preg_replace('#^https?://#i', '', $url);
+            return $url;
+        }
+        return '';
+
+    }
 }

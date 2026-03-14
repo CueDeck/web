@@ -324,7 +324,12 @@ class SpectacleController
             usleep(100000);
         }
 
-        $processManager->runFixture($idSpectacleFixture);
+        $host = $this->service->getHost();
+        if ($host === '') {
+            echo json_encode(['status' => 'error', 'message' => 'Host not configured']);
+            exit;
+        }
+        $processManager->runFixture($idSpectacleFixture, $host);
 
         header('Content-Type: application/json');
         echo json_encode(['status' => 'success']);

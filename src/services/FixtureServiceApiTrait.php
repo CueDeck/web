@@ -7,7 +7,6 @@ use factories\ChannelFactory;
 
 trait FixtureServiceApiTrait
 {
-    private const TYPE = '$type';
 
     public function getFixturePaginated(int $offset, int $limit): array
     {
@@ -43,12 +42,12 @@ trait FixtureServiceApiTrait
             $modesData = [];
             if (isset($data['elements'])) {
                 foreach ($data['elements'] as $mode) {
-                    if (isset($mode[self::TYPE]) && $mode[self::TYPE] === 'mode') {
+                    if (isset($mode['$type']) && $mode['$type'] === 'mode') {
 
                         $channels = [];
                         if (isset($mode['elements']) && is_array($mode['elements'])) {
                             foreach ($mode['elements'] as $channel) {
-                                if (isset($channel[self::TYPE]) && $channel[self::TYPE] === 'channel') {
+                                if (isset($channel['$type']) && $channel['$type'] === 'channel') {
                                     $channel['type'] = ChannelType::tryFrom($channel['channelType']);
                                     $channel['IsTechnical'] = $channel['isTechnical'] ? 1:0;
                                     $channels[] = $channel;
@@ -195,7 +194,7 @@ trait FixtureServiceApiTrait
     {
         $fixtureBody = [
             "id" => 0,
-            self::TYPE => "fixture",
+            '$type' => "fixture",
             "name" => $fixtureData["name"],
             "elements" => [],
             "manufacturer" => $fixtureData["manufacturer"],
@@ -205,7 +204,7 @@ trait FixtureServiceApiTrait
 
         foreach ($fixtureData["modes"] as $mode) {
             $mode_ = [
-                self::TYPE => 'mode', // EN PREMIER
+                '$type' => 'mode', // EN PREMIER
                 'id' => isset($mode['id']) ? (int)$mode['id'] : 0,
                 'name' => $mode['name'],
                 "fixture" => [],
@@ -218,7 +217,7 @@ trait FixtureServiceApiTrait
                 $isTechnical = filter_var($rawIsTechnical, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 
                 $mode_['elements'][] = [
-                    self::TYPE => 'channel', // EN PREMIER
+                    '$type' => 'channel', // EN PREMIER
                     'id' => isset($channel['id']) ? (int)$channel['id'] : 0,
                     'value' => $index,
                     'channelType' => $channel['type'] ?? 'DIMMER',

@@ -7,7 +7,6 @@ use services\ServiceApi;
 class ProcessManager
 {
     private IService $service;
-    private string $host;
     private int $port = 443;
 
     private function logDebug(string $message): void
@@ -23,7 +22,6 @@ class ProcessManager
     public function __construct()
     {
         $this->service = new ServiceApi();
-        $this->host = $_SESSION["host"] ?? "127.0.0.1";
     }
 
     public function isRunning($pid)
@@ -95,12 +93,11 @@ class ProcessManager
 
         // Passer le token d'authentification et le host cible au thread
         $authToken = $_SESSION['auth_token'] ?? '';
-        $host = $this->host;
 
         $command = $phpExec . " -d extension_dir=\"" . $extDir . "\""
          . " -d extension=pdo_mysql -d extension=openssl -d extension=curl "
          . escapeshellarg($workerPath) . " " . escapeshellarg($id) . " "
-         . escapeshellarg($authToken) . " " . escapeshellarg($host) . " > "
+         . escapeshellarg($authToken) . " > "
          . escapeshellarg($logPath) . " 2>&1";
 
         $this->runInBackground($command);
@@ -145,11 +142,11 @@ class ProcessManager
     /**
      * Gère la connexion SSL et le Handshake pour chaque envoi
      */
-    private function sendWebsocketArtNet($dmxData)
+    private function sendWebsocketArtNet($dmxData, $host): void
     {
-        $this->logDebug("[DMX] Preparing frame for host {$this->host}:{$this->port}");
+        $this->logDebug("[DMX] Preparing frame for host {$host}:{$this->port}");
 
-        $remote = "ssl://" . $this->host . ":" . $this->port;
+        $remote = "ssl://" . $host . ":" . $this->port;
 
         $this->logDebug("[DMX] Connecting to {$remote}");
 
@@ -170,7 +167,7 @@ class ProcessManager
         // --- HANDSHAKE WEBSOCKET ---
         $key = base64_encode(random_bytes(16));
         $header = "GET / HTTP/1.1\r\n";
-        $header .= "Host: " . $this->host . "\r\n";
+        $header .= "Host: " . $host . "\r\n";
         $header .= "Upgrade: websocket\r\n";
         $header .= "Connection: Upgrade\r\n";
         $header .= "Sec-WebSocket-Key: " . $key . "\r\n";
@@ -202,7 +199,7 @@ class ProcessManager
         fclose($sp);
     }
 
-    public function runScene(int $idScene): void
+    public function runScene(int $idScene, string $host): void
     {
         $scene = $this->service->getSceneById($idScene);
         if ($scene === null) {
@@ -229,16 +226,16 @@ class ProcessManager
 
         $numberOfStep = 20; // Réduit pour éviter de saturer le tunnel SSL
 
-        $this->fadeIn($idScene, $dmx_base, $fadeInMs, $numberOfStep);
+        $this->fadeIn($idScene, $dmx_base, $fadeInMs, $numberOfStep, $host);
 
         $this->logDebug("[Scene {$idScene}] Holding scene for {$scene->getTime()}s");
         usleep($scene->getTime() * 1000000);
 
-        $this->fadeOut($idScene, $dmx_base, $fadeOutMs, $numberOfStep);
+        $this->fadeOut($idScene, $dmx_base, $fadeOutMs, $numberOfStep, $host);
         $this->logDebug("[Scene {$idScene}] Scene finished");
     }
 
-    private function fadeIn(int $idScene, array $dmx_base, int $fadeInMs, int $numberOfStep): void{
+    private function fadeIn(int $idScene, array $dmx_base, int $fadeInMs, int $numberOfStep, string $host): void{
         $sleepTime = $fadeInMs > 0 ? (int)(($fadeInMs * 1000) / $numberOfStep) : 0; // fadeIn is in ms; sleep is µs
         for ($step = 1; $step <= $numberOfStep; $step++) {
             $current_dmx = array_fill(0, 512, 0);
@@ -251,14 +248,14 @@ class ProcessManager
                 $current_dmx[$i] = $dmx_base[$i][1] ? $dmx_base[$i][0] : (int)($dmx_base[$i][0] * $ratio);
             }
 
-            $this->sendWebsocketArtNet($current_dmx);
+            $this->sendWebsocketArtNet($current_dmx, $host);
             if ($sleepTime > 0) {
                 usleep($sleepTime);
             }
         }
     }
 
-    private function fadeOut(int $idScene, array $dmx_base, int $fadeOutMs, int $numberOfStep): void{
+    private function fadeOut(int $idScene, array $dmx_base, int $fadeOutMs, int $numberOfStep, string $host): void{
         $sleepTime = $fadeOutMs > 0 ? (int)(($fadeOutMs * 1000) / $numberOfStep) : 0; // fadeOut is in ms; sleep is µs
         for ($step = $numberOfStep; $step >= 0; $step--) {
             $current_dmx = array_fill(0, 512, 0);
@@ -272,7 +269,7 @@ class ProcessManager
                     : (int)($dmx_base[$i][0] * $ratio);
             }
 
-            $this->sendWebsocketArtNet($current_dmx);
+            $this->sendWebsocketArtNet($current_dmx, $host);
             if ($sleepTime > 0) {
                 usleep($sleepTime);
             }
@@ -280,14 +277,14 @@ class ProcessManager
     }
     
 
-    public function runFixture(int $idFixture): void
+    public function runFixture(int $idFixture, string $host): void
     {
         $dmx_value = array_fill(0, 512, 0);
         $configs = $this->service->getValuesConfigSpectacleFixture($idFixture);
         foreach($configs as $config) {
             $dmx_value[$config['address'] + $config['numChannel']] = (int)$config['value'];
         }
-        $this->sendWebsocketArtNet($dmx_value);
+        $this->sendWebsocketArtNet($dmx_value, $host);
     }
 
 }
