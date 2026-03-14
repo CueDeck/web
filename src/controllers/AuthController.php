@@ -123,32 +123,6 @@ class AuthController
         $this->goToUserHome();
     }
 
-
-    public function updateHost(): void
-    {
-        $newHost = trim($_POST['host'] ?? '');
-        $dVueError = [];
-
-        $isIp = filter_var($newHost, FILTER_VALIDATE_IP) !== false;
-        $isHostname = filter_var($newHost, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) !== false;
-
-        if (empty($newHost) || (!$isIp && !$isHostname)) {
-            $dVueError[] = 'Adresse Art-Net invalide. Utilisez une IP ou un nom d\'hôte.';
-        }
-
-        header('Content-Type: application/json');
-
-        if (!empty($dVueError)) {
-            http_response_code(400);
-            echo json_encode(['ok' => false, 'error' => $dVueError[0]]);
-            return;
-        }
-
-        $_SESSION['host'] = $newHost;
-
-        echo json_encode(['ok' => true, 'host' => $newHost]);
-    }
-
     public function logout()
     {
         $this->service->logout();

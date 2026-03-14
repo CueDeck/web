@@ -6,8 +6,6 @@ use factories\SceneFactory;
 
 trait SceneServiceApiTrait
 {
-    private const TYPE = '$type';
-
     public function getScenesPaginated(int $idSpectacle, int $offset, int $count): array
     {
         $reponse = $this->getUrl($this->apiUrl . "scene/?id=$idSpectacle&index=$offset&count=$count");
@@ -115,7 +113,7 @@ trait SceneServiceApiTrait
     {
         $sceneBody = [
             "id" => 0,
-            self::TYPE => "scene",
+            '$type' => "scene",
             "name" => $sceneData["name"],
             "elements" => [],
             "time" => $sceneData["time"],
@@ -158,7 +156,7 @@ trait SceneServiceApiTrait
     {
         $this->putScene($idScene, [
             "id" => $idScene,
-            self::TYPE => "scene",
+            '$type' => "scene",
             "name" => $scene["name"],
             "time" => $scene["time"],
             "fadeIn" => $scene["fadeIn"],

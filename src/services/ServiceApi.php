@@ -1,15 +1,6 @@
 <?php
 namespace services;
 
-use entities\Channel;
-use entities\ChannelType;
-use factories\SpectacleFactory;
-use factories\FixtureFactory;
-use factories\ModeFactory;
-use factories\SceneFactory;
-use factories\SequenceFactory;
-use factories\ChannelFactory;
-
 class ServiceApi extends AbsServiceApi implements IService
 {
     use SpectacleServiceApiTrait, SceneServiceApiTrait, SequenceServiceApiTrait, AuthServiceApiTrait, FixtureServiceApiTrait;
