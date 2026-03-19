@@ -3,6 +3,7 @@
 use PHPUnit\Framework\TestCase;
 use controllers\FixtureController;
 use services\IService;
+use entities\ChannelType;
 
 class FixtureControllerTest extends TestCase
 {
@@ -216,6 +217,36 @@ class FixtureControllerTest extends TestCase
         $this->expectOutputString('html rendu');
 
         $controller->importFromQlc();
+    }
+
+
+    public function testAddFixtureForm()
+    {
+        global $twig;
+
+        // Mock Twig
+        $twig = $this->createMock(\Twig\Environment::class);
+
+        $expectedChannelTypes = [];
+        foreach (ChannelType::cases() as $case) {
+            $expectedChannelTypes[$case->value] = $case->value;
+        }
+
+        $twig->expects($this->once())
+            ->method('render')
+            ->with(
+                'fixture/FixtureAddForm.twig',
+                [
+                    'channelTypes' => $expectedChannelTypes
+                ]
+            )
+            ->willReturn('html rendu');
+
+        $controller = new FixtureController();
+
+        $this->expectOutputString('html rendu');
+
+        $controller->addFixtureForm();
     }
 
     
