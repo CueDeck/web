@@ -34,7 +34,7 @@ class FixtureControllerTest extends TestCase
         // Remplacement de la propriété privée $service
         $reflection = new ReflectionClass($controller);
         $property = $reflection->getProperty('service');
-        $property->setAccessible(true);
+        // $property->setAccessible(true);
         $property->setValue($controller, $serviceMock);
 
         // Mock de Twig
@@ -61,7 +61,7 @@ class FixtureControllerTest extends TestCase
         // Remplacement de la propriété privée $service
         $reflection = new ReflectionClass($controller);
         $property = $reflection->getProperty('service');
-        $property->setAccessible(true);
+        // $property->setAccessible(true);
         $property->setValue($controller, $serviceMock);
 
         // Simuler un fichier uploadé valide
@@ -102,7 +102,7 @@ class FixtureControllerTest extends TestCase
         // Remplacer la propriété privée $service
         $reflection = new ReflectionClass($controller);
         $property = $reflection->getProperty('service');
-        $property->setAccessible(true);
+        // $property->setAccessible(true);
         $property->setValue($controller, $serviceMock);
 
         // Simuler un fichier uploadé
@@ -138,7 +138,7 @@ class FixtureControllerTest extends TestCase
 
         $reflection = new ReflectionClass($controller);
         $property = $reflection->getProperty('service');
-        $property->setAccessible(true);
+        // $property->setAccessible(true);
         $property->setValue($controller, $serviceMock);
 
         global $twig;
@@ -171,7 +171,7 @@ class FixtureControllerTest extends TestCase
 
         $reflection = new ReflectionClass($controller);
         $property = $reflection->getProperty('service');
-        $property->setAccessible(true);
+        // $property->setAccessible(true);
         $property->setValue($controller, $serviceMock);
 
         global $twig;
@@ -207,7 +207,7 @@ class FixtureControllerTest extends TestCase
 
         $reflection = new ReflectionClass($controller);
         $property = $reflection->getProperty('service');
-        $property->setAccessible(true);
+        // $property->setAccessible(true);
         $property->setValue($controller, $serviceMock);
 
         global $twig;
