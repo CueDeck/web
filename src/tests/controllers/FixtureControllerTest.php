@@ -288,4 +288,40 @@ class FixtureControllerTest extends TestCase
         $controller->addFixture();
     }
 
+    public function testDeleteFixture()
+    {
+        global $twig;
+
+        $controller = new FixtureController();
+
+        $params = [
+            'idFixture' => 5
+        ];
+
+        // Mock du service
+        $serviceMock = $this->createMock(IService::class);
+
+        // Vérifie que deleteFixture est appelé avec le bon id
+        $serviceMock->expects($this->once())
+            ->method('deleteFixture')
+            ->with(5);
+
+        // Nécessaire pour showPaginated
+        $serviceMock->method('getFixturePaginated')->willReturn([]);
+        $serviceMock->method('getCountFixtures')->willReturn(20);
+
+        // Injection via reflection
+        $reflection = new ReflectionClass($controller);
+        $property = $reflection->getProperty('service');
+        $property->setValue($controller, $serviceMock);
+
+        // Mock Twig
+        $twig = $this->createMock(\Twig\Environment::class);
+        $twig->method('render')->willReturn('html rendu');
+
+        $this->expectOutputString('html rendu');
+
+        // appel
+        $controller->deleteFixture($params);
+    }
 }
