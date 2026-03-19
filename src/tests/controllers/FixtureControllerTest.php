@@ -324,4 +324,68 @@ class FixtureControllerTest extends TestCase
         // appel
         $controller->deleteFixture($params);
     }
+
+
+
+    public function testUpdateFixtureForm()
+    {
+        global $twig;
+
+        $controller = new FixtureController();
+
+        $params = [
+            'idFixture' => 10
+        ];
+
+        // Données simulées retournées par le service
+        $fixtureData = [
+            'fixture' => [
+                'id' => 10,
+                'name' => 'Fixture Test'
+            ],
+            'modes' => [
+                ['name' => 'mode1'],
+                ['name' => 'mode2']
+            ]
+        ];
+
+        // Mock du service
+        $serviceMock = $this->createMock(IService::class);
+
+        $serviceMock->expects($this->once())
+            ->method('getFixtureById')
+            ->with(10)
+            ->willReturn($fixtureData);
+
+        // Injection via reflection
+        $reflection = new ReflectionClass($controller);
+        $property = $reflection->getProperty('service');
+        $property->setValue($controller, $serviceMock);
+
+        // Génération attendue des channelTypes
+        $expectedChannelTypes = [];
+        foreach (ChannelType::cases() as $case) {
+            $expectedChannelTypes[$case->value] = $case->value;
+        }
+
+        // Mock Twig
+        $twig = $this->createMock(\Twig\Environment::class);
+
+        $twig->expects($this->once())
+            ->method('render')
+            ->with(
+                'fixture/FixtureUpdateForm.twig',
+                [
+                    'fixture' => $fixtureData['fixture'],
+                    'initialModeCount' => 2,
+                    'existingModesJson' => json_encode($fixtureData['modes']),
+                    'channelTypes' => $expectedChannelTypes
+                ]
+            )
+            ->willReturn('html rendu');
+
+        $this->expectOutputString('html rendu');
+
+        $controller->updateFixtureForm($params);
+    }
 }
