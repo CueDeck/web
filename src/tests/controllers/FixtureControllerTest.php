@@ -102,7 +102,6 @@ class FixtureControllerTest extends TestCase
         // Remplacer la propriété privée $service
         $reflection = new ReflectionClass($controller);
         $property = $reflection->getProperty('service');
-        // $property->setAccessible(true);
         $property->setValue($controller, $serviceMock);
 
         // Simuler un fichier uploadé
@@ -138,7 +137,6 @@ class FixtureControllerTest extends TestCase
 
         $reflection = new ReflectionClass($controller);
         $property = $reflection->getProperty('service');
-        // $property->setAccessible(true);
         $property->setValue($controller, $serviceMock);
 
         global $twig;
@@ -171,7 +169,6 @@ class FixtureControllerTest extends TestCase
 
         $reflection = new ReflectionClass($controller);
         $property = $reflection->getProperty('service');
-        // $property->setAccessible(true);
         $property->setValue($controller, $serviceMock);
 
         global $twig;
@@ -207,7 +204,6 @@ class FixtureControllerTest extends TestCase
 
         $reflection = new ReflectionClass($controller);
         $property = $reflection->getProperty('service');
-        // $property->setAccessible(true);
         $property->setValue($controller, $serviceMock);
 
         global $twig;
@@ -249,5 +245,47 @@ class FixtureControllerTest extends TestCase
         $controller->addFixtureForm();
     }
 
-    
+    public function testAddFixtureValid()
+    {
+        global $twig;
+
+        $controller = new FixtureController();
+
+        $_POST = [
+            'name' => 'Fixture1',
+            'manufacturer' => 'Brand',
+            'reference' => 'Ref123',
+            'modes' => ['mode1']
+        ];
+
+        // Mock service
+        $serviceMock = $this->createMock(IService::class);
+
+        $serviceMock->expects($this->once())
+            ->method('postFixture')
+            ->with([
+                'name' => 'Fixture1',
+                'manufacturer' => 'Brand',
+                'reference' => 'Ref123',
+                'modes' => ['mode1']
+            ]);
+
+        // nécessaire pour showPaginated
+        $serviceMock->method('getFixturePaginated')->willReturn([]);
+        $serviceMock->method('getCountFixtures')->willReturn(20);
+
+        // Injection via reflection
+        $reflection = new ReflectionClass($controller);
+        $property = $reflection->getProperty('service');
+        $property->setValue($controller, $serviceMock);
+
+        // Mock Twig
+        $twig = $this->createMock(\Twig\Environment::class);
+        $twig->method('render')->willReturn('html rendu');
+
+        $this->expectOutputString('html rendu');
+
+        $controller->addFixture();
+    }
+
 }
