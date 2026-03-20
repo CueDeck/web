@@ -75,7 +75,6 @@ trait FixtureServiceApiTrait
             $fixtures = [];
             $modesData = [];
         }
-        var_dump($modesData);
         return ['fixture' => $fixtures, 'modes' => $modesData];
     }
 
