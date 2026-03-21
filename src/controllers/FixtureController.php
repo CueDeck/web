@@ -1,7 +1,6 @@
 <?php
 namespace controllers;
 
-use entities\ChannelType;
 use services\IService;
 use services\ServiceSql;
 use config\Validation;
@@ -72,10 +71,10 @@ class FixtureController
     {
         global $twig;
 
-        $channelCases = ChannelType::cases();
         $channelTypes = [];
-        foreach ($channelCases as $case) {
-            $channelTypes[$case->value] = $case->value;
+        $types = $this->service->getChannelTypes();
+        foreach ($types as $t) {
+            $channelTypes[$t] = $t;
         }
 
         echo $twig->render('fixture/FixtureAddForm.twig', [
@@ -133,10 +132,10 @@ class FixtureController
     {
         global $twig;
 
-        $channelCases = ChannelType::cases();
         $channelTypes = [];
-        foreach ($channelCases as $case) {
-            $channelTypes[$case->value] = $case->value;
+        $types = $this->service->getChannelTypes();
+        foreach ($types as $t) {
+            $channelTypes[$t] = $t;
         }
 
         $idFixture = $params['idFixture'];
@@ -179,12 +178,11 @@ class FixtureController
 
         if (!empty($dvueError)) {
             // En cas d'erreur, il faut recharger le formulaire
-            $channelCases = ChannelType::cases();
             $channelTypes = [];
-            foreach ($channelCases as $case) {
-                $channelTypes[$case->value] = $case->value;
+            $types = $this->service->getChannelTypes();
+            foreach ($types as $t) {
+                $channelTypes[$t] = $t;
             }
-
             echo $twig->render('fixture/FixtureUpdateForm.twig', [
                 'dvueError' => $dvueError,
                 'fixture' => $this->service->getFixtureById($idFixture)['fixture'],
