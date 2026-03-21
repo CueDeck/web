@@ -8,6 +8,8 @@ class ProcessManager
 {
     private IService $service;
     private int $port = 443;
+    /** @var resource|null */
+    private $wsSocket = null;
 
     private function logDebug(string $message): void
     {
@@ -142,24 +144,19 @@ class ProcessManager
     /**
      * Gère la connexion SSL et le Handshake pour chaque envoi
      */
-    private function sendWebsocketArtNet($dmxData, $host): void
+    public function openWebsocketConnection(string $host): bool
     {
-        $this->logDebug("[DMX] Preparing frame for host {$host}:{$this->port}");
-
         $remote = "ssl://" . $host . ":" . $this->port;
-
         $this->logDebug("[DMX] Connecting to {$remote}");
 
         $context = stream_context_create([
             "ssl" => [
                 "verify_peer" => false, "verify_peer_name" => false, ], ]);
 
-        // Ouverture de la connexion avec le contexte SSL
-        $sp = stream_socket_client($remote, $errno, $errstr, 2, STREAM_CLIENT_CONNECT, $context);
-
+        $sp = @stream_socket_client($remote, $errno, $errstr, 2, STREAM_CLIENT_CONNECT, $context);
         if (!$sp) {
             $this->logDebug("[DMX] Connection failed: {$errstr} ({$errno})");
-            return;
+            return false;
         }
 
         $this->logDebug("[DMX] TCP connection established, sending websocket handshake");
@@ -187,16 +184,52 @@ class ProcessManager
         }
 
         if (strpos($response, '101') !== false) {
-            $artNetPacket = $this->buildArtNetPacket($dmxData);
-            $wsFrame = $this->encodeWebSocketFrame($artNetPacket);
-            fwrite($sp, $wsFrame);
-            $this->logDebug("[DMX] Frame sent successfully");
-            usleep(5000);
-        } else {
-            $this->logDebug('[DMX] Websocket handshake failed');
+            stream_set_blocking($sp, true);
+            $this->wsSocket = $sp;
+            $this->logDebug("[DMX] Websocket handshake OK, connection open");
+            return true;
         }
 
         fclose($sp);
+        $this->logDebug('[DMX] Websocket handshake failed');
+        return false;
+    }
+
+    public function closeWebsocketConnection(): void
+    {
+        if ($this->wsSocket && is_resource($this->wsSocket)) {
+            fclose($this->wsSocket);
+        }
+        $this->wsSocket = null;
+    }
+
+    /**
+     * Envoie un paquet Art-Net encapsulé dans une trame WebSocket.
+     * Réutilise la connexion si elle est déjà ouverte, sinon tente d'ouvrir une connexion.
+     */
+    private function sendWebsocketArtNet($dmxData, $host): void
+    {
+        $this->logDebug("[DMX] Preparing frame for host {$host}:{$this->port}");
+
+        // Ensure socket is open (or reopen if needed)
+        if (!$this->wsSocket || !is_resource($this->wsSocket) || feof($this->wsSocket)) {
+            $this->logDebug("[DMX] No active websocket, attempting to open");
+            if (!$this->openWebsocketConnection($host)) {
+                $this->logDebug('[DMX] Unable to open websocket connection');
+                return;
+            }
+        }
+
+        $artNetPacket = $this->buildArtNetPacket($dmxData);
+        $wsFrame = $this->encodeWebSocketFrame($artNetPacket);
+        $written = @fwrite($this->wsSocket, $wsFrame);
+        if ($written === false) {
+            $this->logDebug('[DMX] Failed to write frame, closing socket');
+            $this->closeWebsocketConnection();
+            return;
+        }
+        $this->logDebug("[DMX] Frame sent successfully");
+        usleep(5000);
     }
 
     public function runScene(int $idScene, string $host): void
@@ -226,13 +259,29 @@ class ProcessManager
 
         $numberOfStep = 20; // Réduit pour éviter de saturer le tunnel SSL
 
-        $this->fadeIn($idScene, $dmx_base, $fadeInMs, $numberOfStep, $host);
+        // Si aucune connexion websocket n'est déjà ouverte, gérer l'ouverture/fermeture
+        $manageSocket = false;
+        if (!$this->wsSocket || !is_resource($this->wsSocket) || feof($this->wsSocket)) {
+            $manageSocket = true;
+            if (!$this->openWebsocketConnection($host)) {
+                $this->logDebug("[Scene {$idScene}] Cannot open websocket, aborting scene");
+                return;
+            }
+        }
 
-        $this->logDebug("[Scene {$idScene}] Holding scene for {$scene->getTime()}s");
-        usleep($scene->getTime() * 1000000);
+        try {
+            $this->fadeIn($idScene, $dmx_base, $fadeInMs, $numberOfStep, $host);
 
-        $this->fadeOut($idScene, $dmx_base, $fadeOutMs, $numberOfStep, $host);
-        $this->logDebug("[Scene {$idScene}] Scene finished");
+            $this->logDebug("[Scene {$idScene}] Holding scene for {$scene->getTime()}s");
+            usleep($scene->getTime() * 1000000);
+
+            $this->fadeOut($idScene, $dmx_base, $fadeOutMs, $numberOfStep, $host);
+            $this->logDebug("[Scene {$idScene}] Scene finished");
+        } finally {
+            if ($manageSocket) {
+                $this->closeWebsocketConnection();
+            }
+        }
     }
 
     private function fadeIn(int $idScene, array $dmx_base, int $fadeInMs, int $numberOfStep, string $host): void{

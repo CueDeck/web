@@ -26,6 +26,8 @@ error_log("[RunSequence] Host from service: " . ($host ?: 'NO HOST'));
 $manager = new ProcessManager();
 $sequencesData = $service->getSequencesPaginated($argv[1], 0, 1000);
 try {
+    // Ouvrir une seule websocket pour tout le spectacle
+    $manager->openWebsocketConnection($host);
     foreach ($sequencesData as $sequence) {
         $sceneData = $service->getScenesBySequence($sequence->getId());
         foreach ($sceneData as $scene) {
@@ -33,6 +35,7 @@ try {
             $manager->runScene($scene->getId(), $host);
         }
     }
+    $manager->closeWebsocketConnection();
 } finally {
     // Nettoyage
     if (file_exists($threadPidFile)) {

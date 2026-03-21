@@ -26,6 +26,3 @@ $passwd="meow";
 // $dsn="mysql:host=localhost;dbname=regiemaster";
 // $user="root";
 // $passwd="root";
-
-
-?>
