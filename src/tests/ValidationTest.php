@@ -2,7 +2,7 @@
 
 use PHPUnit\Framework\TestCase;
 use config\Validation;
-use entities\ChannelType;
+// Channel types are plain strings now
 
 final class ValidationTest extends TestCase
 {
@@ -36,7 +36,7 @@ final class ValidationTest extends TestCase
 
     public function testValTypeValidatesChannelTypeEnum(): void
     {
-        $this->assertTrue(Validation::valType(ChannelType::DIMMER->value, 'ChannelType'));
+        $this->assertTrue(Validation::valType('DIMMER', 'ChannelType'));
         $this->assertFalse(Validation::valType('UNKNOWN', 'ChannelType'));
     }
 

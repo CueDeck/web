@@ -1,7 +1,6 @@
 <?php
 namespace services;
 
-use entities\ChannelType;
 use factories\FixtureFactory;
 use factories\ChannelFactory;
 
@@ -48,7 +47,7 @@ trait FixtureServiceApiTrait
                         if (isset($mode['elements']) && is_array($mode['elements'])) {
                             foreach ($mode['elements'] as $channel) {
                                 if (isset($channel['$type']) && $channel['$type'] === 'channel') {
-                                    $channel['type'] = ChannelType::tryFrom($channel['channelType']);
+                                    $channel['type'] = $channel['channelType'];
                                     $channel['IsTechnical'] = $channel['isTechnical'] ? 1:0;
                                     $channels[] = $channel;
                                 }
@@ -340,6 +339,23 @@ trait FixtureServiceApiTrait
         return [];
     }
 
+    /**
+     * Get available channel types from the API.
+     * Returns array of strings (type values).
+     */
+    public function getChannelTypes(bool $forceRefresh = false): array
+    {
+        $response = $this->getUrl($this->apiUrl . "fixture/channels/types");
+        if ($response === false) {
+            return [];
+        }
+        $data = json_decode($response, true);
+        if (is_array($data) && !empty($data)) {
+            return $data;
+        }
+        return [];
+    }
+
         /**
      * Parse a QLC+ fixture XML into the format expected by postFixture().
      *
@@ -453,56 +469,56 @@ trait FixtureServiceApiTrait
         $groupUpper = strtoupper($group);
         $nameUpper = strtoupper($name);
 
-        if (str_contains($nameUpper, 'DIM') || $groupUpper === 'INTENSITY') {
-            return ChannelType::DIMMER->value;
+                    if (str_contains($nameUpper, 'DIM') || $groupUpper === 'INTENSITY') {
+            return 'DIMMER';
         }
         if (str_contains($nameUpper, 'RED')) {
-            return ChannelType::RED->value;
+            return 'RED';
         }
         if (str_contains($nameUpper, 'GREEN')) {
-            return ChannelType::GREEN->value;
+            return 'GREEN';
         }
         if (str_contains($nameUpper, 'BLUE')) {
-            return ChannelType::BLUE->value;
+            return 'BLUE';
         }
         if (str_contains($nameUpper, 'WHITE')) {
-            return ChannelType::WHITE->value;
+            return 'WHITE';
         }
         if (str_contains($nameUpper, 'AMBER')) {
-            return ChannelType::AMBER->value;
+            return 'AMBER';
         }
         if (str_contains($nameUpper, 'UV')) {
-            return ChannelType::UV->value;
+            return 'UV';
         }
         if ($groupUpper === 'COLOUR' || $groupUpper === 'COLOR') {
-            return ChannelType::COLOR_WHEEL->value;
+            return 'COLOR_WHEEL';
         }
         if ($groupUpper === 'PAN' || str_contains($nameUpper, 'PAN')) {
-            return ChannelType::PAN->value;
+            return 'PAN';
         }
         if ($groupUpper === 'TILT' || str_contains($nameUpper, 'TILT')) {
-            return ChannelType::TILT->value;
+            return 'TILT';
         }
         if ($groupUpper === 'SHUTTER' || str_contains($nameUpper, 'SHUTTER')) {
-            return ChannelType::SHUTTER->value;
+            return 'SHUTTER';
         }
         if (str_contains($nameUpper, 'ZOOM')) {
-            return ChannelType::ZOOM->value;
+            return 'ZOOM';
         }
         if (str_contains($nameUpper, 'FOCUS')) {
-            return ChannelType::FOCUS->value;
+            return 'FOCUS';
         }
         if (str_contains($nameUpper, 'IRIS')) {
-            return ChannelType::IRIS->value;
+            return 'IRIS';
         }
         if (str_contains($nameUpper, 'FROST')) {
-            return ChannelType::FROST->value;
+            return 'FROST';
         }
         if ($groupUpper === 'GOBO' || str_contains($nameUpper, 'GOBO')) {
-            return ChannelType::GOBO->value;
+            return 'GOBO';
         }
 
-        return ChannelType::CONTROL->value;
+        return 'CONTROL';
     }
 
     /**

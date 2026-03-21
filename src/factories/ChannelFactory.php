@@ -2,7 +2,6 @@
 namespace factories;
 
 use entities\Channel;
-use entities\ChannelType;
 
 class ChannelFactory implements IFactory
 {
@@ -12,7 +11,8 @@ class ChannelFactory implements IFactory
             $object['id'],
             $object['numChannel'],
             $object['value'] ?? 0,
-            ChannelType::from($object['type']),
+            // Channel type as plain string (comes from API)
+            $object['type'],
             $object['isTechnical'] ?? 0
         );
     }
