@@ -4,6 +4,113 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const channelTypes = CHANNEL_TYPES;
 
+    // Prepare channel types as an array
+    const channelTypeList = Array.isArray(channelTypes) ? channelTypes : Object.values(channelTypes);
+
+    // Setup a simple custom autocomplete attached to an input element
+    function setupAutocomplete(input) {
+        // ensure container
+        const container = document.createElement('div');
+        container.className = 'autocomplete-list';
+        container.style.display = 'none';
+        // make parent relative so absolute dropdown positions correctly
+        input.parentNode.style.position = 'relative';
+        input.parentNode.appendChild(container);
+
+        let selectedIndex = -1;
+
+        function showMatches(filtered) {
+            container.innerHTML = '';
+            if (!filtered.length) {
+                container.style.display = 'none';
+                selectedIndex = -1;
+                return;
+            }
+            filtered.forEach((m, idx) => {
+                const item = document.createElement('div');
+                item.className = 'autocomplete-item';
+                item.textContent = m;
+                item.addEventListener('mousedown', (e) => {
+                    // mousedown to prevent blur before click
+                    e.preventDefault();
+                    input.value = m;
+                    container.style.display = 'none';
+                });
+                container.appendChild(item);
+            });
+            selectedIndex = -1;
+
+            // position dropdown directly under the input
+            const top = input.offsetTop + input.offsetHeight + 4; // small gap
+            const left = input.offsetLeft;
+            const width = input.offsetWidth;
+            container.style.top = top + 'px';
+            container.style.left = left + 'px';
+            container.style.width = width + 'px';
+
+            container.style.display = 'block';
+        }
+
+        function updateHover() {
+            const children = Array.from(container.children);
+            children.forEach((c, i) => c.classList.toggle('highlight', i === selectedIndex));
+            if (selectedIndex >= 0 && children[selectedIndex]) {
+                // ensure visible
+                const el = children[selectedIndex];
+                const top = el.offsetTop;
+                const bottom = top + el.offsetHeight;
+                if (container.scrollTop > top) container.scrollTop = top;
+                if (container.scrollTop + container.clientHeight < bottom) container.scrollTop = bottom - container.clientHeight;
+            }
+        }
+
+        input.addEventListener('input', () => {
+            const val = input.value.trim().toLowerCase();
+            if (val === '') {
+                container.style.display = 'none';
+                return;
+            }
+            const matches = channelTypeList.filter(t => t.toLowerCase().startsWith(val));
+            showMatches(matches);
+        });
+
+        input.addEventListener('focus', () => {
+            // show all options on focus
+            showMatches(channelTypeList);
+        });
+
+        input.addEventListener('keydown', (e) => {
+            if (container.style.display === 'none') return;
+            const len = container.children.length;
+            if (e.key === 'ArrowDown') {
+                selectedIndex = Math.min(selectedIndex + 1, len - 1);
+                updateHover();
+                e.preventDefault();
+            } else if (e.key === 'ArrowUp') {
+                selectedIndex = Math.max(selectedIndex - 1, 0);
+                updateHover();
+                e.preventDefault();
+            } else if (e.key === 'Enter') {
+                if (selectedIndex >= 0 && container.children[selectedIndex]) {
+                    input.value = container.children[selectedIndex].textContent;
+                    container.style.display = 'none';
+                    e.preventDefault();
+                }
+            } else if (e.key === 'Escape') {
+                container.style.display = 'none';
+                selectedIndex = -1;
+            }
+        });
+
+        input.addEventListener('blur', () => {
+            // small delay to allow mousedown handler on items
+            setTimeout(() => {
+                container.style.display = 'none';
+                selectedIndex = -1;
+            }, 150);
+        });
+    }
+
     // --- Fonction pour générer les champs de CHANNEL pour un MODE donné ---
     function generateChannelFields(modeIndex, channelCountInput, channelContainer) {
         channelContainer.innerHTML = '';
@@ -18,21 +125,17 @@ document.addEventListener('DOMContentLoaded', function() {
             const channelDiv = document.createElement('div');
             channelDiv.style.marginLeft = '20px';
             channelDiv.style.marginTop = '8px';
+            channelDiv.style.position = 'relative';
 
             let channelHtml = `
                 <label for="channel_type_${modeIndex}_${j}">Type Canal ${j+1} :</label>
-                <select id="channel_type_${modeIndex}_${j}"
-                        name="modes[${modeIndex}][channels][${j}][type]"
-                        required>
-                    <option value="">-- Select a type --</option>
+                <input type="text"
+                       id="channel_type_${modeIndex}_${j}"
+                       class="channel-autocomplete"
+                       name="modes[${modeIndex}][channels][${j}][type]"
+                       autocomplete="off"
+                       required>
             `;
-
-            // Ajouter les options de l'enumération
-            for (const value in channelTypes) {
-                const enumValue = channelTypes[value]; // Ex: 'R', 'G', 'B', 'DIMMER'
-                channelHtml += `<option value="${enumValue}">${enumValue}</option>`;
-            }
-            channelHtml += `</select>`;
 
             channelHtml += `
                 <div style="margin-top: 5px;">
@@ -52,6 +155,10 @@ document.addEventListener('DOMContentLoaded', function() {
             channelDiv.innerHTML = channelHtml;
 
             channelContainer.appendChild(channelDiv);
+
+            // attach autocomplete to the newly created input
+            const inputEl = document.getElementById(`channel_type_${modeIndex}_${j}`);
+            if (inputEl) setupAutocomplete(inputEl);
         }
     }
 
