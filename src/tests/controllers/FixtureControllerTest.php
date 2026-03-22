@@ -290,40 +290,6 @@ class FixtureControllerTest extends TestCase
 
 
 
-    // public function testAddFixtureWithErrors()
-    // {
-    //     global $twig;
-
-    //     $controller = new FixtureController();
-
-    //     $_POST = [
-    //         'name' => null,
-    //         'manufacturer' => null,
-    //         'reference' => null,
-    //         'modes' => []
-    //     ];
-
-    //     $serviceMock = $this->createMock(IService::class);
-
-    //     $serviceMock->expects($this->never())
-    //         ->method('postFixture');
-
-    //     $reflection = new ReflectionClass($controller);
-    //     $property = $reflection->getProperty('service');
-    //     $property->setValue($controller, $serviceMock);
-
-    //     $twig = $this->createMock(\Twig\Environment::class);
-
-    //     $twig->expects($this->once())
-    //         ->method('render')
-    //         ->willReturn('html erreur');
-
-    //     $this->expectOutputString('html erreur');
-
-    //     $controller->addFixture();
-    // }
-
-
 
     public function testDeleteFixture()
     {
@@ -488,50 +454,50 @@ class FixtureControllerTest extends TestCase
     }
 
     public function testUpdateFixtureValid()
-{
-    global $twig;
+    {
+        global $twig;
 
-    $controller = new FixtureController();
+        $controller = new FixtureController();
 
-    $params = ['idFixture' => 5];
+        $params = ['idFixture' => 5];
 
-    $_POST = [
-        'name' => 'Fixture1',
-        'manufacturer' => 'Brand',
-        'reference' => 'Ref123',
-        'modes' => [['mode' => 1]]
-    ];
+        $_POST = [
+            'name' => 'Fixture1',
+            'manufacturer' => 'Brand',
+            'reference' => 'Ref123',
+            'modes' => [['mode' => 1]]
+        ];
 
-    // Mock service
-    $serviceMock = $this->createMock(IService::class);
+        // Mock service
+        $serviceMock = $this->createMock(IService::class);
 
-    $serviceMock->expects($this->once())
-        ->method('putFixture')
-        ->with(
-            5,
-            [
-                'name' => 'Fixture1',
-                'manufacturer' => 'Brand',
-                'reference' => 'Ref123',
-                'modes' => [['mode' => 1]]
-            ]
-        );
+        $serviceMock->expects($this->once())
+            ->method('putFixture')
+            ->with(
+                5,
+                [
+                    'name' => 'Fixture1',
+                    'manufacturer' => 'Brand',
+                    'reference' => 'Ref123',
+                    'modes' => [['mode' => 1]]
+                ]
+            );
 
-    // pour showPaginated
-    $serviceMock->method('getFixturePaginated')->willReturn([]);
-    $serviceMock->method('getCountFixtures')->willReturn(20);
+        // pour showPaginated
+        $serviceMock->method('getFixturePaginated')->willReturn([]);
+        $serviceMock->method('getCountFixtures')->willReturn(20);
 
-    // Injection
-    $reflection = new ReflectionClass($controller);
-    $property = $reflection->getProperty('service');
-    $property->setValue($controller, $serviceMock);
+        // Injection
+        $reflection = new ReflectionClass($controller);
+        $property = $reflection->getProperty('service');
+        $property->setValue($controller, $serviceMock);
 
-    // Mock Twig
-    $twig = $this->createMock(\Twig\Environment::class);
-    $twig->method('render')->willReturn('html rendu');
+        // Mock Twig
+        $twig = $this->createMock(\Twig\Environment::class);
+        $twig->method('render')->willReturn('html rendu');
 
-    $this->expectOutputString('html rendu');
+        $this->expectOutputString('html rendu');
 
-    $controller->updateFixture($params);
-}
+        $controller->updateFixture($params);
+    }
 }
