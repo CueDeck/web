@@ -10,7 +10,7 @@ class Validation
     {
         switch ($type) {
             case 'string':
-                return filter_var($value, FILTER_SANITIZE_FULL_SPECIAL_CHARS) == $value;
+                return is_string($value) && mb_check_encoding($value, 'UTF-8');
             case 'email':
                 return filter_var($value, FILTER_VALIDATE_EMAIL) == $value;
             case 'int':

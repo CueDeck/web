@@ -107,14 +107,22 @@ trait FixtureServiceApiTrait
         }
         $factory = new FixtureFactory();
         $data = json_decode($reponse, true);
-        if (!empty($data)) {
 
+        if (!empty($data)) {
+            $fixtures = [];
             foreach ($data as $fixture) {
                 $fixtures[] = [
                     $factory->create($fixture),
                     'mode' => $fixture['elements'][0]['name']
                 ];
             }
+
+            // Sort fixtures by stored address (ascending)
+            usort($fixtures, function($a, $b) {
+                $addrA = $a[0]->getAddress();
+                $addrB = $b[0]->getAddress();
+                return $addrA <=> $addrB;
+            });
         } else {
             $fixtures = [];
         }
@@ -356,6 +364,50 @@ trait FixtureServiceApiTrait
         return [];
     }
 
+    /**
+     * Cached map of available channel types (uppercased => original).
+     * Avoids repeated fetching when API contains many types.
+     * @var array<string,string>|null
+     */
+    private static $cachedChannelTypes = null;
+
+    /**
+     * Return a map of available channel types, cached in-memory.
+     * If the cache is empty it will call `getChannelTypes()` once.
+     *
+     * @return array<string,string> map uppercased => original
+     */
+    private function getCachedChannelTypes(): array
+    {
+        if (self::$cachedChannelTypes !== null) {
+            return self::$cachedChannelTypes;
+        }
+        $list = [];
+        try {
+            $types = $this->getChannelTypes();
+            foreach ($types as $t) {
+                $key = $this->normalizeTypeKey((string)$t);
+                $list[$key] = $t;
+            }
+        } catch (\Throwable $e) {
+            $list = [];
+        }
+        self::$cachedChannelTypes = $list;
+        return $list;
+    }
+
+    /**
+     * Normalize a candidate string to the form used in the cached keys.
+     */
+    private function normalizeTypeKey(string $s): string
+    {
+        $u = strtoupper($s);
+        // replace non-alphanumeric by underscores and collapse multiples
+        $u = preg_replace('/[^A-Z0-9]+/', '_', $u);
+        $u = trim($u, '_');
+        return $u === '' ? $s : $u;
+    }
+
         /**
      * Parse a QLC+ fixture XML into the format expected by postFixture().
      *
@@ -386,11 +438,20 @@ trait FixtureServiceApiTrait
                 }
 
                 $group = strtoupper(trim((string)$channelNode->Group));
+
+                // collect Capability texts (if any) to help detect technical channels
+                $capabilities = [];
+                if (isset($channelNode->Capability)) {
+                    foreach ($channelNode->Capability as $cap) {
+                        $capabilities[] = trim((string)$cap);
+                    }
+                }
+
                 $channelDefinitions[$name] = [
                     'group' => $group,
                     'name' => $name,
                     'type' => $this->mapQlcChannelType($group, $name),
-                    'isTechnical' => $this->isTechnicalChannel($group, $name),
+                    'isTechnical' => $this->isTechnicalChannel($group, $name, $capabilities),
                 ];
             }
         }
@@ -469,73 +530,79 @@ trait FixtureServiceApiTrait
         $groupUpper = strtoupper($group);
         $nameUpper = strtoupper($name);
 
-                    if (str_contains($nameUpper, 'DIM') || $groupUpper === 'INTENSITY') {
-            return 'DIMMER';
-        }
-        if (str_contains($nameUpper, 'RED')) {
-            return 'RED';
-        }
-        if (str_contains($nameUpper, 'GREEN')) {
-            return 'GREEN';
-        }
-        if (str_contains($nameUpper, 'BLUE')) {
-            return 'BLUE';
-        }
-        if (str_contains($nameUpper, 'WHITE')) {
-            return 'WHITE';
-        }
-        if (str_contains($nameUpper, 'AMBER')) {
-            return 'AMBER';
-        }
-        if (str_contains($nameUpper, 'UV')) {
-            return 'UV';
-        }
-        if ($groupUpper === 'COLOUR' || $groupUpper === 'COLOR') {
-            return 'COLOR_WHEEL';
-        }
-        if ($groupUpper === 'PAN' || str_contains($nameUpper, 'PAN')) {
-            return 'PAN';
-        }
-        if ($groupUpper === 'TILT' || str_contains($nameUpper, 'TILT')) {
-            return 'TILT';
-        }
-        if ($groupUpper === 'SHUTTER' || str_contains($nameUpper, 'SHUTTER')) {
-            return 'SHUTTER';
-        }
-        if (str_contains($nameUpper, 'ZOOM')) {
-            return 'ZOOM';
-        }
-        if (str_contains($nameUpper, 'FOCUS')) {
-            return 'FOCUS';
-        }
-        if (str_contains($nameUpper, 'IRIS')) {
-            return 'IRIS';
-        }
-        if (str_contains($nameUpper, 'FROST')) {
-            return 'FROST';
-        }
-        if ($groupUpper === 'GOBO' || str_contains($nameUpper, 'GOBO')) {
-            return 'GOBO';
+        // Candidate: prefer normalized name, else normalized group
+        $candidateRaw = $nameUpper !== '' ? $nameUpper : $groupUpper;
+        $candidate = $this->normalizeTypeKey($candidateRaw);
+
+        if ($candidate === '' || $candidate === null) {
+            return 'GENERIC';
         }
 
-        return 'CONTROL';
+        $availableMap = $this->getCachedChannelTypes();
+
+        $matches = [];
+        foreach ($availableMap as $upper => $orig) {
+            if (str_contains($upper, $candidate)) {
+                $matches[$upper] = $orig;
+            }
+        }
+
+        if (empty($matches)) {
+            return 'GENERIC';
+        }
+
+        // choose the shortest matching API key (most specific)
+        uksort($matches, function($a, $b) {
+            return strlen($a) <=> strlen($b);
+        });
+        $firstKey = array_key_first($matches);
+        return $matches[$firstKey];
     }
 
     /**
      * Flag channels that are likely technical (control/maintenance) rather than scenic.
      */
-    private function isTechnicalChannel(string $group, string $name): bool
+    /**
+     * Determine whether a QLC+ channel should be considered "technical".
+     * Uses group, name and optional capability texts for a more reliable decision.
+     *
+     * @param string $group
+     * @param string $name
+     * @param array<int,string> $capabilities
+     */
+    private function isTechnicalChannel(string $group, string $name, array $capabilities = []): bool
     {
         $groupUpper = strtoupper($group);
         $nameUpper = strtoupper($name);
 
-        $technicalGroups = ['CONTROL', 'MAINTENANCE', 'SPEED', 'NOFUNCTION', 'NO FUNCTION', 'EFFECTS'];
-        foreach ($technicalGroups as $technical) {
-            if (str_contains($groupUpper, $technical)) {
+        // Explicit technical group hints (must be precise)
+        $technicalGroupHints = ['CONTROL', 'MAINTENANCE', 'SERVICE'];
+        foreach ($technicalGroupHints as $hint) {
+            if (str_contains($groupUpper, $hint)) {
                 return true;
             }
         }
 
-        return str_contains($nameUpper, 'RESET') || str_contains($nameUpper, 'TEST');
+        // Name-based tokens that strongly indicate technical channels
+        $technicalNameTokens = ['RESET', 'TEST', 'DIAGNOSTIC', 'SERVICE', 'MAINTENANCE', 'FACTORY', 'TAMPER'];
+        foreach ($technicalNameTokens as $tok) {
+            if (str_contains($nameUpper, $tok)) {
+                return true;
+            }
+        }
+
+        // Check capability descriptions for 'no function', 'not used', 'unused' etc.
+        foreach ($capabilities as $cap) {
+            $capU = strtoupper($cap);
+            if (str_contains($capU, 'NO FUNCTION') || str_contains($capU, 'NOT USED') || str_contains($capU, 'UNUSED')) {
+                return true;
+            }
+            if (str_contains($capU, 'TEST') || str_contains($capU, 'RESET') || str_contains($capU, 'DIAGNOSTIC')) {
+                return true;
+            }
+        }
+
+        // Conservative default: not technical
+        return false;
     }
 }

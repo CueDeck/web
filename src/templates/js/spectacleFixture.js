@@ -35,3 +35,25 @@ document.addEventListener('DOMContentLoaded', function() {
     // ExÃ©cuter au chargement pour initialiser l'Ã©tat (utile si l'utilisateur revient aprÃ¨s une erreur de soumission)
     updateModes(fixtureSelect.value);
 });
+
+// Address input: ensure min 1 and convert displayed 1-based value to 0-based before submit
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form[action$="/fixture/addFixture/"]');
+    if (!form) return;
+    const addrEl = document.getElementById('address');
+    if (addrEl) {
+        addrEl.setAttribute('min', '1');
+        if (!addrEl.value) addrEl.value = '1';
+    }
+    form.addEventListener('submit', function(e) {
+        if (!addrEl) return;
+        let v = parseInt(addrEl.value, 10);
+        if (isNaN(v) || v < 1) {
+            e.preventDefault();
+            addrEl.reportValidity();
+            return;
+        }
+        // write back 0-based value for server
+        addrEl.value = String(v - 1);
+    });
+});
