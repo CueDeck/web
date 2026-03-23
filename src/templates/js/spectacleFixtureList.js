@@ -1,17 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const btnPlays = document.querySelectorAll('.btn-play-fixture');
-
-    // Gestion du lancement du spectacle pour chaque fixture
-    if (btnPlays.length) {
-        btnPlays.forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const target = e.currentTarget;
-                const fixtureId = target.getAttribute('data-fixture-id');
-                const url = target.getAttribute('data-url');
-                executeSpectacle(fixtureId, url, false);
-            });
-        });
-    }
+    // Délégation d'événements pour gérer tous les boutons, même après merges/DOM changes
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-play-fixture');
+        if (!btn) return;
+        const fixtureId = btn.getAttribute('data-fixture-id');
+        const url = btn.getAttribute('data-url');
+        executeSpectacle(fixtureId, url, false);
+    });
 });
 
 
