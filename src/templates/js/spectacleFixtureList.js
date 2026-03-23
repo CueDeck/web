@@ -1,12 +1,15 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const btnPlay = document.getElementById('btn-play-fixture');
+    const btnPlays = document.querySelectorAll('.btn-play-fixture');
 
-    // Gestion du lancement du spectacle
-    if (btnPlay) {
-        btnPlay.addEventListener('click', () => {
-            const fixtureId = btnPlay.getAttribute('data-fixture-id');
-            const url = btnPlay.getAttribute('data-url');
-            executeSpectacle(fixtureId, url, false);
+    // Gestion du lancement du spectacle pour chaque fixture
+    if (btnPlays.length) {
+        btnPlays.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const target = e.currentTarget;
+                const fixtureId = target.getAttribute('data-fixture-id');
+                const url = target.getAttribute('data-url');
+                executeSpectacle(fixtureId, url, false);
+            });
         });
     }
 });

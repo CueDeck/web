@@ -253,6 +253,8 @@ class SpectacleController
     {
         global $twig;
 
+        //var_dump($this->service->getValuesConfigSpectacleFixture(19));  
+
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idFixture = $params['idFixture'] ?? null;
 
