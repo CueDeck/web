@@ -28,9 +28,6 @@ class SequenceController
 
         // read flash from session (PRG support)
         $flash = [];
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
         if (!empty($_SESSION['flash'])) {
             $flash = $_SESSION['flash'];
             unset($_SESSION['flash']);
@@ -94,7 +91,6 @@ class SequenceController
             'dateLastModif' => $date,
         ]);
         // PRG: redirect to sequence list
-        session_start();
         $_SESSION['flash'] = ['success' => 'Sequence ajoutée.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/showPaginatedSequence');
         exit;
@@ -110,7 +106,6 @@ class SequenceController
             $this->service->deleteSequence($idSequence);
         }
 
-        session_start();
         $_SESSION['flash'] = ['success' => 'Sequence supprimée.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/showPaginatedSequence');
         exit;
@@ -156,7 +151,6 @@ class SequenceController
         }
 
         $this->service->putSequence($idSequence, ['name' => $name, 'dateLastModif' => $dateLastModif]);
-        session_start();
         $_SESSION['flash'] = ['success' => 'Sequence modifiée.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/showPaginatedSequence');
         exit;
@@ -177,9 +171,6 @@ class SequenceController
 
         // read flash from session (PRG support)
         $flash = [];
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
         if (!empty($_SESSION['flash'])) {
             $flash = $_SESSION['flash'];
             unset($_SESSION['flash']);
@@ -243,7 +234,6 @@ class SequenceController
         }
 
         $this->service->addSceneToSequence($idSequence, $idScene, $place);
-        session_start();
         $_SESSION['flash'] = ['success' => 'Scène ajoutée à la séquence.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/change/showDetailSequence/' . $idSequence);
         exit;
@@ -270,7 +260,6 @@ class SequenceController
         }
 
         $this->service->removeSceneFromSequence($idScene);
-        session_start();
         $_SESSION['flash'] = ['success' => 'Scène supprimée de la séquence.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/change/showDetailSequence/' . $idSequence);
         exit;

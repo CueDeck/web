@@ -47,7 +47,8 @@ trait SceneServiceApiTrait
 
         $data = json_decode($reponse, true);
         if (!empty($data['channels'])) {
-            foreach($data['channels'] as $channel) {
+            $channels = [];
+            foreach ($data['channels'] as $channel) {
                 $channels[] = [
                     'value' => $channel['value'],
                     'id' => $channel['channelId'],
@@ -59,6 +60,15 @@ trait SceneServiceApiTrait
                     'isTechnical' => $channel['isTechnical']
                 ];
             }
+
+            // Sort by address then by channel number so the UI receives a stable order
+            usort($channels, function($a, $b) {
+                if ($a['address'] === $b['address']) {
+                    return $a['numChannel'] <=> $b['numChannel'];
+                }
+                return $a['address'] <=> $b['address'];
+            });
+
             return $channels;
         }
         return [];

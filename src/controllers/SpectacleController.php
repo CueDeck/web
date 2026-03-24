@@ -27,9 +27,6 @@ class SpectacleController
 
         // read flash from session (PRG support)
         $flash = [];
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
         if (!empty($_SESSION['flash'])) {
             $flash = $_SESSION['flash'];
             unset($_SESSION['flash']);
@@ -67,7 +64,6 @@ class SpectacleController
         }
 
         $this->service->postSpectacle($name);
-        session_start();
         $_SESSION['flash'] = ['success' => 'Spectacle ajouté.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/showSpectacleList');
         exit;
@@ -80,7 +76,6 @@ class SpectacleController
         if (Validation::valType($idSpectacle, 'int')) {
             $this->service->deleteSpectacle($idSpectacle);
         }
-        session_start();
         $_SESSION['flash'] = ['success' => 'Spectacle supprimé.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/showSpectacleList');
         exit;
@@ -120,7 +115,6 @@ class SpectacleController
         }
 
         $this->service->putSpectacle($idSpectacle, $name);
-        session_start();
         $_SESSION['flash'] = ['success' => 'Spectacle modifié.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/showSpectacleList');
         exit;
@@ -190,7 +184,6 @@ class SpectacleController
         }
 
         $this->service->postFixtureToSpectacle($idSpectacle, $idMode, $address);
-        session_start();
         $_SESSION['flash'] = ['success' => 'Fixture ajoutée au spectacle.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/fixture/showFixtureSpectacle');
         exit;
@@ -216,7 +209,6 @@ class SpectacleController
         }
 
         $this->service->deleteFixtureFromSpectacle($idFixture);
-        session_start();
         $_SESSION['flash'] = ['success' => 'Fixture supprimée du spectacle.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/fixture/showFixtureSpectacle');
         exit;
@@ -274,8 +266,6 @@ class SpectacleController
     {
         global $twig;
 
-        //var_dump($this->service->getValuesConfigSpectacleFixture(19));  
-
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idFixture = $params['idFixture'] ?? null;
 
@@ -320,9 +310,8 @@ class SpectacleController
         }
 
         $this->service->putFixtureConfig($idSpectacleFixture, $configs);
-        session_start();
         $_SESSION['flash'] = ['success' => 'Configuration enregistrée.'];
-        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/fixture/showSpectacleFixtureConfig/' . $idSpectacleFixture);
+        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/fixture/change/showSpectacleFixtureConfig/' . $idSpectacleFixture);
         exit;
     }
 

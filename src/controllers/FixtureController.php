@@ -21,14 +21,10 @@ class FixtureController
         global $twig;
 
         // read flash from session if present (PRG support)
-        if (empty($flash)) {
-            if (session_status() === PHP_SESSION_NONE) {
-                session_start();
-            }
-            if (!empty($_SESSION['flash'])) {
-                $flash = $_SESSION['flash'];
-                unset($_SESSION['flash']);
-            }
+        if (empty($flash) && !empty($_SESSION['flash'])) {
+            $flash = $_SESSION['flash'];
+            unset($_SESSION['flash']);
+            
         }
 
         $limit = 10;
@@ -76,7 +72,6 @@ class FixtureController
         }
 
         // PRG: store flash in session and redirect to fixtures list
-        session_start();
         $_SESSION['flash'] = $flash;
         header('Location: ' . $GLOBALS['path'] . '/user/fixture/showPaginated');
         exit;
@@ -131,7 +126,6 @@ class FixtureController
             'modes' => $modes,
         ]);
         // PRG: redirect to list with optional flash
-        session_start();
         $_SESSION['flash'] = ['success' => 'Fixture ajoutée.'];
         header('Location: ' . $GLOBALS['path'] . '/user/fixture/showPaginated');
         exit;
@@ -142,7 +136,6 @@ class FixtureController
         $idFixture = $params['idFixture'];
 
         $this->service->deleteFixture($idFixture);
-        session_start();
         $_SESSION['flash'] = ['success' => 'Fixture supprimée.'];
         header('Location: ' . $GLOBALS['path'] . '/user/fixture/showPaginated');
         exit;
@@ -222,7 +215,6 @@ class FixtureController
                 'modes' => $modes
             ]
         );
-        session_start();
         $_SESSION['flash'] = ['success' => 'Fixture modifiée.'];
         header('Location: ' . $GLOBALS['path'] . '/user/fixture/showPaginated');
         exit;

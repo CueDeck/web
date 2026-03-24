@@ -28,9 +28,6 @@ class SceneController
         $idSpectacle = $params['idSpectacle'] ?? null;
         // read flash from session (PRG support)
         $flash = [];
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
         if (!empty($_SESSION['flash'])) {
             $flash = $_SESSION['flash'];
             unset($_SESSION['flash']);
@@ -110,7 +107,6 @@ class SceneController
             'date' => $date,
         ]);
 
-        session_start();
         $_SESSION['flash'] = ['success' => 'Scène ajoutée.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/scene/showPaginatedScene');
         exit;
@@ -132,7 +128,6 @@ class SceneController
             return;
         }
         $this->service->deleteScene($idScene);
-        session_start();
         $_SESSION['flash'] = ['success' => 'Scène supprimée.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/scene/showPaginatedScene');
         exit;
@@ -155,9 +150,6 @@ class SceneController
 
         // read flash from session (PRG support)
         $flash = [];
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
         if (!empty($_SESSION['flash'])) {
             $flash = $_SESSION['flash'];
             unset($_SESSION['flash']);
@@ -222,7 +214,6 @@ class SceneController
             return;
         }
         $this->service->postFixtureToScene($idScene, $idFixture, $idMode);
-        session_start();
         $_SESSION['flash'] = ['success' => 'Fixture ajoutée à la scène.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/scene/change/showDetailScene/' . $idScene);
         exit;
@@ -253,7 +244,6 @@ class SceneController
             return;
         }
         $this->service->updateConfig($idScene, $configs);
-        session_start();
         $_SESSION['flash'] = ['success' => 'Configuration enregistrée.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/scene/change/showDetailScene/' . $idScene);
         exit;
@@ -313,7 +303,6 @@ class SceneController
             'date' => $date,
         ]);
 
-        session_start();
         $_SESSION['flash'] = ['success' => 'Scène modifiée.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/scene/showPaginatedScene');
         exit;
@@ -443,7 +432,6 @@ class SceneController
             return;
         }
         $this->service->removeFixtureFromScene($idScene, $idFixture);
-        session_start();
         $_SESSION['flash'] = ['success' => 'Fixture retirée de la scène.'];
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/scene/change/showDetailScene/' . $idScene);
         exit;
