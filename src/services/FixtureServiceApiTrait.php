@@ -54,7 +54,7 @@ trait FixtureServiceApiTrait
                             }
                         }
 
-                        // Order channels by their numChannel 
+                        // Order channels by their numChannel
                         usort($channels, function($a, $b) {
                             $na = $a['numChannel'];
                             $nb = $b['numChannel'];
@@ -156,19 +156,25 @@ trait FixtureServiceApiTrait
 
     public function getFixtureInScene(int $idScene): array
     {
-        $response = $this->getUrl($this->apiUrl . "scene/$idScene/fixture");
+        $response = $this->getUrl($this->apiUrl . "fixture/scene/$idScene");
+        
         if ($response === false) {
             return [];
         }
+        $fixtures = [];
+
         $factory = new FixtureFactory();
         $data = json_decode($response, true);
         if (!empty($data)) {
-            $items = $data['items'];
-            $fixtures = array_map(function($item) use ($factory) {
-                return $factory->create($item);
-            }, $items);
-        } else {
-            $fixtures = [];
+            foreach($data as $fixture) {
+                $fixtures[] = [
+                    $factory->create($fixture),
+                    'mode' => [
+                        'id' => $fixture['elements'][0]['id'],
+                        'name' => $fixture['elements'][0]['name']
+                    ]
+                ];
+            }
         }
         return $fixtures;
     }
@@ -351,7 +357,7 @@ trait FixtureServiceApiTrait
      * Get available channel types from the API.
      * Returns array of strings (type values).
      */
-    public function getChannelTypes(bool $forceRefresh = false): array
+    public function getChannelTypes(): array
     {
         $response = $this->getUrl($this->apiUrl . "fixture/channels/types");
         if ($response === false) {

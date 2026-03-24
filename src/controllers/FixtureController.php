@@ -20,6 +20,17 @@ class FixtureController
     {
         global $twig;
 
+        // read flash from session if present (PRG support)
+        if (empty($flash)) {
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
+            if (!empty($_SESSION['flash'])) {
+                $flash = $_SESSION['flash'];
+                unset($_SESSION['flash']);
+            }
+        }
+
         $limit = 10;
         $page = $params['page'] ?? 1;
         $offset = ($page - 1) * $limit;
@@ -64,7 +75,11 @@ class FixtureController
             $flash['errors'] = $result['errors'];
         }
 
-        $this->showPaginated([], $flash);
+        // PRG: store flash in session and redirect to fixtures list
+        session_start();
+        $_SESSION['flash'] = $flash;
+        header('Location: ' . $GLOBALS['path'] . '/user/fixture/showPaginated');
+        exit;
     }
 
     public function addFixtureForm()
@@ -115,8 +130,11 @@ class FixtureController
             'reference' => $reference,
             'modes' => $modes,
         ]);
-
-        $this->showPaginated([]);
+        // PRG: redirect to list with optional flash
+        session_start();
+        $_SESSION['flash'] = ['success' => 'Fixture ajoutée.'];
+        header('Location: ' . $GLOBALS['path'] . '/user/fixture/showPaginated');
+        exit;
     }
 
     public function deleteFixture(array $params)
@@ -124,8 +142,10 @@ class FixtureController
         $idFixture = $params['idFixture'];
 
         $this->service->deleteFixture($idFixture);
-
-        $this->showPaginated([]);
+        session_start();
+        $_SESSION['flash'] = ['success' => 'Fixture supprimée.'];
+        header('Location: ' . $GLOBALS['path'] . '/user/fixture/showPaginated');
+        exit;
     }
 
     public function updateFixtureForm(array $params)
@@ -202,8 +222,10 @@ class FixtureController
                 'modes' => $modes
             ]
         );
-
-        $this->showPaginated([]);
+        session_start();
+        $_SESSION['flash'] = ['success' => 'Fixture modifiée.'];
+        header('Location: ' . $GLOBALS['path'] . '/user/fixture/showPaginated');
+        exit;
     }
 
 

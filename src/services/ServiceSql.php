@@ -154,6 +154,11 @@ class ServiceSql implements IService
         throw new \RuntimeException('QLC+ import is not supported by the SQL service.');
     }
 
+    public function getChannelTypes(): array
+    {
+        throw new \RuntimeException('Channel types retrieval is not supported by the SQL service.');
+     }
+
     // --- Séquences ---
     public function getSequencesPaginated(int $idSpectacle, int $offset, int $limit): array
     {
@@ -314,6 +319,11 @@ class ServiceSql implements IService
     {
         $authManager = new AuthManager();
         $authManager->logout();
+    }
+
+    public function getHost(): string
+    {
+        throw new \Exception('Not implemented');
     }
 
 }

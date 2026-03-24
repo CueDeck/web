@@ -25,6 +25,16 @@ class SpectacleController
         $page = $params['page'] ?? 1;
         $offset = ($page - 1) * $limit;
 
+        // read flash from session (PRG support)
+        $flash = [];
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        if (!empty($_SESSION['flash'])) {
+            $flash = $_SESSION['flash'];
+            unset($_SESSION['flash']);
+        }
+
         $spectacles = $this->service->getAllSpectacles($offset, $limit);
         $totalSpectacles = $this->service->getCountSpectacles();
         $totalPages = ceil($totalSpectacles / $limit);
@@ -33,6 +43,7 @@ class SpectacleController
             'spectacles' => $spectacles,
             'totalPages' => $totalPages,
             'currentPage' => $page,
+            'flash' => $flash,
         ]);
     }
 
@@ -56,8 +67,10 @@ class SpectacleController
         }
 
         $this->service->postSpectacle($name);
-
-        $this->showSpectacleList();
+        session_start();
+        $_SESSION['flash'] = ['success' => 'Spectacle ajouté.'];
+        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/showSpectacleList');
+        exit;
     }
 
     public function deleteSpectacle(array $params)
@@ -67,8 +80,10 @@ class SpectacleController
         if (Validation::valType($idSpectacle, 'int')) {
             $this->service->deleteSpectacle($idSpectacle);
         }
-
-        $this->showSpectacleList();
+        session_start();
+        $_SESSION['flash'] = ['success' => 'Spectacle supprimé.'];
+        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/showSpectacleList');
+        exit;
     }
 
     public function updateSpectacleForm(array $params)
@@ -105,8 +120,10 @@ class SpectacleController
         }
 
         $this->service->putSpectacle($idSpectacle, $name);
-
-        $this->showSpectacleList();
+        session_start();
+        $_SESSION['flash'] = ['success' => 'Spectacle modifié.'];
+        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/showSpectacleList');
+        exit;
     }
 
     public function showFixtureSpectacle(array $params)
@@ -173,8 +190,10 @@ class SpectacleController
         }
 
         $this->service->postFixtureToSpectacle($idSpectacle, $idMode, $address);
-
-        $this->showFixtureSpectacle(['idSpectacle' => $idSpectacle]);
+        session_start();
+        $_SESSION['flash'] = ['success' => 'Fixture ajoutée au spectacle.'];
+        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/fixture/showFixtureSpectacle');
+        exit;
     }
 
     public function deleteFixture(array $params)
@@ -197,8 +216,10 @@ class SpectacleController
         }
 
         $this->service->deleteFixtureFromSpectacle($idFixture);
-
-        $this->showFixtureSpectacle(['idSpectacle' => $idSpectacle]);
+        session_start();
+        $_SESSION['flash'] = ['success' => 'Fixture supprimée du spectacle.'];
+        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/fixture/showFixtureSpectacle');
+        exit;
     }
 
     public function runSpectacle(array $params)
@@ -299,8 +320,10 @@ class SpectacleController
         }
 
         $this->service->putFixtureConfig($idSpectacleFixture, $configs);
-
-        $this->showSpectacleFixtureConfig(['idSpectacle' => $idSpectacle, 'idFixture' => $idSpectacleFixture]);
+        session_start();
+        $_SESSION['flash'] = ['success' => 'Configuration enregistrée.'];
+        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/fixture/showSpectacleFixtureConfig/' . $idSpectacleFixture);
+        exit;
     }
 
     public function runFixtureTest(array $params)

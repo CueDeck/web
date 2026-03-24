@@ -61,7 +61,11 @@ class AuthController
             ]);
             return;
         }
-        $this->logInForm();
+        // PRG : set a flash message and redirect to the login form
+        session_start();
+        $_SESSION['flash'] = ['success' => 'Compte créé avec succès. Connectez-vous.'];
+        header('Location: ' . $GLOBALS['path'] . '/logInForm');
+        exit;
     }
 
     public function logInForm()

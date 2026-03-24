@@ -137,7 +137,7 @@ trait SceneServiceApiTrait
 
     public function removeFixtureFromScene(int $idScene, int $idSpectacleFixture): void
     {
-        $this->deleteUrl($this->apiUrl . "scene/$idScene/fixture/$idSpectacleFixture");
+        $this->deleteUrl($this->apiUrl . "scene/$idScene/fixtures/$idSpectacleFixture");
     }
 
     public function updateConfig(int $idScene, array $configs): void

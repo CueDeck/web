@@ -26,6 +26,16 @@ class SequenceController
         $limit = 10;
         $offset = ($page - 1) * $limit;
 
+        // read flash from session (PRG support)
+        $flash = [];
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        if (!empty($_SESSION['flash'])) {
+            $flash = $_SESSION['flash'];
+            unset($_SESSION['flash']);
+        }
+
         if (!Validation::valType($idSpectacle, 'int')) {
             echo $twig->render('spectacle/SpectaclesList.twig', [
                 'dVueError' => ['Identifiant de spectacle invalide.'],
@@ -43,6 +53,7 @@ class SequenceController
             'idSpectacle' => $idSpectacle,
             'currentPage' => $page,
             'totalPages' => $totalPages,
+            'flash' => $flash,
         ]);
     }
 
@@ -82,7 +93,11 @@ class SequenceController
             'dateCreation' => $date,
             'dateLastModif' => $date,
         ]);
-        $this->showPaginatedSequence(['idSpectacle' => $idSpectacle]);
+        // PRG: redirect to sequence list
+        session_start();
+        $_SESSION['flash'] = ['success' => 'Sequence ajoutée.'];
+        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/showPaginatedSequence');
+        exit;
     }
 
     public function deleteSequence($params)
@@ -95,7 +110,10 @@ class SequenceController
             $this->service->deleteSequence($idSequence);
         }
 
-        $this->showPaginatedSequence(['idSpectacle' => $idSpectacle]);
+        session_start();
+        $_SESSION['flash'] = ['success' => 'Sequence supprimée.'];
+        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/showPaginatedSequence');
+        exit;
     }
 
     public function updateSequenceForm($params)
@@ -138,7 +156,10 @@ class SequenceController
         }
 
         $this->service->putSequence($idSequence, ['name' => $name, 'dateLastModif' => $dateLastModif]);
-        $this->showPaginatedSequence(['idSpectacle' => $idSpectacle]);
+        session_start();
+        $_SESSION['flash'] = ['success' => 'Sequence modifiée.'];
+        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/showPaginatedSequence');
+        exit;
     }
 
     public function showDetailSequence($params)
@@ -154,6 +175,16 @@ class SequenceController
             return;
         }
 
+        // read flash from session (PRG support)
+        $flash = [];
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        if (!empty($_SESSION['flash'])) {
+            $flash = $_SESSION['flash'];
+            unset($_SESSION['flash']);
+        }
+
         $scenes = $this->service->getScenesBySequence($idSequence);
         $nbScenes = count($scenes);
 
@@ -162,6 +193,7 @@ class SequenceController
             'idSpectacle' => $idSpectacle,
             'idSequence' => $idSequence,
             'nbScenes' => $nbScenes,
+            'flash' => $flash,
         ]);
     }
 
@@ -211,8 +243,10 @@ class SequenceController
         }
 
         $this->service->addSceneToSequence($idSequence, $idScene, $place);
-
-        $this->showDetailSequence(['idSpectacle' => $idSpectacle, 'idSequence' => $idSequence]);
+        session_start();
+        $_SESSION['flash'] = ['success' => 'Scène ajoutée à la séquence.'];
+        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/change/showDetailSequence/' . $idSequence);
+        exit;
     }
 
     public function removeScene($params)
@@ -236,8 +270,10 @@ class SequenceController
         }
 
         $this->service->removeSceneFromSequence($idScene);
-
-        $this->showDetailSequence(['idSpectacle' => $idSpectacle, 'idSequence' => $idSequence]);
+        session_start();
+        $_SESSION['flash'] = ['success' => 'Scène supprimée de la séquence.'];
+        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/change/showDetailSequence/' . $idSequence);
+        exit;
     }
 
     public function updateOrder($params)

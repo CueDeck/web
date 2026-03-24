@@ -4,9 +4,10 @@ namespace services;
 abstract class AbsServiceApi
 {
 
-    protected $apiUrl =
-        'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-' .
-        'sae-assistant-regie/regie-master/api/v2/';
+    // protected $apiUrl =
+    //     'https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-' .
+    //     'sae-assistant-regie/regie-master/api/v2/';
+    protected $apiUrl = 'https://localhost:7284/api/v2/';
     protected ?int $lastHttpCode = null;
 
     abstract protected function request(

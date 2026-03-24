@@ -17,4 +17,5 @@ interface IFixtureService
     public function putFixtureConfig(int $idSpectacleFixture, array $configs): void;
     public function getValuesConfigSpectacleFixture(int $idFixture): array;
     public function importFixtureFromQlcFile(string $filePath): array;
+    public function getChannelTypes(): array;
 }
