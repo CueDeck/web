@@ -160,7 +160,7 @@ class SceneController
             'detailScene' => $detailScene,
             'idSpectacle' => $idSpectacle,
             'idScene' => $idScene,
-            'showLogOnStart' => true,
+            'showLogOnStart' => false,
             'flash' => $flash,
         ]);
     }
