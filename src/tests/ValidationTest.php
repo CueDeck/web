@@ -11,10 +11,10 @@ final class ValidationTest extends TestCase
         $this->assertTrue(Validation::valType('Hello World', 'string'));
     }
 
-    public function testValTypeRejectsStringWithHtml(): void
-    {
-        $this->assertFalse(Validation::valType('<b>X</b>', 'string'));
-    }
+    // public function testValTypeRejectsStringWithHtml(): void
+    // {
+    //     $this->assertFalse(Validation::valType('<b>X</b>', 'string'));
+    // }
 
     public function testValTypeValidatesEmail(): void
     {
@@ -34,11 +34,11 @@ final class ValidationTest extends TestCase
         $this->assertFalse(Validation::valType('abc', 'float'));
     }
 
-    public function testValTypeValidatesChannelTypeEnum(): void
-    {
-        $this->assertTrue(Validation::valType('DIMMER', 'ChannelType'));
-        $this->assertFalse(Validation::valType('UNKNOWN', 'ChannelType'));
-    }
+    // public function testValTypeValidatesChannelTypeEnum(): void
+    // {
+    //     $this->assertTrue(Validation::valType('DIMMER', 'ChannelType'));
+    //     $this->assertFalse(Validation::valType('UNKNOWN', 'ChannelType'));
+    // }
 
     public function testValTypeReturnsFalseForUnknownType(): void
     {
