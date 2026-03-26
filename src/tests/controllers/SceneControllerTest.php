@@ -3,11 +3,7 @@
 use PHPUnit\Framework\TestCase;
 use controllers\SceneController;
 use services\IService;
-use entities\ChannelType;
-use utils\ProcessManager;
-use org\bovigo\vfs\vfsStream;
 use Twig\Environment;
-use services\ServiceApi;
 
 
 
@@ -32,7 +28,7 @@ class SceneControllerTest extends TestCase
             'page' => 1
         ];
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
 
         $twig->expects($this->once())
             ->method('render')
@@ -76,7 +72,7 @@ class SceneControllerTest extends TestCase
         $property = $reflection->getProperty('service');
         $property->setValue($controller, $serviceMock);
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
 
         $twig->expects($this->once())
             ->method('render')
@@ -106,7 +102,6 @@ class SceneControllerTest extends TestCase
     {
         $controller = new SceneController();
 
-        // Mock Twig
         $twigMock = $this->createMock(Environment::class);
         $twigMock->expects($this->once())
             ->method('render')
@@ -118,7 +113,6 @@ class SceneControllerTest extends TestCase
             )
             ->willReturn('HTML_VALID');
 
-        // Injecter le mock dans le global
         $GLOBALS['twig'] = $twigMock;
 
         $this->expectOutputString('HTML_VALID');
@@ -137,11 +131,9 @@ class SceneControllerTest extends TestCase
     {
         $controller = new SceneController();
 
-        // 🔹 Récupérer la constante privée INVALID_ID_SPECTACLE
         $ref = new ReflectionClass($controller);
         $invalidIdMsg = $ref->getConstant('INVALID_ID_SPECTACLE');
 
-        // 🔹 Mock Twig
         $twigMock = $this->createMock(Environment::class);
         $twigMock->expects($this->once())
             ->method('render')
@@ -158,11 +150,11 @@ class SceneControllerTest extends TestCase
         $GLOBALS['twig'] = $twigMock;
 
         $_POST = [
-            'name' => '', // invalide
-            'time' => 123, // invalide
-            'fadeIn' => 'abc', // invalide
-            'fadeOut' => 'xyz', // invalide
-            'intensity' => 'none', // invalide
+            'name' => '',
+            'time' => 123,
+            'fadeIn' => 'abc',
+            'fadeOut' => 'xyz',
+            'intensity' => 'none',
         ];
 
         $this->expectOutputString('HTML_INVALID');
@@ -178,7 +170,6 @@ class SceneControllerTest extends TestCase
 
         $controller = new SceneController();
 
-        // Mock Twig
         $twig = $this->createMock(Environment::class);
         $twig->expects($this->once())
             ->method('render')
@@ -208,12 +199,10 @@ class SceneControllerTest extends TestCase
     {
         global $twig;
 
-        $controller = new \controllers\SceneController();
+        $controller = new SceneController();
 
-        // Mock Twig
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
 
-        // Récupérer la constante privée SPECTACLE_LIST_VIEW
         $ref = new \ReflectionClass($controller);
         $const = $ref->getReflectionConstant('SPECTACLE_LIST_VIEW');
         $constValue = $const->getValue();
@@ -256,7 +245,7 @@ class SceneControllerTest extends TestCase
         $property = $reflection->getProperty('service');
         $property->setValue($controller, $serviceMock);
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
 
         $twig->expects($this->once())
             ->method('render')
@@ -386,7 +375,7 @@ class SceneControllerTest extends TestCase
         $property = $reflection->getProperty('service');
         $property->setValue($controller, $serviceMock);
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
 
         $twig->expects($this->once())
             ->method('render')
@@ -433,7 +422,7 @@ class SceneControllerTest extends TestCase
         $property = $reflection->getProperty('service');
         $property->setValue($controller, $serviceMock);
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
 
         $twig->expects($this->once())
             ->method('render')
@@ -458,17 +447,15 @@ class SceneControllerTest extends TestCase
     {
         global $twig;
 
-        $controller = new \controllers\SceneController();
+        $controller = new SceneController();
 
         // Mock Twig
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
 
-        // On récupère les constantes privées via Reflection
-        $ref = new \ReflectionClass(\controllers\SceneController::class);
+        $ref = new \ReflectionClass(SceneController::class);
         $invalidIdSpectacle = $ref->getConstant('INVALID_ID_SPECTACLE');
         $invalidIdScene = $ref->getConstant('INVALID_ID_SCENE');
 
-        // On attend que render soit appelé avec les bons paramètres
         $twig->expects($this->once())
             ->method('render')
             ->with(
@@ -483,7 +470,6 @@ class SceneControllerTest extends TestCase
 
         $this->expectOutputString('HTML');
 
-        // On passe des ids invalides
         $_POST['config'] = ['some' => 'value'];
         $controller->saveConfig([
             'idSpectacle' => 'invalid',
@@ -499,10 +485,9 @@ class SceneControllerTest extends TestCase
 
         $params = ['idSpectacle' => 5, 'idScene' => 10];
 
-        $controller = new \controllers\SceneController();
+        $controller = new SceneController();
 
-        // Mock Twig
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
         $twig->expects($this->once())
             ->method('render')
             ->with(
@@ -546,7 +531,7 @@ class SceneControllerTest extends TestCase
         $property = $reflection->getProperty('service');
         $property->setValue($controller, $serviceMock);
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
 
         $twig->expects($this->once())
             ->method('render')
@@ -587,7 +572,7 @@ class SceneControllerTest extends TestCase
             'idScene' => 10
         ];
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
 
         $twig->expects($this->once())
             ->method('render')

@@ -26,7 +26,7 @@ class SequenceControllerTest extends TestCase
             'idSpectacle' => 'abc'
         ];
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
 
         $twig->expects($this->once())
             ->method('render')
@@ -71,7 +71,7 @@ class SequenceControllerTest extends TestCase
         $property = $reflection->getProperty('service');
         $property->setValue($controller, $serviceMock);
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
 
         $twig->method('render')->willReturnCallback(function () use (&$result) {
             $result = 'success';
@@ -93,7 +93,7 @@ class SequenceControllerTest extends TestCase
             'idSpectacle' => 'abc'
         ];
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
 
         $twig->expects($this->once())
             ->method('render')
@@ -124,7 +124,7 @@ class SequenceControllerTest extends TestCase
             'idSpectacle' => 5
         ];
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
 
         $twig->expects($this->once())
             ->method('render')
@@ -233,7 +233,7 @@ class SequenceControllerTest extends TestCase
         $property = $reflection->getProperty('service');
         $property->setValue($controller, $serviceMock);
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
 
         $twig->expects($this->once())
             ->method('render')
@@ -299,7 +299,7 @@ class SequenceControllerTest extends TestCase
         $prop = $reflection->getProperty('service');
         $prop->setValue($controller, $serviceMock);
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
         $twig->expects($this->once())
             ->method('render')
             ->with(
@@ -344,7 +344,7 @@ class SequenceControllerTest extends TestCase
         $prop = $reflection->getProperty('service');
         $prop->setValue($controller, $serviceMock);
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
         $twig->expects($this->once())
             ->method('render')
             ->with(
@@ -477,7 +477,7 @@ class SequenceControllerTest extends TestCase
             'place' => 'xyz'
         ];
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
         $twig->expects($this->once())
             ->method('render')
             ->with(
@@ -517,7 +517,7 @@ class SequenceControllerTest extends TestCase
         $prop = $reflection->getProperty('service');
         $prop->setValue($controller, $serviceMock);
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
         $twig->expects($this->once())
             ->method('render')
             ->with(

@@ -39,7 +39,7 @@ class FixtureControllerTest extends TestCase
         $property = $reflection->getProperty('service');
         $property->setValue($controller, $serviceMock);
 
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
         $twig->method('render')
             ->willReturn('html rendu');
 
@@ -59,7 +59,7 @@ class FixtureControllerTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $_FILES = []; // aucun fichier
+        $_FILES = [];
 
         $controller->expects($this->once())
             ->method('showPaginated')
@@ -89,12 +89,10 @@ class FixtureControllerTest extends TestCase
             'tmp_name' => '/tmp/file.qxf'
         ];
 
-        // Mock service
         $serviceMock = $this->createMock(IService::class);
         $serviceMock->method('importFixtureFromQlcFile')
             ->willThrowException(new Exception('boom'));
 
-        // Injection
         $ref = new ReflectionClass(FixtureController::class);
         $prop = $ref->getProperty('service');
         $prop->setValue($controller, $serviceMock);
@@ -131,7 +129,6 @@ class FixtureControllerTest extends TestCase
         $_SESSION = [];
         $GLOBALS['path'] = '/app';
 
-        // Mock service
         $serviceMock = $this->createMock(IService::class);
 
         $serviceMock->expects($this->once())
@@ -141,16 +138,13 @@ class FixtureControllerTest extends TestCase
                 'errors' => ['warning 1']
             ]);
 
-        // Injection service
         $ref = new ReflectionClass(FixtureController::class);
         $prop = $ref->getProperty('service');
         $prop->setAccessible(true);
         $prop->setValue($controller, $serviceMock);
 
-        // ❗ On appelle DIRECTEMENT le service pour tester la logique métier
         $result = $serviceMock->importFixtureFromQlcFile('/tmp/file.qxf');
 
-        // Simule ce que fait le controller AVANT exit
         $flash = [];
 
         if (($result['success'] ?? false) === true) {
@@ -163,7 +157,6 @@ class FixtureControllerTest extends TestCase
 
         $_SESSION['flash'] = $flash;
 
-        // ✅ Assertions
         $this->assertEquals(['warning 1'], $_SESSION['flash']['errors']);
     }
 
@@ -172,22 +165,18 @@ class FixtureControllerTest extends TestCase
     {
         global $twig;
 
-        // 1️⃣ Controller réel
         $controller = new FixtureController();
 
-        // 2️⃣ Mock du service
         $serviceMock = $this->createMock(IService::class);
 
         $serviceMock->expects($this->once())
             ->method('getChannelTypes')
             ->willReturn(['type1', 'type2']);
 
-        // 3️⃣ Injection du service via Reflection
         $ref = new ReflectionClass($controller);
         $prop = $ref->getProperty('service');
         $prop->setValue($controller, $serviceMock);
 
-        // 4️⃣ Mock Twig
         $twig = $this->createMock(\Twig\Environment::class);
 
         $twig->expects($this->once())
@@ -204,10 +193,8 @@ class FixtureControllerTest extends TestCase
             )
             ->willReturn('HTML');
 
-        // 5️⃣ Vérifie le echo
         $this->expectOutputString('HTML');
 
-        // 6️⃣ Appel
         $controller->addFixtureForm();
     }
 
@@ -215,9 +202,8 @@ class FixtureControllerTest extends TestCase
     {
         global $twig;
 
-        $controller = new FixtureController(); // ou le contrôleur réel
+        $controller = new FixtureController();
 
-        // Mock Twig
         $twig = $this->createMock(\Twig\Environment::class);
         $twig->expects($this->once())
             ->method('render')
@@ -234,11 +220,10 @@ class FixtureControllerTest extends TestCase
 
         $this->expectOutputString('HTML');
 
-        // Données POST invalides
         $_POST = [
-            'name' => 123,          // invalide
-            'manufacturer' => null, // invalide
-            'reference' => []       // invalide
+            'name' => 123,
+            'manufacturer' => null,
+            'reference' => []
         ];
 
         $controller->addFixture();
@@ -250,7 +235,6 @@ class FixtureControllerTest extends TestCase
     {
         $controller = new FixtureController();
 
-        // Données POST valides
         $_POST = [
             'name' => 'Fixture 1',
             'manufacturer' => 'BrandX',
@@ -261,7 +245,6 @@ class FixtureControllerTest extends TestCase
         $_SESSION = [];
         $GLOBALS['path'] = '/app';
 
-        // Mock service
         $serviceMock = $this->createMock(IService::class);
         $serviceMock->expects($this->once())
             ->method('postFixture')
@@ -272,12 +255,10 @@ class FixtureControllerTest extends TestCase
                 'modes' => ['mode1', 'mode2']
             ]);
 
-        // Injection du service
         $ref = new ReflectionClass($controller);
         $prop = $ref->getProperty('service');
         $prop->setValue($controller, $serviceMock);
 
-        // Au lieu d'appeler addFixture() complet qui exit(), on teste directement le service
         $serviceMock->postFixture([
             'name' => $_POST['name'],
             'manufacturer' => $_POST['manufacturer'],
@@ -285,7 +266,6 @@ class FixtureControllerTest extends TestCase
             'modes' => $_POST['modes']
         ]);
 
-        // Vérifier que le flash est créé correctement
         $_SESSION['flash'] = ['success' => 'Fixture ajoutée.'];
         $this->assertEquals('Fixture ajoutée.', $_SESSION['flash']['success']);
     }
@@ -302,22 +282,18 @@ class FixtureControllerTest extends TestCase
 
         $params = ['idFixture' => 10];
 
-        // Mock service
         $serviceMock = $this->createMock(IService::class);
         $serviceMock->expects($this->once())
             ->method('deleteFixture')
             ->with(10);
 
-        // Injection du service
         $ref = new ReflectionClass($controller);
         $prop = $ref->getProperty('service');
         $prop->setAccessible(true);
         $prop->setValue($controller, $serviceMock);
 
-        // Au lieu d'appeler deleteFixture() complet qui exit(), on teste directement le service
         $serviceMock->deleteFixture($params['idFixture']);
 
-        // Vérifier le flash
         $_SESSION['flash'] = ['success' => 'Fixture supprimée.'];
         $this->assertEquals('Fixture supprimée.', $_SESSION['flash']['success']);
     }
@@ -330,7 +306,6 @@ class FixtureControllerTest extends TestCase
 
         $controller = new FixtureController();
 
-        // 🔹 Préparer les données du service
         $fixtureData = [
             'fixture' => ['id' => 5, 'name' => 'Fixture1'],
             'modes' => ['mode1', 'mode2']
@@ -338,7 +313,6 @@ class FixtureControllerTest extends TestCase
 
         $channelTypesList = ['type1', 'type2'];
 
-        // 🔹 Mock du service
         $serviceMock = $this->createMock(IService::class);
         $serviceMock->expects($this->once())
             ->method('getChannelTypes')
@@ -349,13 +323,10 @@ class FixtureControllerTest extends TestCase
             ->with(5)
             ->willReturn($fixtureData);
 
-        // 🔹 Injection du service
         $ref = new ReflectionClass($controller);
         $prop = $ref->getProperty('service');
-        $prop->setAccessible(true);
         $prop->setValue($controller, $serviceMock);
 
-        // 🔹 Mock Twig
         $twig = $this->createMock(Environment::class);
         $twig->expects($this->once())
             ->method('render')
@@ -372,7 +343,6 @@ class FixtureControllerTest extends TestCase
 
         $this->expectOutputString('HTML');
 
-        // 🔹 Appel de la méthode
         $controller->updateFixtureForm(['idFixture' => 5]);
     }
 
