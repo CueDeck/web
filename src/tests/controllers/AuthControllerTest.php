@@ -127,4 +127,41 @@ class AuthControllerTest extends TestCase
     }
 
     
+    public function testLogoutCallsServiceAndRedirects()
+{
+    // Création d'un mock du service
+    $mockService = $this->createMock(\services\IService::class);
+    $mockService->expects($this->once())
+                ->method('logout');
+
+    // Création d'un vrai controller (pas de mock complet)
+    $controller = new \controllers\AuthController();
+
+    // Injection du service mocké via Reflection
+    $reflection = new \ReflectionClass($controller);
+    $prop = $reflection->getProperty('service');
+    $prop->setAccessible(true);
+    $prop->setValue($controller, $mockService);
+
+    // Override temporaire de goToHome pour éviter le header/exit
+    $controller = new class($controller) extends \controllers\AuthController {
+        public $goToHomeCalled = false;
+        public function goToHome()
+        {
+            $this->goToHomeCalled = true;
+        }
+    };
+
+    // Réinjecter le service dans cette instance anonyme
+    $reflection = new \ReflectionClass($controller);
+    $prop = $reflection->getParentClass()->getProperty('service');
+    $prop->setAccessible(true);
+    $prop->setValue($controller, $mockService);
+
+    // Appel de la méthode
+    $controller->logout();
+
+    // Vérification que goToHome() a été appelée
+    $this->assertTrue($controller->goToHomeCalled);
+}
 }
