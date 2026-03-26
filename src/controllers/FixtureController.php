@@ -220,5 +220,5 @@ class FixtureController
         exit;
     }
 
-
+     
 }
