@@ -342,30 +342,7 @@ XML;
                 @unlink($tmp);
         }
 
-        // public function test_mapQlcChannelType_and_isTechnicalChannel_branches(): void
-        // {
-        //         $svc = new TestableServiceApi();
-        //         $rmMap = new \ReflectionMethod(get_class($svc), 'mapQlcChannelType');
-        //         $closureMap = $rmMap->getClosure($svc);
-        //         $this->assertSame('DIMMER', $closureMap('INTENSITY', 'whatever'));
-        //         $this->assertSame('RED', $closureMap('', 'redish'));
-        //         $this->assertSame('GREEN', $closureMap('', 'greenish'));
-        //         $this->assertSame('COLOR_WHEEL', $closureMap('COLOUR', 'x'));
-        //         $this->assertSame('PAN', $closureMap('PAN', 'x'));
-        //         $this->assertSame('TILT', $closureMap('TILT', 'x'));
-        //         $this->assertSame('ZOOM', $closureMap('x', 'has zoom'));
-        //         $this->assertSame('FOCUS', $closureMap('x', 'has focus'));
-        //         $this->assertSame('IRIS', $closureMap('x', 'has iris'));
-        //         $this->assertSame('FROST', $closureMap('x', 'has frost'));
-        //         $this->assertSame('GOBO', $closureMap('GOBO', 'x'));
-        //         $this->assertSame('CONTROL', $closureMap('x', 'unknown')); // fallback
-
-        //         $rmTech = new \ReflectionMethod(get_class($svc), 'isTechnicalChannel');
-        //         $closureTech = $rmTech->getClosure($svc);
-        //         $this->assertTrue($closureTech('CONTROL', 'whatever'));
-        //         $this->assertTrue($closureTech('x', 'reset button'));
-        //         $this->assertFalse($closureTech('SCENIC', 'intensity'));
-        // }
+        
 
         public function test_spectacle_endpoints_bulk(): void
         {
@@ -743,3 +720,4 @@ XML;
         }
 }
 
+?>
