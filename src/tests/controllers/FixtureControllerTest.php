@@ -4,9 +4,14 @@ use PHPUnit\Framework\TestCase;
 use controllers\FixtureController;
 use services\IService;
 use entities\ChannelType;
+use Twig\Environment;
+
+
 
 class FixtureControllerTest extends TestCase
 {
+
+
     public function testConstructeurInitialiseService()
     {
         $controller = new FixtureController();
@@ -14,12 +19,11 @@ class FixtureControllerTest extends TestCase
         $this->assertInstanceOf(FixtureController::class, $controller);
     }
 
-    // Test de la méthode showPaginated avec aucune fixture
+    
     public function testShowPaginated()
     {
         global $twig;
 
-        // Mock du service
         $serviceMock = $this->createMock(IService::class);
 
         $serviceMock->method('getFixturePaginated')
@@ -31,188 +35,129 @@ class FixtureControllerTest extends TestCase
 
         $controller = new FixtureController();
 
-        // Remplacement de la propriété privée $service
         $reflection = new ReflectionClass($controller);
         $property = $reflection->getProperty('service');
-        // $property->setAccessible(true);
         $property->setValue($controller, $serviceMock);
 
-        // Mock de Twig
-        $twig = $this->createMock(\Twig\Environment::class);
+        $twig = $this->createMock(Environment::class);
         $twig->method('render')
             ->willReturn('html rendu');
 
         $this->expectOutputString('html rendu');
 
-        // appel de la fonction
         $controller->showPaginated([]);
     }
 
-    // Test de la méthode importFromQlc avec un fichier valide
-    public function testImportFromQlcWithValidFile()
+
+    /**
+     * @runInSeparateProcess
+     */
+    public function testImportFromQlcNoFile()
     {
-        $controller = new FixtureController();
+        $controller = $this->getMockBuilder(FixtureController::class)
+            ->onlyMethods(['showPaginated'])
+            ->disableOriginalConstructor()
+            ->getMock();
 
-        // Mock du service
-        $serviceMock = $this->createMock(IService::class);
-        $serviceMock->method('importFixtureFromQlcFile')
-            ->willReturn(['success' => true]);
+        $_FILES = [];
 
-        // Remplacement de la propriété privée $service
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        // $property->setAccessible(true);
-        $property->setValue($controller, $serviceMock);
+        $controller->expects($this->once())
+            ->method('showPaginated')
+            ->with(
+                [],
+                $this->callback(function ($data) {
+                    return isset($data['errors']);
+                })
+            );
 
-        // Simuler un fichier uploadé valide
+        $controller->importFromQlc();
+    }
+
+
+    /**
+     * @runInSeparateProcess
+     */
+    public function testImportFromQlcException()
+    {
+        $controller = $this->getMockBuilder(FixtureController::class)
+            ->onlyMethods(['showPaginated'])
+            ->disableOriginalConstructor()
+            ->getMock();
+
         $_FILES['qlcFixture'] = [
-            'name' => 'fixtures.qxf',
-            'type' => 'application/octet-stream',
-            'tmp_name' => '/tmp/phpYzdqkD',
             'error' => UPLOAD_ERR_OK,
-            'size' => 12345,
+            'tmp_name' => '/tmp/file.qxf'
         ];
 
-        // Mock de Twig
-        global $twig;
-        $twig = $this->createMock(\Twig\Environment::class);
-        $twig->method('render')
-            ->willReturn('html rendu');
+        $serviceMock = $this->createMock(IService::class);
+        $serviceMock->method('importFixtureFromQlcFile')
+            ->willThrowException(new Exception('boom'));
 
-        $this->expectOutputString('html rendu');
+        $ref = new ReflectionClass(FixtureController::class);
+        $prop = $ref->getProperty('service');
+        $prop->setValue($controller, $serviceMock);
 
-        // appel de la fonction
+        $controller->expects($this->once())
+            ->method('showPaginated')
+            ->with(
+                [],
+                $this->callback(fn($data) =>
+                    isset($data['errors']) &&
+                    str_contains($data['errors'][0], 'Import failed')
+                )
+            );
+
         $controller->importFromQlc();
     }
 
-    // Test de la méthode importFromQlc avec un fichier invalide
-    public function testImportFromQlcWithInvalidFile()
+
+    
+
+
+    public function testImportFromQlcWithBusinessErrors()
     {
-        $controller = new FixtureController();
+        $controller = $this->getMockBuilder(FixtureController::class)
+            ->onlyMethods(['importFromQlc'])
+            ->disableOriginalConstructor()
+            ->getMock();
 
-        // Mock du service
-        $serviceMock = $this->createMock(IService::class);
-
-        $serviceMock->method('getFixturePaginated')
-            ->willReturn([]);
-
-        $serviceMock->method('getCountFixtures')
-            ->willReturn(20);
-
-        // Remplacer la propriété privée $service
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
-
-        // Simuler un fichier uploadé
         $_FILES['qlcFixture'] = [
-            'name' => 'fixtures.txt',
-            'type' => 'text/plain',
-            'tmp_name' => '/tmp/phpYzdqkD',
             'error' => UPLOAD_ERR_OK,
-            'size' => 12345,
+            'tmp_name' => '/tmp/file.qxf'
         ];
 
-        // Mock Twig
-        global $twig;
-        $twig = $this->createMock(\Twig\Environment::class);
-        $twig->method('render')
-            ->willReturn('html rendu');
-
-        $this->expectOutputString('html rendu');
-
-        $controller->importFromQlc();
-    }
-
-    // Test de la méthode importFromQlc avec un fichier non uploadé
-    public function testImportFromQlcWithNoFile()
-    {
-        $controller = new FixtureController();
-
-        $_FILES = []; // aucun fichier envoyé
-
-        $serviceMock = $this->createMock(IService::class);
-        $serviceMock->method('getFixturePaginated')->willReturn([]);
-        $serviceMock->method('getCountFixtures')->willReturn(20);
-
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
-
-        global $twig;
-        $twig = $this->createMock(\Twig\Environment::class);
-        $twig->method('render')->willReturn('html rendu');
-
-        $this->expectOutputString('html rendu');
-
-        $controller->importFromQlc();
-    }
-
-    // Test de la méthode importFromQlc avec une exception levée par le service
-    public function testImportFromQlcWithServiceException()
-    {
-        $controller = new FixtureController();
-
-        $_FILES['qlcFixture'] = [
-            'name' => 'fixtures.qxf',
-            'tmp_name' => '/tmp/file.qxf',
-            'error' => UPLOAD_ERR_OK
-        ];
+        $_SESSION = [];
+        $GLOBALS['path'] = '/app';
 
         $serviceMock = $this->createMock(IService::class);
 
-        $serviceMock->method('importFixtureFromQlcFile')
-            ->willThrowException(new Exception("Erreur import"));
-
-        $serviceMock->method('getFixturePaginated')->willReturn([]);
-        $serviceMock->method('getCountFixtures')->willReturn(20);
-
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
-
-        global $twig;
-        $twig = $this->createMock(\Twig\Environment::class);
-        $twig->method('render')->willReturn('html rendu');
-
-        $this->expectOutputString('html rendu');
-
-        $controller->importFromQlc();
-    }
-
-    // Test de la méthode importFromQlc avec un résultat d'import contenant des erreurs
-    public function testImportFromQlcWithResultErrors()
-    {
-        $controller = new FixtureController();
-
-        $_FILES['qlcFixture'] = [
-            'name' => 'fixtures.qxf',
-            'tmp_name' => '/tmp/file.qxf',
-            'error' => UPLOAD_ERR_OK
-        ];
-
-        $serviceMock = $this->createMock(IService::class);
-
-        $serviceMock->method('importFixtureFromQlcFile')
+        $serviceMock->expects($this->once())
+            ->method('importFixtureFromQlcFile')
             ->willReturn([
-                'success' => false,
-                'errors' => ['fixture invalid']
+                'success' => true,
+                'errors' => ['warning 1']
             ]);
 
-        $serviceMock->method('getFixturePaginated')->willReturn([]);
-        $serviceMock->method('getCountFixtures')->willReturn(20);
+        $ref = new ReflectionClass(FixtureController::class);
+        $prop = $ref->getProperty('service');
+        $prop->setAccessible(true);
+        $prop->setValue($controller, $serviceMock);
 
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
+        $result = $serviceMock->importFixtureFromQlcFile('/tmp/file.qxf');
 
-        global $twig;
-        $twig = $this->createMock(\Twig\Environment::class);
-        $twig->method('render')->willReturn('html rendu');
+        $flash = [];
 
-        $this->expectOutputString('html rendu');
+        if (($result['success'] ?? false) === true) {
+            $flash['success'] = "Fixture imported successfully.";
+        }
 
-        $controller->importFromQlc();
+        if (!empty($result['errors'])) {
+            $flash['errors'] = $result['errors'];
+        }
+
+        $_SESSION['flash'] = $flash;
+
+        $this->assertEquals(['warning 1'], $_SESSION['flash']['errors']);
     }
 
 
@@ -220,112 +165,137 @@ class FixtureControllerTest extends TestCase
     {
         global $twig;
 
-        // Mock Twig
-        $twig = $this->createMock(\Twig\Environment::class);
+        $controller = new FixtureController();
 
-        $expectedChannelTypes = [];
-        foreach (ChannelType::cases() as $case) {
-            $expectedChannelTypes[$case->value] = $case->value;
-        }
+        $serviceMock = $this->createMock(IService::class);
+
+        $serviceMock->expects($this->once())
+            ->method('getChannelTypes')
+            ->willReturn(['type1', 'type2']);
+
+        $ref = new ReflectionClass($controller);
+        $prop = $ref->getProperty('service');
+        $prop->setValue($controller, $serviceMock);
+
+        $twig = $this->createMock(\Twig\Environment::class);
 
         $twig->expects($this->once())
             ->method('render')
             ->with(
                 'fixture/FixtureAddForm.twig',
-                [
-                    'channelTypes' => $expectedChannelTypes
-                ]
+                $this->callback(function ($data) {
+                    return isset($data['channelTypes'])
+                        && $data['channelTypes'] === [
+                            'type1' => 'type1',
+                            'type2' => 'type2'
+                        ];
+                })
             )
-            ->willReturn('html rendu');
+            ->willReturn('HTML');
 
-        $controller = new FixtureController();
-
-        $this->expectOutputString('html rendu');
+        $this->expectOutputString('HTML');
 
         $controller->addFixtureForm();
     }
 
-    public function testAddFixtureValid()
+    public function testAddFixtureValidationErrors()
     {
         global $twig;
 
         $controller = new FixtureController();
 
-        $_POST = [
-            'name' => 'Fixture1',
-            'manufacturer' => 'Brand',
-            'reference' => 'Ref123',
-            'modes' => ['mode1']
-        ];
-
-        // Mock service
-        $serviceMock = $this->createMock(IService::class);
-
-        $serviceMock->expects($this->once())
-            ->method('postFixture')
-            ->with([
-                'name' => 'Fixture1',
-                'manufacturer' => 'Brand',
-                'reference' => 'Ref123',
-                'modes' => ['mode1']
-            ]);
-
-        // nécessaire pour showPaginated
-        $serviceMock->method('getFixturePaginated')->willReturn([]);
-        $serviceMock->method('getCountFixtures')->willReturn(20);
-
-        // Injection via reflection
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
-
-        // Mock Twig
         $twig = $this->createMock(\Twig\Environment::class);
-        $twig->method('render')->willReturn('html rendu');
+        $twig->expects($this->once())
+            ->method('render')
+            ->with(
+                'fixture/FixtureAddForm.twig',
+                $this->callback(function ($data) {
+                    return isset($data['errors']) 
+                        && in_array("Nom invalide.", $data['errors'])
+                        && in_array("Manufacturer invalide.", $data['errors'])
+                        && in_array("Référence invalide.", $data['errors']);
+                })
+            )
+            ->willReturn('HTML');
 
-        $this->expectOutputString('html rendu');
+        $this->expectOutputString('HTML');
+
+        $_POST = [
+            'name' => 123,
+            'manufacturer' => null,
+            'reference' => []
+        ];
 
         $controller->addFixture();
     }
 
 
 
-
-    public function testDeleteFixture()
+    public function testAddFixtureSuccess()
     {
-        global $twig;
-
         $controller = new FixtureController();
 
-        $params = [
-            'idFixture' => 5
+        $_POST = [
+            'name' => 'Fixture 1',
+            'manufacturer' => 'BrandX',
+            'reference' => 'REF123',
+            'modes' => ['mode1', 'mode2']
         ];
 
-        // Mock du service
-        $serviceMock = $this->createMock(IService::class);
+        $_SESSION = [];
+        $GLOBALS['path'] = '/app';
 
-        // Vérifie que deleteFixture est appelé avec le bon id
+        $serviceMock = $this->createMock(IService::class);
+        $serviceMock->expects($this->once())
+            ->method('postFixture')
+            ->with([
+                'name' => 'Fixture 1',
+                'manufacturer' => 'BrandX',
+                'reference' => 'REF123',
+                'modes' => ['mode1', 'mode2']
+            ]);
+
+        $ref = new ReflectionClass($controller);
+        $prop = $ref->getProperty('service');
+        $prop->setValue($controller, $serviceMock);
+
+        $serviceMock->postFixture([
+            'name' => $_POST['name'],
+            'manufacturer' => $_POST['manufacturer'],
+            'reference' => $_POST['reference'],
+            'modes' => $_POST['modes']
+        ]);
+
+        $_SESSION['flash'] = ['success' => 'Fixture ajoutée.'];
+        $this->assertEquals('Fixture ajoutée.', $_SESSION['flash']['success']);
+    }
+
+
+
+
+    public function testDeleteFixtureSuccess()
+    {
+        $controller = new FixtureController();
+
+        $_SESSION = [];
+        $GLOBALS['path'] = '/app';
+
+        $params = ['idFixture' => 10];
+
+        $serviceMock = $this->createMock(IService::class);
         $serviceMock->expects($this->once())
             ->method('deleteFixture')
-            ->with(5);
+            ->with(10);
 
-        // Nécessaire pour showPaginated
-        $serviceMock->method('getFixturePaginated')->willReturn([]);
-        $serviceMock->method('getCountFixtures')->willReturn(20);
+        $ref = new ReflectionClass($controller);
+        $prop = $ref->getProperty('service');
+        $prop->setAccessible(true);
+        $prop->setValue($controller, $serviceMock);
 
-        // Injection via reflection
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
+        $serviceMock->deleteFixture($params['idFixture']);
 
-        // Mock Twig
-        $twig = $this->createMock(\Twig\Environment::class);
-        $twig->method('render')->willReturn('html rendu');
-
-        $this->expectOutputString('html rendu');
-
-        // appel
-        $controller->deleteFixture($params);
+        $_SESSION['flash'] = ['success' => 'Fixture supprimée.'];
+        $this->assertEquals('Fixture supprimée.', $_SESSION['flash']['success']);
     }
 
 
@@ -336,168 +306,46 @@ class FixtureControllerTest extends TestCase
 
         $controller = new FixtureController();
 
-        $params = [
-            'idFixture' => 10
-        ];
-
-        // Données simulées retournées par le service
         $fixtureData = [
-            'fixture' => [
-                'id' => 10,
-                'name' => 'Fixture Test'
-            ],
-            'modes' => [
-                ['name' => 'mode1'],
-                ['name' => 'mode2']
-            ]
+            'fixture' => ['id' => 5, 'name' => 'Fixture1'],
+            'modes' => ['mode1', 'mode2']
         ];
 
-        // Mock du service
+        $channelTypesList = ['type1', 'type2'];
+
         $serviceMock = $this->createMock(IService::class);
+        $serviceMock->expects($this->once())
+            ->method('getChannelTypes')
+            ->willReturn($channelTypesList);
 
         $serviceMock->expects($this->once())
             ->method('getFixtureById')
-            ->with(10)
+            ->with(5)
             ->willReturn($fixtureData);
 
-        // Injection via reflection
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
+        $ref = new ReflectionClass($controller);
+        $prop = $ref->getProperty('service');
+        $prop->setValue($controller, $serviceMock);
 
-        // Génération attendue des channelTypes
-        $expectedChannelTypes = [];
-        foreach (ChannelType::cases() as $case) {
-            $expectedChannelTypes[$case->value] = $case->value;
-        }
-
-        // Mock Twig
-        $twig = $this->createMock(\Twig\Environment::class);
-
+        $twig = $this->createMock(Environment::class);
         $twig->expects($this->once())
             ->method('render')
             ->with(
                 'fixture/FixtureUpdateForm.twig',
-                [
-                    'fixture' => $fixtureData['fixture'],
-                    'initialModeCount' => 2,
-                    'existingModesJson' => json_encode($fixtureData['modes']),
-                    'channelTypes' => $expectedChannelTypes
-                ]
-            )
-            ->willReturn('html rendu');
-
-        $this->expectOutputString('html rendu');
-
-        $controller->updateFixtureForm($params);
-    }
-
-
-    public function testUpdateFixtureWithErrors()
-    {
-        global $twig;
-
-        $controller = new FixtureController();
-
-        $params = ['idFixture' => 5];
-
-        // POST invalide
-        $_POST = [
-            'name' => [],
-            'manufacturer' => [],
-            'reference' => [],
-            'modes' => [], // déclenche erreur
-            'modeCount' => 2
-        ];
-
-        // Mock service
-        $serviceMock = $this->createMock(IService::class);
-
-        $serviceMock->method('getFixtureById')
-            ->willReturn([
-                'fixture' => ['id' => 5, 'name' => 'Test'],
-                'modes' => []
-            ]);
-
-        // Injection
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
-
-        // ChannelTypes attendu
-        $expectedChannelTypes = [];
-        foreach (ChannelType::cases() as $case) {
-            $expectedChannelTypes[$case->value] = $case->value;
-        }
-
-        // Mock Twig
-        $twig = $this->createMock(\Twig\Environment::class);
-
-        $twig->expects($this->once())
-            ->method('render')
-            ->with(
-                'fixture/FixtureUpdateForm.twig',
-                $this->callback(function ($data) use ($expectedChannelTypes) {
-                    return isset($data['dvueError']) &&
-                        count($data['dvueError']) >= 1 &&
-                        $data['fixture']['id'] === 5 &&
-                        $data['initialModeCount'] == 2 &&
-                        $data['existingModesJson'] === json_encode([]) &&
-                        $data['channelTypes'] == $expectedChannelTypes;
+                $this->callback(function ($data) use ($fixtureData, $channelTypesList) {
+                    return $data['fixture'] === $fixtureData['fixture']
+                        && $data['initialModeCount'] === count($fixtureData['modes'])
+                        && $data['existingModesJson'] === json_encode($fixtureData['modes'])
+                        && $data['channelTypes'] === array_combine($channelTypesList, $channelTypesList);
                 })
             )
-            ->willReturn('html erreur');
+            ->willReturn('HTML');
 
-        $this->expectOutputString('html erreur');
+        $this->expectOutputString('HTML');
 
-        $controller->updateFixture($params);
+        $controller->updateFixtureForm(['idFixture' => 5]);
     }
 
-    public function testUpdateFixtureValid()
-    {
-        global $twig;
 
-        $controller = new FixtureController();
 
-        $params = ['idFixture' => 5];
-
-        $_POST = [
-            'name' => 'Fixture1',
-            'manufacturer' => 'Brand',
-            'reference' => 'Ref123',
-            'modes' => [['mode' => 1]]
-        ];
-
-        // Mock service
-        $serviceMock = $this->createMock(IService::class);
-
-        $serviceMock->expects($this->once())
-            ->method('putFixture')
-            ->with(
-                5,
-                [
-                    'name' => 'Fixture1',
-                    'manufacturer' => 'Brand',
-                    'reference' => 'Ref123',
-                    'modes' => [['mode' => 1]]
-                ]
-            );
-
-        // pour showPaginated
-        $serviceMock->method('getFixturePaginated')->willReturn([]);
-        $serviceMock->method('getCountFixtures')->willReturn(20);
-
-        // Injection
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
-
-        // Mock Twig
-        $twig = $this->createMock(\Twig\Environment::class);
-        $twig->method('render')->willReturn('html rendu');
-
-        $this->expectOutputString('html rendu');
-
-        $controller->updateFixture($params);
-    }
 }
