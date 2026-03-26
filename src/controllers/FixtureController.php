@@ -216,5 +216,5 @@ class FixtureController
         redirect($GLOBALS['path'] . '/user/fixture/showPaginated');
     }
 
-
+     
 }
