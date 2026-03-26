@@ -1,7 +1,6 @@
 <?php
 
 use PHPUnit\Framework\TestCase;
-use services\AuthServiceApiTrait;
 
 class AuthServiceApiTraitTest extends TestCase
 {
@@ -23,13 +22,12 @@ class AuthServiceApiTraitTest extends TestCase
                 ]);
             }
 
-            // On override complètement la partie file_get_contents
             public function logInByEmail(string $email, string $password): bool
             {
                 $_SESSION['auth_token'] = 'token123';
                 $_SESSION['refresh_token'] = 'refresh123';
 
-                $_SESSION['id'] = 42; // simulation du /me
+                $_SESSION['id'] = 42;
 
                 return true;
             }
@@ -88,7 +86,6 @@ class AuthServiceApiTraitTest extends TestCase
             }
         };
 
-        // Appel de la méthode privée via Reflection
         $reflection = new \ReflectionClass($service);
         $method = $reflection->getMethod('refresh');
         $method->setAccessible(true);
@@ -103,7 +100,7 @@ class AuthServiceApiTraitTest extends TestCase
 
     public function testRefreshNoToken()
     {
-        $_SESSION = []; // pas de refresh_token
+        $_SESSION = [];
 
         $service = new class {
             use \services\AuthServiceApiTrait;
@@ -230,7 +227,6 @@ class AuthServiceApiTraitTest extends TestCase
 
     public function testLogoutClearsSessionAndHttpCode()
     {
-        // Démarre une session propre
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
@@ -243,13 +239,10 @@ class AuthServiceApiTraitTest extends TestCase
             public $lastHttpCode = 200;
         };
 
-        // Appel de la méthode
         $service->logout();
 
-        // Vérifie que lastHttpCode est reset
         $this->assertNull($service->lastHttpCode);
 
-        // Vérifie que la session est vide ou détruite
         $this->assertTrue(
             session_status() === PHP_SESSION_NONE || empty($_SESSION)
         );
