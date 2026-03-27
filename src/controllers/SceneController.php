@@ -15,11 +15,6 @@ class SceneController
     private const INVALID_ID_SPECTACLE = "Invalid id show.";
     private const INVALID_ID_SCENE = "Invalid id scene.";
 
-    public function getSPECTACLE_LIST_VIEW(): string
-    {
-        return self::SPECTACLE_LIST_VIEW;
-    }
-
     public function __construct()
     {
         $this->service = new ServiceApi();
@@ -440,8 +435,5 @@ class SceneController
         header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/scene/change/showDetailScene/' . $idScene);
         exit;
 
-    }
-
-
-        
+    } 
 }
