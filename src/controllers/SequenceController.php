@@ -92,8 +92,7 @@ class SequenceController
         ]);
         // PRG: redirect to sequence list
         $_SESSION['flash'] = ['success' => 'Sequence ajoutée.'];
-        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/showPaginatedSequence');
-        exit;
+        redirect($GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/showPaginatedSequence');
     }
 
     public function deleteSequence($params)
@@ -107,8 +106,7 @@ class SequenceController
         }
 
         $_SESSION['flash'] = ['success' => 'Sequence supprimée.'];
-        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/showPaginatedSequence');
-        exit;
+        redirect($GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/showPaginatedSequence');
     }
 
     public function updateSequenceForm($params)
@@ -152,8 +150,7 @@ class SequenceController
 
         $this->service->putSequence($idSequence, ['name' => $name, 'dateLastModif' => $dateLastModif]);
         $_SESSION['flash'] = ['success' => 'Sequence modifiée.'];
-        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/showPaginatedSequence');
-        exit;
+        redirect($GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/showPaginatedSequence');
     }
 
     public function showDetailSequence($params)
@@ -235,8 +232,7 @@ class SequenceController
 
         $this->service->addSceneToSequence($idSequence, $idScene, $place);
         $_SESSION['flash'] = ['success' => 'Scène ajoutée à la séquence.'];
-        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/change/showDetailSequence/' . $idSequence);
-        exit;
+        redirect($GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/change/showDetailSequence/' . $idSequence);
     }
 
     public function removeScene($params)
@@ -261,8 +257,7 @@ class SequenceController
 
         $this->service->removeSceneFromSequence($idScene);
         $_SESSION['flash'] = ['success' => 'Scène supprimée de la séquence.'];
-        header('Location: ' . $GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/change/showDetailSequence/' . $idSequence);
-        exit;
+        redirect($GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/sequence/change/showDetailSequence/' . $idSequence);
     }
 
     public function updateOrder($params)

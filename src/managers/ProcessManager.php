@@ -171,6 +171,8 @@ class ProcessManager
         $header .= "Sec-WebSocket-Version: 13\r\n";
         $header .= "\r\n"; // Fin des headers obligatoire
 
+        $this->logDebug("[DMX] Sending handshake:\n" . $header);
+
         fwrite($sp, $header);
 
         $response = "";
@@ -189,9 +191,9 @@ class ProcessManager
             $this->logDebug("[DMX] Websocket handshake OK, connection open");
             return true;
         }
-
+        $respSnippet = substr($response, 0, 4000);
         fclose($sp);
-        $this->logDebug('[DMX] Websocket handshake failed');
+        $this->logDebug('[DMX] Websocket handshake failed, response was: ' . $respSnippet);
         return false;
     }
 

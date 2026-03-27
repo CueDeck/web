@@ -25,8 +25,7 @@ class AuthController
     public function goToUserHome()
     {
         //echo "<script>window.location.href='". $GLOBALS['path'] ."/user/fixture/showPaginated';</script>";
-        header('Location: ' . $GLOBALS['path'] . '/user/fixture/showPaginated');
-        exit();
+        redirect($GLOBALS['path'] . '/user/fixture/showPaginated');
     }
 
     public function signInForm()
@@ -62,10 +61,8 @@ class AuthController
             return;
         }
         // PRG : set a flash message and redirect to the login form
-        session_start();
         $_SESSION['flash'] = ['success' => 'Compte créé avec succès. Connectez-vous.'];
-        header('Location: ' . $GLOBALS['path'] . '/logInForm');
-        exit;
+        redirect($GLOBALS['path'] . '/logInForm');
     }
 
     public function logInForm()

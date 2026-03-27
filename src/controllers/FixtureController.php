@@ -73,8 +73,7 @@ class FixtureController
 
         // PRG: store flash in session and redirect to fixtures list
         $_SESSION['flash'] = $flash;
-        header('Location: ' . $GLOBALS['path'] . '/user/fixture/showPaginated');
-        exit;
+        redirect($GLOBALS['path'] . '/user/fixture/showPaginated');
     }
 
     public function addFixtureForm()
@@ -127,8 +126,7 @@ class FixtureController
         ]);
         // PRG: redirect to list with optional flash
         $_SESSION['flash'] = ['success' => 'Fixture ajoutée.'];
-        header('Location: ' . $GLOBALS['path'] . '/user/fixture/showPaginated');
-        exit;
+        redirect($GLOBALS['path'] . '/user/fixture/showPaginated');
     }
 
     public function deleteFixture(array $params)
@@ -137,8 +135,7 @@ class FixtureController
 
         $this->service->deleteFixture($idFixture);
         $_SESSION['flash'] = ['success' => 'Fixture supprimée.'];
-        header('Location: ' . $GLOBALS['path'] . '/user/fixture/showPaginated');
-        exit;
+        redirect($GLOBALS['path'] . '/user/fixture/showPaginated');
     }
 
     public function updateFixtureForm(array $params)
@@ -216,8 +213,7 @@ class FixtureController
             ]
         );
         $_SESSION['flash'] = ['success' => 'Fixture modifiée.'];
-        header('Location: ' . $GLOBALS['path'] . '/user/fixture/showPaginated');
-        exit;
+        redirect($GLOBALS['path'] . '/user/fixture/showPaginated');
     }
 
 
