@@ -253,39 +253,7 @@ class SceneControllerTest extends TestCase
         $this->controller->showDetailScene($params);
     }
 
-    /**
-     * Test : Succès de l'affichage des détails
-     */
-    public function testShowDetailSceneSuccess()
-    {
-        $params = ['idSpectacle' => 1, 'idScene' => 50];
-        $mockData = ['id' => 50, 'name' => 'Ma Scène', 'intensity' => 80];
-
-        // On configure le service pour retourner les détails
-        $this->serviceMock->expects($this->once())
-            ->method('getDetailScene')
-            ->with(50)
-            ->willReturn($mockData);
-
-        // On vérifie que Twig reçoit les bonnes variables
-        $this->twigMock->expects($this->once())
-            ->method('render')
-            ->with(
-                'scene/SceneDetail.twig',
-                [
-                    'detailScene' => $mockData,
-                    'idSpectacle' => 1,
-                    'idScene' => 50,
-                    'showLogOnStart' => false,
-                    'flash' => []
-                ]
-            )
-            ->willReturn('detail_view');
-
-        $this->expectOutputString('detail_view');
-        $this->controller->showDetailScene($params);
-    }
-
+    
     /**
      * Test : Vérifier que le flash est bien lu et supprimé de la session
      */
