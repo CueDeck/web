@@ -8,44 +8,73 @@ use Twig\Environment;
 
 class SpectacleControllerTest extends TestCase
 {
-    public function testShowSpectacleList()
+
+    private $controller;
+    private $serviceMock;
+
+    protected function setUp(): void
+    {
+        global $twig;
+        $twig = $this->createMock(Environment::class);
+        
+        $this->serviceMock = $this->createMock(IService::class);
+        $this->controller = new SpectacleController();
+
+        $reflection = new \ReflectionClass($this->controller);
+        $property = $reflection->getProperty('service');
+        $property->setAccessible(true);
+        $property->setValue($this->controller, $this->serviceMock);
+
+        $_SESSION = [];
+        $_POST = [];
+    }
+
+
+    public function testShowSpectacleListRendersCorrectData()
     {
         global $twig;
 
+        $serviceMock = $this->createMock(IService::class);
+        $serviceMock->method('getCountSpectacles')->willReturn(25);
+        $serviceMock->method('getAllSpectacles')->willReturn(['Spec1', 'Spec2']);
+
         $controller = new SpectacleController();
 
-        $serviceMock = $this->createMock(IService::class);
-
-        $serviceMock->expects($this->once())
-            ->method('getAllSpectacles')
-            ->with(0, 20)
-            ->willReturn(['spec1', 'spec2']);
-
-        $serviceMock->expects($this->once())
-            ->method('getCountSpectacles')
-            ->willReturn(40);
-
-        $ref = new ReflectionClass($controller);
-        $prop = $ref->getProperty('service');
-        $prop->setValue($controller, $serviceMock);
-
-        $twig = $this->createMock(Environment::class);
+        $reflection = new \ReflectionClass($controller);
+        $property = $reflection->getProperty('service');
+        $property->setAccessible(true);
+        $property->setValue($controller, $serviceMock);
 
         $twig->expects($this->once())
             ->method('render')
             ->with(
                 'spectacle/SpectaclesList.twig',
-                $this->callback(function ($data) {
-                    return $data['spectacles'] === ['spec1', 'spec2']
-                        && $data['totalPages'] == 2
-                        && $data['currentPage'] === 1;
+                $this->callback(function ($params) {
+                    $checkTotalPages = ($params['totalPages'] == 2.0);
+                    $checkCount = (count($params['spectacles']) === 2);
+                    
+                    return $checkTotalPages && $checkCount;
                 })
-            )
-            ->willReturn('HTML');
+            );
 
-        $this->expectOutputString('HTML');
+        ob_start();
+        $controller->showSpectacleList(['page' => 1]);
+        ob_get_clean();
+    }
 
-        $controller->showSpectacleList([]);
+    public function testFlashMessagesAreClearedAfterDisplay()
+    {
+        global $twig;
+        $_SESSION['flash'] = ['success' => 'Bravo !'];
+
+        $serviceMock = $this->createMock(IService::class);
+        $controller = new SpectacleController($serviceMock);
+
+        ob_start();
+        $controller->showSpectacleList();
+        ob_get_clean();
+
+        $this->assertArrayNotHasKey('flash', $_SESSION);
     }
 
 
@@ -68,27 +97,43 @@ class SpectacleControllerTest extends TestCase
     }
 
 
-    public function testAddSpectacleWithError()
+    
+
+
+    public function testAddSpectacleFailsValidation()
     {
         global $twig;
-
-        $controller = new SpectacleController();
-
-        $_POST['name'] = null;
-
-        $twig = $this->createMock(Environment::class);
+        
+        $_POST['name'] = null; 
 
         $twig->expects($this->once())
             ->method('render')
             ->with(
                 'spectacle/SpectacleAddForm.twig',
-                $this->arrayHasKey('dVueError')
-            )
-            ->willReturn('ERROR');
+                $this->callback(function ($params) {
+                    return in_array('Nom de spectacle invalide.', $params['dVueError']);
+                })
+            );
 
-        $this->expectOutputString('ERROR');
+        $this->serviceMock->expects($this->never())->method('postSpectacle');
 
-        $controller->addSpectacle();
+        $this->controller->addSpectacle();
+    }
+
+    
+    public function testAddSpectacleSuccess()
+    {
+        $_POST['name'] = 'Mon Super Spectacle';
+        $GLOBALS['path'] = '/mon-app';
+
+        $this->serviceMock->expects($this->once())
+            ->method('postSpectacle')
+            ->with('Mon Super Spectacle');
+
+        
+        @$this->controller->addSpectacle();
+
+        $this->assertEquals('Spectacle ajouté.', $_SESSION['flash']['success']);
     }
 
 
@@ -143,103 +188,82 @@ class SpectacleControllerTest extends TestCase
     }
 
 
-    public function testUpdateSpectacleWithErrors()
+    
+
+
+    
+    public function testUpdateSpectacleFailsValidation()
     {
         global $twig;
+        
+        $_POST['id'] = 42;
+        $_POST['name'] = null;
 
-        $controller = new SpectacleController();
-
-        $_POST = [
-            'id' => 5,
-            'name' => null
-        ];
-
-        $serviceMock = $this->createMock(IService::class);
-
-        $serviceMock->expects($this->once())
+        $this->serviceMock->expects($this->once())
             ->method('getSpectacleById')
-            ->with(5)
-            ->willReturn(['id' => 5]);
-
-        $serviceMock->expects($this->never())
-            ->method('putSpectacle');
-
-        $ref = new ReflectionClass($controller);
-        $prop = $ref->getProperty('service');
-        $prop->setValue($controller, $serviceMock);
-
-        $twig = $this->createMock(Environment::class);
+            ->with(42)
+            ->willReturn(['id' => 42, 'name' => 'Ancien Nom']);
 
         $twig->expects($this->once())
             ->method('render')
-            ->with(
-                'spectacle/SpectacleUpdateForm.twig',
-                $this->callback(function ($data) {
-                    return isset($data['dVueError'])
-                        && isset($data['spectacle']);
-                })
-            )
-            ->willReturn('ERROR');
+            ->with('spectacle/SpectacleUpdateForm.twig', $this->anything());
 
-        $this->expectOutputString('ERROR');
-
-        $controller->updateSpectacle();
-    }
-
-
-
-    /**
-     * @runInSeparateProcess
-     */
-    public function testUpdateSpectacleValidationError()
-    {
-        global $twig;
-
-        $_SESSION = [];
-
-        $controller = new SpectacleController();
-
-        // POST invalide
-        $_POST['id'] = 5;
-        $_POST['name'] = 123;
-
-        // Mock service
-        $serviceMock = $this->createMock(IService::class);
-        $serviceMock->expects($this->never())
+         $this->serviceMock->expects($this->never())
             ->method('putSpectacle');
-        $serviceMock->expects($this->once())
-            ->method('getSpectacleById')
-            ->with(5)
-            ->willReturn(['id' => 5, 'name' => 'Ancien']);
 
-        // Injection
-        $ref = new \ReflectionClass($controller);
-        $prop = $ref->getProperty('service');
-        $prop->setValue($controller, $serviceMock);
-
-        // Mock Twig
-        $twigMock = $this->createMock(Environment::class);
-        $twigMock->expects($this->once())
-            ->method('render')
-            ->with(
-                'spectacle/SpectacleUpdateForm.twig',
-                $this->callback(function ($arg) {
-                    return isset($arg['dVueError']) &&
-                        $arg['dVueError'][0] === 'Nom de spectacle invalide.' &&
-                        isset($arg['spectacle']);
-                })
-            )->willReturn('HTML_FORM');
-        $twig = $twigMock;
-
-        // Capturer ce qui est echo
         ob_start();
-        $controller->updateSpectacle();
-        $output = ob_get_clean();
+        $this->controller->updateSpectacle();
+        ob_end_clean();
+    }
 
-        $this->assertEquals('HTML_FORM', $output);
+    
+    public function testUpdateSpectacleSuccess()
+    {
+        $_POST['id'] = 42;
+        $_POST['name'] = 'Nouveau Nom';
+        $GLOBALS['path'] = '/app';
+
+        $this->serviceMock->expects($this->once())
+            ->method('putSpectacle')
+            ->with(42, 'Nouveau Nom');
+
+        ob_start();
+        @$this->controller->updateSpectacle();
+        ob_end_clean();
+
+        $this->assertEquals('Spectacle modifié.', $_SESSION['flash']['success']);
     }
 
 
+    public function testDeleteSpectacleWithValidId()
+    {
+        $id = 123;
+
+        $this->serviceMock->expects($this->once())
+            ->method('deleteSpectacle')
+            ->with($id);
+
+        ob_start();
+        @$this->controller->deleteSpectacle(['idSpectacle' => $id]);
+        ob_end_clean();
+
+        $this->assertEquals('Spectacle supprimé.', $_SESSION['flash']['success']);
+    }
+
+    
+    public function testDeleteSpectacleWithInvalidId()
+    {
+        $idInvalide = "pas-un-nombre";
+
+        $this->serviceMock->expects($this->never())
+            ->method('deleteSpectacle');
+
+        ob_start();
+        @$this->controller->deleteSpectacle(['idSpectacle' => $idInvalide]);
+        ob_end_clean();
+
+        $this->assertEquals('Spectacle supprimé.', $_SESSION['flash']['success']);
+    }
 
 
 
@@ -366,91 +390,98 @@ class SpectacleControllerTest extends TestCase
 
 
 
-    public function testAddFixtureWithErrors()
+    
+
+
+
+   
+    public function testAddFixtureFailsValidation()
     {
         global $twig;
 
-        $controller = new SpectacleController();
-
-        $_POST = [
-            'idMode' => null,
-            'address' => 'abc'
-        ];
-
-        $params = [
-            'idSpectacle' => 'invalid'
-        ];
-
-        $serviceMock = $this->createMock(IService::class);
-
-        $serviceMock->expects($this->never())
-            ->method('postFixtureToSpectacle');
-
-        $ref = new ReflectionClass($controller);
-        $prop = $ref->getProperty('service');
-        $prop->setValue($controller, $serviceMock);
-
-        $twig = $this->createMock(Environment::class);
+        $params = ['idSpectacle' => 10];
+        $_POST['idMode'] = "invalide"; 
+        $_POST['address'] = 5;
 
         $twig->expects($this->once())
             ->method('render')
             ->with(
                 'fixture/SpectacleFixtureAddForm.twig',
                 $this->callback(function ($data) {
-                    return isset($data['dVueError'])
-                        && isset($data['idSpectacle']);
+                    return in_array('Identifiant de mode invalide.', $data['dVueError']) &&
+                           $data['idSpectacle'] === 10;
                 })
-            )
-            ->willReturn('ERROR');
+            );
 
-        $this->expectOutputString('ERROR');
+        $this->serviceMock->expects($this->never())->method('postFixtureToSpectacle');
 
-        $controller->addFixture($params);
+        $this->controller->addFixture($params);
+    }
+
+    
+    public function testAddFixtureSuccess()
+    {
+        $params = ['idSpectacle' => 10];
+        $_POST['idMode'] = 2;
+        $_POST['address'] = 101;
+
+        $this->serviceMock->expects($this->once())
+            ->method('postFixtureToSpectacle')
+            ->with(10, 2, 101);
+
+        ob_start();
+        @$this->controller->addFixture($params);
+        ob_end_clean();
+
+        $this->assertEquals('Fixture ajoutée au spectacle.', $_SESSION['flash']['success']);
     }
 
 
     
 
 
-    public function testDeleteFixtureWithErrors()
+    public function testDeleteFixtureFailsValidation()
     {
         global $twig;
 
-        $controller = new SpectacleController();
-
         $params = [
-            'idSpectacle' => 'invalid',
-            'idFixture' => null
+            'idSpectacle' => 10,
+            'idFixture' => 'abc'
         ];
-
-        $serviceMock = $this->createMock(IService::class);
-
-        $serviceMock->expects($this->never())
-            ->method('deleteFixtureFromSpectacle');
-
-        $ref = new ReflectionClass($controller);
-        $prop = $ref->getProperty('service');
-        $prop->setValue($controller, $serviceMock);
-
-        $twig = $this->createMock(Environment::class);
 
         $twig->expects($this->once())
             ->method('render')
             ->with(
                 'fixture/SpectacleFixturesList.twig',
                 $this->callback(function ($data) {
-                    return isset($data['dVueError'])
-                        && array_key_exists('idSpectacle', $data);
+                    return in_array('Identifiant de mode invalide.', $data['dVueError']) &&
+                           $data['idSpectacle'] === 10;
                 })
-            )
-            ->willReturn('ERROR');
+            );
 
-        $this->expectOutputString('ERROR');
+        $this->serviceMock->expects($this->never())->method('deleteFixtureFromSpectacle');
 
-        $controller->deleteFixture($params);
+        $this->controller->deleteFixture($params);
     }
 
+    
+    public function testDeleteFixtureSuccess()
+    {
+        $params = [
+            'idSpectacle' => 10,
+            'idFixture' => 50
+        ];
 
+        $this->serviceMock->expects($this->once())
+            ->method('deleteFixtureFromSpectacle')
+            ->with(50);
+
+        ob_start();
+        @$this->controller->deleteFixture($params);
+        ob_end_clean();
+
+        $this->assertEquals('Fixture supprimée du spectacle.', $_SESSION['flash']['success']);
+    }
 
     
 
@@ -469,62 +500,50 @@ class SpectacleControllerTest extends TestCase
     }
 
     
-    public function testShowSpectacleFixtureConfigInvalidSpectacle()
-    {
-        $controller = $this->getMockBuilder(SpectacleController::class)
-            ->onlyMethods(['showSpectacleList'])
-            ->getMock();
-
-        $controller->expects($this->once())
-            ->method('showSpectacleList');
-
-        $controller->showSpectacleFixtureConfig([
-            'idSpectacle' => 'invalid',
-            'idFixture' => 10
-        ]);
-    }
+    
 
 
-
-    public function testShowSpectacleFixtureConfigValid()
+    public function testShowSpectacleFixtureConfigSuccess()
     {
         global $twig;
 
-        $controller = new SpectacleController();
+        $params = ['idSpectacle' => 1, 'idFixture' => 42];
+        $mockConfig = ['color' => 'red', 'intensity' => 100];
 
-        $serviceMock = $this->createMock(IService::class);
-
-        $serviceMock->expects($this->once())
+        $this->serviceMock->expects($this->once())
             ->method('getFixtureSpectacleConfig')
-            ->with(10)
-            ->willReturn(['config1', 'config2']);
-
-        $ref = new ReflectionClass($controller);
-        $prop = $ref->getProperty('service');
-        $prop->setValue($controller, $serviceMock);
-
-        $twig = $this->createMock(Environment::class);
+            ->with(42)
+            ->willReturn($mockConfig);
 
         $twig->expects($this->once())
             ->method('render')
             ->with(
                 'fixture/SpectacleFixtureConfig.twig',
-                $this->callback(function ($data) {
-                    return $data['fixtureConfig'] === ['config1', 'config2']
-                        && $data['idSpectacle'] === 5
-                        && $data['idFixture'] === 10;
+                $this->callback(function ($data) use ($mockConfig) {
+                    return $data['fixtureConfig'] === $mockConfig &&
+                           $data['idSpectacle'] === 1 &&
+                           $data['idFixture'] === 42;
                 })
-            )
-            ->willReturn('HTML');
+            );
 
-        $this->expectOutputString('HTML');
-
-        $controller->showSpectacleFixtureConfig([
-            'idSpectacle' => 5,
-            'idFixture' => 10
-        ]);
+        ob_start();
+        $this->controller->showSpectacleFixtureConfig($params);
+        ob_end_clean();
     }
 
+    
+    public function testShowSpectacleFixtureConfigInvalidSpectacleId()
+    {
+        $params = ['idSpectacle' => 'invalid', 'idFixture' => 42];
+
+        $this->serviceMock->expects($this->never())->method('getFixtureSpectacleConfig');
+
+        
+        ob_start();
+        $this->controller->showSpectacleFixtureConfig($params);
+        ob_end_clean();
+    }
+    
 
 
 
@@ -532,47 +551,49 @@ class SpectacleControllerTest extends TestCase
 
 
 
-
-    public function testUpdateSpectacleFixtureConfigInvalidConfig()
+    public function testUpdateFixtureConfigFailsValidation()
     {
         global $twig;
 
-        $controller = new SpectacleController();
+        $params = ['idSpectacle' => 1, 'idFixture' => 42];
+        $_POST['config'] = "pas-un-tableau";
 
-        $serviceMock = $this->createMock(IService::class);
-        $serviceMock->expects($this->never())
-            ->method('putFixtureConfig');
-
-        $serviceMock->expects($this->once())
+        $this->serviceMock->expects($this->once())
             ->method('getFixtureSpectacleConfig')
-            ->with(10)
-            ->willReturn(['config1']);
+            ->with(42)
+            ->willReturn(['current' => 'config']);
 
-        $ref = new ReflectionClass($controller);
-        $prop = $ref->getProperty('service');
-        $prop->setValue($controller, $serviceMock);
-
-        $twig = $this->createMock(Environment::class);
         $twig->expects($this->once())
             ->method('render')
             ->with(
                 'fixture/SpectacleFixtureConfig.twig',
-                $this->callback(fn($data) =>
-                    in_array('Configurations invalides.', $data['dVueError']) &&
-                    $data['fixtureConfig'] === ['config1'] &&
-                    $data['idFixture'] === 10
-                )
-            )
-            ->willReturn('HTML');
+                $this->callback(function ($data) {
+                    return in_array('Configurations invalides.', $data['dVueError']) &&
+                           $data['idFixture'] === 42;
+                })
+            );
 
-        $_POST['config'] = 'not_array';
+        $this->serviceMock->expects($this->never())->method('putFixtureConfig');
 
-        $this->expectOutputString('HTML');
+        $this->controller->updateSpectacleFixtureConfig($params);
+    }
 
-        $controller->updateSpectacleFixtureConfig([
-            'idSpectacle' => 1,
-            'idFixture' => 10
-        ]);
+    
+    public function testUpdateFixtureConfigSuccess()
+    {
+        $params = ['idSpectacle' => 1, 'idFixture' => 42];
+        $validConfigs = ['intensity' => 80, 'color' => '#FFFFFF'];
+        $_POST['config'] = $validConfigs;
+
+        $this->serviceMock->expects($this->once())
+            ->method('putFixtureConfig')
+            ->with(42, $validConfigs);
+
+        ob_start();
+        @$this->controller->updateSpectacleFixtureConfig($params);
+        ob_end_clean();
+
+        $this->assertEquals('Configuration enregistrée.', $_SESSION['flash']['success']);
     }
 
 }

@@ -3,637 +3,752 @@
 use PHPUnit\Framework\TestCase;
 use controllers\SceneController;
 use services\IService;
+use services\ServiceApi;
 use Twig\Environment;
-
-
 
 
 class SceneControllerTest extends TestCase
 {
-    public function testConstructeurInitialiseService()
-    {
-        $controller = new SceneController();
+    private $controller;
+    private $serviceMock;
+    private $twigMock;
 
-        $this->assertInstanceOf(SceneController::class, $controller);
+    protected function setUp(): void
+    {
+        $this->serviceMock = $this->createMock(ServiceApi::class);
+        
+        $this->twigMock = $this->createMock(\Twig\Environment::class);
+        $GLOBALS['twig'] = $this->twigMock;
+
+        $this->controller = new SceneController();
+        $reflection = new \ReflectionClass($this->controller);
+        $property = $reflection->getProperty('service');
+        $property->setAccessible(true);
+        $property->setValue($this->controller, $this->serviceMock);
+        
+        $_SESSION = [];
     }
 
+    
     public function testShowPaginatedSceneWithInvalidId()
     {
-        global $twig;
+        $params = ['idSpectacle' => 'not-an-int'];
 
-        $controller = new SceneController();
-
-        $params = [
-            'idSpectacle' => 'abc',
-            'page' => 1
-        ];
-
-        $twig = $this->createMock(Environment::class);
-
-        $twig->expects($this->once())
+        $this->twigMock->expects($this->once())
             ->method('render')
-            ->with(
-                'spectacle/SpectaclesList.twig',
-                $this->callback(function ($data) {
-                    return isset($data['dVueError']);
-                })
-            )
-            ->willReturn('html erreur');
+            ->with('spectacle/SpectaclesList.twig', $this->callback(function($args) {
+                return in_array("Invalid id show.", $args['dVueError']);
+            }))
+            ->willReturn('html_error_content');
 
-        $this->expectOutputString('html erreur');
-
-        $controller->showPaginatedScene($params);
+        $this->expectOutputString('html_error_content');
+        
+        $this->controller->showPaginatedScene($params);
     }
 
-    public function testShowPaginatedSceneValid()
+    
+    public function testShowPaginatedSceneSuccess()
     {
-        global $twig;
+        $params = ['idSpectacle' => 5, 'page' => 2];
+        $limit = 10;
+        $offset = 10;
 
-        $controller = new SceneController();
-
-        $params = [
-            'idSpectacle' => 5,
-            'page' => 2
-        ];
-
-        $serviceMock = $this->createMock(IService::class);
-
-        $serviceMock->expects($this->once())
+        $mockScenes = [['id' => 1, 'name' => 'Scene 1']];
+        
+        $this->serviceMock->expects($this->once())
             ->method('getScenesPaginated')
-            ->with(5, 10, 10)
-            ->willReturn(['scene1', 'scene2']);
+            ->with(5, $offset, $limit)
+            ->willReturn($mockScenes);
 
-        $serviceMock->expects($this->once())
+        $this->serviceMock->expects($this->once())
             ->method('getCountScenes')
             ->with(5)
-            ->willReturn(20);
+            ->willReturn(25);
 
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
-
-        $twig = $this->createMock(Environment::class);
-
-        $twig->expects($this->once())
+        $this->twigMock->expects($this->once())
             ->method('render')
-            ->with(
-                'scene/SceneList.twig',
-                $this->callback(function ($data) {
-                    return $data['idSpectacle'] == 5
-                        && $data['currentPage'] == 2
-                        && $data['totalPages'] == 2
-                        && isset($data['scenes']);
-                })
-            )
-            ->willReturn('html ok');
+            ->with('scene/SceneList.twig', [
+                'scenes' => $mockScenes,
+                'idSpectacle' => 5,
+                'currentPage' => 2,
+                'totalPages' => 3.0,
+                'flash' => []
+            ])
+            ->willReturn('html_content');
 
-        $this->expectOutputString('html ok');
+        $this->expectOutputString('html_content');
 
-        $controller->showPaginatedScene($params);
+        $this->controller->showPaginatedScene($params);
     }
 
+   
+    public function testShowPaginatedSceneWithFlashMessages()
+    {
+        $_SESSION['flash'] = ['success' => 'Opération réussie'];
+        $params = ['idSpectacle' => 1];
+
+        $this->twigMock->method('render')->with(
+            $this->anything(),
+            $this->callback(function($args) {
+                return $args['flash'] === ['success' => 'Opération réussie'];
+            })
+        );
+
+        $this->controller->showPaginatedScene($params);
+
+        $this->assertArrayNotHasKey('flash', $_SESSION);
+    }
+
+
+    
+    public function testAddSceneFormWithInvalidId()
+    {
+        $params = ['idSpectacle' => 'abc']; 
+
+        $this->twigMock->expects($this->once())
+            ->method('render')
+            ->with(
+                'spectacle/SpectaclesList.twig', 
+                $this->callback(function($args) {
+                    return isset($args['dVueError']) && in_array("Invalid id show.", $args['dVueError']);
+                })
+            )
+            ->willReturn('html_error_page');
+
+        $this->expectOutputString('html_error_page');
+
+        $this->controller->addSceneForm($params);
+    }
+
+    
+    public function testAddSceneFormSuccess()
+    {
+        $params = ['idSpectacle' => 42]; // Valide
+
+        $this->twigMock->expects($this->once())
+            ->method('render')
+            ->with(
+                'scene/SceneAddForm.twig',
+                ['idSpectacle' => 42]
+            )
+            ->willReturn('html_form_page');
+
+        $this->expectOutputString('html_form_page');
+
+        $this->controller->addSceneForm($params);
+    }
 
 
 
     
 
 
-    public function testAddSceneFormValidId()
+    public function testAddSceneValidationFails()
     {
-        $controller = new SceneController();
-
-        $twigMock = $this->createMock(Environment::class);
-        $twigMock->expects($this->once())
-            ->method('render')
-            ->with(
-                'scene/SceneAddForm.twig',
-                $this->callback(function ($data) {
-                    return isset($data['idSpectacle']) && $data['idSpectacle'] === 5;
-                })
-            )
-            ->willReturn('HTML_VALID');
-
-        $GLOBALS['twig'] = $twigMock;
-
-        $this->expectOutputString('HTML_VALID');
-
-        $controller->addSceneForm(['idSpectacle' => 5]);
-    }
-
-
-
-
-
-    /**
-     * @runInSeparateProcess
-     */
-    public function testAddSceneInvalidInputs()
-    {
-        $controller = new SceneController();
-
-        $ref = new ReflectionClass($controller);
-        $invalidIdMsg = $ref->getConstant('INVALID_ID_SPECTACLE');
-
-        $twigMock = $this->createMock(Environment::class);
-        $twigMock->expects($this->once())
-            ->method('render')
-            ->with(
-                'scene/SceneAddForm.twig',
-                $this->callback(function ($data) use ($invalidIdMsg) {
-                    return isset($data['dVueError']) 
-                        && in_array($invalidIdMsg, $data['dVueError'])
-                        && $data['idSpectacle'] === 'invalid';
-                })
-            )
-            ->willReturn('HTML_INVALID');
-
-        $GLOBALS['twig'] = $twigMock;
-
+        $params = ['idSpectacle' => 'not-an-int']; 
         $_POST = [
-            'name' => '',
-            'time' => 123,
-            'fadeIn' => 'abc',
-            'fadeOut' => 'xyz',
-            'intensity' => 'none',
+            'name' => '', 
+            'time' => '10:00',
+            'fadeIn' => 5,
+            'fadeOut' => 5,
+            'intensity' => 100
         ];
 
-        $this->expectOutputString('HTML_INVALID');
-
-        $controller->addScene(['idSpectacle' => 'invalid']);
-    }
-
-
-
-    public function testDeleteSceneInvalidId()
-    {
-        global $twig;
-
-        $controller = new SceneController();
-
-        $twig = $this->createMock(Environment::class);
-        $twig->expects($this->once())
+        $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
-                'scene/SceneList.twig',
-                $this->callback(function ($data) {
-                    return isset($data['dVueError'][0])
-                        && isset($data['dVueError'][1])
-                        && $data['idSpectacle'] === 'invalid';
+                $this->equalTo('scene/SceneAddForm.twig'),
+                $this->callback(function($settings) {
+                    return !empty($settings['dVueError']) && $settings['idSpectacle'] === 'not-an-int';
                 })
             )
-            ->willReturn('HTML');
+            ->willReturn('html_content');
 
-        $this->expectOutputString('HTML');
+        ob_start();
+        $this->controller->addScene($params);
+        $output = ob_get_clean();
 
-        $controller->deleteScene([
-            'idSpectacle' => 'invalid',
-            'idScene' => 'invalid'
-        ]);
+        $this->assertEquals('html_content', $output);
+        $this->assertArrayNotHasKey('flash', $_SESSION);
     }
 
+    public function testAddSceneSuccess()
+    {
+        $params = ['idSpectacle' => 123];
+        $_POST = [
+            'name' => 'Scène de test',
+            'time' => '00:05:00',
+            'fadeIn' => 2,
+            'fadeOut' => 2,
+            'intensity' => 80
+        ];
 
+        $this->serviceMock->expects($this->once())
+            ->method('postScene')
+            ->with(
+                $this->equalTo(123),
+                $this->callback(function($data) {
+                    return $data['name'] === 'Scène de test' && $data['fadeIn'] === 2;
+                })
+            );
+
+        $this->twigMock->expects($this->never())->method('render');
+
+     
+        ob_start();
+        $this->controller->addScene($params);
+        ob_get_clean();
+
+        $this->assertEquals('Scène ajoutée.', $_SESSION['flash']['success']);
+    }
 
     
 
+
+
+    public function testDeleteSceneValidationFails()
+    {
+        $params = [
+            'idSpectacle' => 123,
+            'idScene' => 'abc'
+        ];
+
+        $this->twigMock->expects($this->once())
+            ->method('render')
+            ->with(
+                $this->equalTo('scene/SceneList.twig'),
+                $this->callback(function($settings) {
+                    return in_array("Invalid id scene.", $settings['dVueError']) 
+                        && $settings['idSpectacle'] === 123;
+                })
+            )
+            ->willReturn('html_list_with_error');
+
+        ob_start();
+        $this->controller->deleteScene($params);
+        $output = ob_get_clean();
+
+        $this->assertEquals('html_list_with_error', $output);
+        $this->serviceMock->expects($this->never())->method('deleteScene');
+    }
+
+    public function testDeleteSceneSuccess()
+    {
+        $params = [
+            'idSpectacle' => 123,
+            'idScene' => 45
+        ];
+
+        $this->serviceMock->expects($this->once())
+            ->method('deleteScene')
+            ->with($this->equalTo(45));
+
+        ob_start();
+        $this->controller->deleteScene($params);
+        ob_get_clean();
+
+        $this->assertArrayHasKey('flash', $_SESSION);
+        $this->assertEquals('Scène supprimée.', $_SESSION['flash']['success']);
+    }
+
+    
+    
+
+    
     public function testShowDetailSceneInvalidIds()
     {
-        global $twig;
+        $params = ['idSpectacle' => 'abc', 'idScene' => null];
 
-        $controller = new SceneController();
-
-        $twig = $this->createMock(Environment::class);
-
-        $ref = new \ReflectionClass($controller);
-        $const = $ref->getReflectionConstant('SPECTACLE_LIST_VIEW');
-        $constValue = $const->getValue();
-
-        $twig->expects($this->once())
+        $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
-                $constValue,
-                $this->callback(fn($data) => isset($data['dVueError']))
-            )
-            ->willReturn('HTML');
-
-        $this->expectOutputString('HTML');
-
-        $controller->showDetailScene(['idSpectacle' => 'invalid', 'idScene' => 'invalid']);
-    }
-
-
-    public function testShowDetailSceneValid()
-    {
-        global $twig;
-
-        $controller = new SceneController();
-
-        $params = [
-            'idSpectacle' => 5,
-            'idScene' => 10
-        ];
-
-        $serviceMock = $this->createMock(IService::class);
-
-        $serviceMock->expects($this->once())
-            ->method('getDetailScene')
-            ->with(10)
-            ->willReturn([
-                'name' => 'Scene test'
-            ]);
-
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
-
-        $twig = $this->createMock(Environment::class);
-
-        $twig->expects($this->once())
-            ->method('render')
-            ->with(
-                'scene/SceneDetail.twig',
-                $this->callback(function ($data) {
-                    return $data['idSpectacle'] === 5
-                        && $data['idScene'] === 10
-                        && isset($data['detailScene']);
+                'spectacle/SpectaclesList.twig', 
+                $this->callback(function($args) {
+                    return isset($args['dVueError']) && count($args['dVueError']) > 0;
                 })
             )
-            ->willReturn('html detail');
+            ->willReturn('error_view');
 
-        $this->expectOutputString('html detail');
-
-        $controller->showDetailScene($params);
+        $this->expectOutputString('error_view');
+        $this->controller->showDetailScene($params);
     }
 
-
-
-
-
-
-    public function testAddFixtureFormWithErrors()
+    
+    
+    public function testShowDetailSceneConsumesFlash()
     {
-        global $twig;
+        $_SESSION['flash'] = ['info' => 'Bonjour'];
+        $params = ['idSpectacle' => 1, 'idScene' => 1];
 
-        $controller = new SceneController();
+        $this->serviceMock->method('getDetailScene')->willReturn([]);
 
-        $params = [
-            'idSpectacle' => 'abc',
-            'idScene' => 'xyz'
-        ];
-
-        $serviceMock = $this->createMock(IService::class);
-        $serviceMock->expects($this->never())
-            ->method('getFixtureNotInScene');
-
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
-
-        $twig = $this->createMock(Environment::class);
-
-        $twig->expects($this->once())
+        $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
-                $controller->getSPECTACLE_LIST_VIEW(),
-                $this->callback(function ($data) {
-                    return isset($data['dVueError']) && count($data['dVueError']) >= 1;
+                $this->anything(),
+                $this->callback(function($args) {
+                    return $args['flash'] === ['info' => 'Bonjour'];
                 })
-            )
-            ->willReturn('html erreur');
+            );
 
-        $this->expectOutputString('html erreur');
+        $this->controller->showDetailScene($params);
 
-        $controller->addFixtureForm($params);
+        $this->assertArrayNotHasKey('flash', $_SESSION);
     }
 
 
-    public function testAddFixtureFormValid()
+
+
+    
+    public function testAddFixtureFormValidationErrors()
     {
-        global $twig;
-
-        $controller = new SceneController();
-
         $params = [
-            'idSpectacle' => 5,
-            'idScene' => 10
+            'idSpectacle' => 'invalid-id',
+            'idScene' => 'invalid-scene'
         ];
 
-        $serviceMock = $this->createMock(IService::class);
+        $this->twigMock->expects($this->once())
+            ->method('render')
+            ->with(
+                'spectacle/SpectaclesList.twig', 
+                $this->callback(function($args) {
+                    return isset($args['dVueError']) && count($args['dVueError']) === 2;
+                })
+            )
+            ->willReturn('error_page_content');
 
-        $serviceMock->expects($this->once())
+        $this->expectOutputString('error_page_content');
+
+        $this->controller->addFixtureForm($params);
+    }
+
+
+    public function testAddFixtureFormSuccess()
+    {
+        $params = [
+            'idSpectacle' => 10,
+            'idScene' => 5
+        ];
+
+        $mockFixtures = [
+            ['id' => 1, 'name' => 'Projecteur LED'],
+            ['id' => 2, 'name' => 'Lyre Spot']
+        ];
+
+        $this->serviceMock->expects($this->once())
             ->method('getFixtureNotInScene')
-            ->with(10, 5)
-            ->willReturn(['fixture1', 'fixture2']);
+            ->with(5, 10) 
+            ->willReturn($mockFixtures);
 
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
-
-        $twig = $this->createMock(Environment::class);
-
-        $twig->expects($this->once())
+        $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
                 'scene/SceneAddFixtureForm.twig',
                 [
-                    'fixtures' => ['fixture1', 'fixture2'],
-                    'idSpectacle' => 5,
-                    'idScene' => 10,
+                    'fixtures' => $mockFixtures,
+                    'idSpectacle' => 10,
+                    'idScene' => 5,
                 ]
             )
-            ->willReturn('html ok');
+            ->willReturn('form_html');
 
-        $this->expectOutputString('html ok');
+        $this->expectOutputString('form_html');
 
-        $controller->addFixtureForm($params);
+        $this->controller->addFixtureForm($params);
     }
 
 
 
+  
 
 
 
-    public function testAddFixtureWithErrors()
+    public function testAddFixtureValidationFails()
     {
-        global $twig;
-
-        $controller = new SceneController();
-
         $params = [
-            'idSpectacle' => 'abc',
-            'idScene' => 'xyz'
+            'idSpectacle' => 123,
+            'idScene' => 'invalid-id'
         ];
+        
+        $_POST['idFixture'] = null;
 
-        $_POST = [
-            'idFixture' => 'bad-format'
-        ];
-
-        $serviceMock = $this->createMock(IService::class);
-        $serviceMock->expects($this->never())
-            ->method('postFixtureToScene');
-
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
-
-        $twig = $this->createMock(Environment::class);
-
-        $twig->expects($this->once())
+        $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
-                'scene/SceneAddFixtureForm.twig',
-                $this->callback(function ($data) {
-                    return isset($data['dVueError']) && count($data['dVueError']) >= 1;
+                $this->equalTo('scene/SceneAddFixtureForm.twig'),
+                $this->callback(function($settings) {
+                    return !empty($settings['dVueError']) && $settings['idScene'] === 'invalid-id';
                 })
             )
-            ->willReturn('html erreur');
+            ->willReturn('form_error_content');
 
-        $this->expectOutputString('html erreur');
+        ob_start();
+        $this->controller->addFixture($params);
+        $output = ob_get_clean();
 
-        $controller->addFixture($params);
+        $this->assertEquals('form_error_content', $output);
     }
 
-
-   
-
-
-
-
-
-    public function testSaveConfigWithErrors()
+    public function testAddFixtureSuccess()
     {
-        global $twig;
-
-        $controller = new SceneController();
-
         $params = [
-            'idSpectacle' => 'abc',
-            'idScene' => 'xyz'
-        ];
-
-        $_POST = [
-            'config' => []
-        ];
-
-        $serviceMock = $this->createMock(IService::class);
-        $serviceMock->expects($this->never())
-            ->method('updateConfig');
-
-        $reflection = new ReflectionClass($controller);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
-
-        $twig = $this->createMock(Environment::class);
-
-        $twig->expects($this->once())
-            ->method('render')
-            ->with(
-                'scene/SceneDetail.twig',
-                $this->callback(function ($data) {
-                    return isset($data['dVueError'])
-                        && count($data['dVueError']) >= 1
-                        && isset($data['idSpectacle'])
-                        && isset($data['idScene']);
-                })
-            )
-            ->willReturn('html erreur');
-
-        $this->expectOutputString('html erreur');
-
-        $controller->saveConfig($params);
-    }
-
-
-    public function testSaveConfigErrorInvalidIds()
-    {
-        global $twig;
-
-        $controller = new SceneController();
-
-        // Mock Twig
-        $twig = $this->createMock(Environment::class);
-
-        $ref = new \ReflectionClass(SceneController::class);
-        $invalidIdSpectacle = $ref->getConstant('INVALID_ID_SPECTACLE');
-        $invalidIdScene = $ref->getConstant('INVALID_ID_SCENE');
-
-        $twig->expects($this->once())
-            ->method('render')
-            ->with(
-                'scene/SceneDetail.twig',
-                $this->callback(function ($data) use ($invalidIdSpectacle, $invalidIdScene) {
-                    return isset($data['dVueError'])
-                        && in_array($invalidIdSpectacle, $data['dVueError'])
-                        && in_array($invalidIdScene, $data['dVueError']);
-                })
-            )
-            ->willReturn('HTML');
-
-        $this->expectOutputString('HTML');
-
-        $_POST['config'] = ['some' => 'value'];
-        $controller->saveConfig([
-            'idSpectacle' => 'invalid',
-            'idScene' => 'invalid'
-        ]);
-    }
-
-    public function testSaveConfigErrorEmptyConfig()
-    {
-        global $twig;
-        $_POST['config'] = [];
-        $_SESSION = [];
-
-        $params = ['idSpectacle' => 5, 'idScene' => 10];
-
-        $controller = new SceneController();
-
-        $twig = $this->createMock(Environment::class);
-        $twig->expects($this->once())
-            ->method('render')
-            ->with(
-                'scene/SceneDetail.twig',
-                $this->callback(function ($data) {
-                    return isset($data['dVueError'])
-                        && in_array('Aucune donnée valide reçue.', $data['dVueError']);
-                })
-            )
-            ->willReturn('HTML');
-
-        $this->expectOutputString('HTML');
-
-        $controller->saveConfig($params);
-    }
-
-
-
-    public function testUpdateSceneForm()
-    {
-        global $twig;
-
-        $controller = new SceneController();
-
-        $params = [
-            'idSpectacle' => 5,
+            'idSpectacle' => 1,
             'idScene' => 10
         ];
+        
+        $_POST['idFixture'] = "50-3";
 
-        $serviceMock = $this->createMock(IService::class);
+        $this->serviceMock->expects($this->once())
+            ->method('postFixtureToScene')
+            ->with(
+                $this->equalTo(10),
+                $this->equalTo(50),
+                $this->equalTo(3)
+            );
 
-        $serviceMock->expects($this->once())
+        ob_start();
+        $this->controller->addFixture($params);
+        ob_get_clean();
+
+        $this->assertArrayHasKey('flash', $_SESSION);
+        $this->assertEquals('Fixture ajoutée à la scène.', $_SESSION['flash']['success']);
+    }
+
+
+
+
+
+    public function testSaveConfigValidationFails()
+    {
+        $params = [
+            'idSpectacle' => 1,
+            'idScene' => 10
+        ];
+        $_POST['config'] = [];
+
+        $this->twigMock->expects($this->once())
+            ->method('render')
+            ->with(
+                $this->equalTo('scene/SceneDetail.twig'),
+                $this->callback(function($settings) {
+                    return in_array('Aucune donnée valide reçue.', $settings['dVueError']);
+                })
+            )
+            ->willReturn('error_page');
+
+        ob_start();
+        $this->controller->saveConfig($params);
+        $output = ob_get_clean();
+
+        $this->assertEquals('error_page', $output);
+        $this->serviceMock->expects($this->never())->method('updateConfig');
+    }
+
+    public function testSaveConfigSuccess()
+    {
+        $params = [
+            'idSpectacle' => 1,
+            'idScene' => 10
+        ];
+        
+        $configData = [
+            'fixture_1' => ['dimmer' => 255, 'color' => '#FFFFFF'],
+            'fixture_2' => ['dimmer' => 128]
+        ];
+        $_POST['config'] = $configData;
+
+        $this->serviceMock->expects($this->once())
+            ->method('updateConfig')
+            ->with(
+                $this->equalTo(10),
+                $this->equalTo($configData)
+            );
+
+        ob_start();
+        $this->controller->saveConfig($params);
+        ob_get_clean();
+
+        $this->assertArrayHasKey('flash', $_SESSION);
+        $this->assertEquals('Configuration enregistrée.', $_SESSION['flash']['success']);
+    }
+
+
+
+    
+    public function testUpdateSceneFormSuccess()
+    {
+        $params = [
+            'idSpectacle' => 10,
+            'idScene' => 5
+        ];
+
+        $mockOldScene = [
+            'id' => 5,
+            'name' => 'Ancienne Scène',
+            'time' => '00:10:00',
+            'intensity' => 100
+        ];
+
+       $this->serviceMock->expects($this->once())
             ->method('getSceneById')
-            ->with(10)
-            ->willReturn([
-                'name' => 'Scene test',
-                'time' => '10:00'
-            ]);
+            ->with(5)
+            ->willReturn($mockOldScene);
 
-        $reflection = new ReflectionClass(SceneController::class);
-        $property = $reflection->getProperty('service');
-        $property->setValue($controller, $serviceMock);
-
-        $twig = $this->createMock(Environment::class);
-
-        $twig->expects($this->once())
+        $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
                 'scene/SceneUpdateForm.twig',
                 [
-                    'idScene' => 10,
-                    'idSpectacle' => 5,
-                    'oldScene' => [
-                        'name' => 'Scene test',
-                        'time' => '10:00'
-                    ],
+                    'idScene' => 5,
+                    'idSpectacle' => 10,
+                    'oldScene' => $mockOldScene,
                 ]
             )
-            ->willReturn('html form');
+            ->willReturn('html_form_content');
 
-        $this->expectOutputString('html form');
+        $this->expectOutputString('html_form_content');
 
-        $controller->updateSceneForm($params);
+        $this->controller->updateSceneForm($params);
     }
 
 
 
 
 
-
-
-
-
-    public function testShowLog()
+    public function testUpdateSceneValidationFails()
     {
-        global $twig;
-
-        $controller = new SceneController();
-
         $params = [
-            'idSpectacle' => 5,
-            'idScene' => 10
+            'idSpectacle' => 1,
+            'idScene' => 'pas-un-int'
+        ];
+        
+        $_POST = [
+            'name' => 'Nouvelle scène',
+            'time' => '00:10:00',
+            'fadeIn' => 2,
+            'fadeOut' => 2,
+            'intensity' => 100
         ];
 
-        $twig = $this->createMock(Environment::class);
+        $this->twigMock->expects($this->once())
+            ->method('render')
+            ->with(
+                $this->equalTo('scene/SceneUpdateForm.twig'),
+                $this->callback(function($settings) {
+                    return in_array('Identifiant de scene invalide', $settings['dVueError']);
+                })
+            )
+            ->willReturn('update_form_error');
 
-        $twig->expects($this->once())
+        ob_start();
+        $this->controller->updateScene($params);
+        $output = ob_get_clean();
+
+        $this->assertEquals('update_form_error', $output);
+    }
+
+    public function testUpdateSceneSuccess()
+    {
+        $params = [
+            'idSpectacle' => 5,
+            'idScene' => 42
+        ];
+        
+        $_POST = [
+            'name' => 'Scène modifiée',
+            'time' => '00:05:00',
+            'fadeIn' => 3,
+            'fadeOut' => 1,
+            'intensity' => 50
+        ];
+
+        $this->serviceMock->expects($this->once())
+            ->method('updateScene')
+            ->with(
+                $this->equalTo(42),
+                $this->callback(function($data) {
+                    return $data['name'] === 'Scène modifiée' && 
+                        $data['intensity'] === 50 &&
+                        $data['date'] === date('Y-m-d');
+                })
+            );
+
+        ob_start();
+        $this->controller->updateScene($params);
+        ob_get_clean();
+
+        $this->assertArrayHasKey('flash', $_SESSION);
+        $this->assertEquals('Scène modifiée.', $_SESSION['flash']['success']);
+    }
+
+    
+
+
+    
+    public function testShowLogRendersTemplateWithCorrectParams()
+    {
+        $params = [
+            'idSpectacle' => 7,
+            'idScene' => 101
+        ];
+
+        $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
                 'scene/SceneLog.twig',
                 [
-                    'idSpectacle' => 5,
+                    'idSpectacle' => 7,
+                    'idScene' => 101,
+                ]
+            )
+            ->willReturn('html_log_content');
+
+        $this->expectOutputString('html_log_content');
+
+        $this->controller->showLog($params);
+    }
+
+
+    
+    public function testLogCallsShowLogLogic()
+    {
+        $params = [
+            'idSpectacle' => 99,
+            'idScene' => 88
+        ];
+
+        $this->twigMock->expects($this->once())
+            ->method('render')
+            ->with(
+                'scene/SceneLog.twig',
+                [
+                    'idSpectacle' => 99,
+                    'idScene' => 88,
+                ]
+            )
+            ->willReturn('html_from_log_alias');
+
+        $this->expectOutputString('html_from_log_alias');
+
+        $this->controller->log($params);
+    }
+
+    
+
+    
+    public function testRemoveFixtureFormValidationErrors()
+    {
+        $params = [
+            'idSpectacle' => 'abc',
+            'idScene' => null
+        ];
+
+        $this->twigMock->expects($this->once())
+            ->method('render')
+            ->with(
+                'spectacle/SpectaclesList.twig', // Constante SPECTACLE_LIST_VIEW
+                $this->callback(function($args) {
+                    return isset($args['dVueError']) && count($args['dVueError']) > 0;
+                })
+            )
+            ->willReturn('error_page');
+
+        $this->expectOutputRegex('/error_page/');
+
+        $this->controller->removeFixtureForm($params);
+    }
+
+    public function testRemoveFixtureFormSuccess()
+    {
+        $params = [
+            'idSpectacle' => 1,
+            'idScene' => 10
+        ];
+
+        $mockFixturesInScene = [
+            ['id' => 100, 'name' => 'Projecteur A'],
+            ['id' => 101, 'name' => 'Projecteur B']
+        ];
+
+        $this->serviceMock->expects($this->once())
+            ->method('getFixtureInScene')
+            ->with(10)
+            ->willReturn($mockFixturesInScene);
+
+        $this->twigMock->expects($this->once())
+            ->method('render')
+            ->with(
+                'scene/SceneRemoveFixtureForm.twig',
+                [
+                    'fixtures' => $mockFixturesInScene,
+                    'idSpectacle' => 1,
                     'idScene' => 10,
                 ]
             )
-            ->willReturn('html log');
+            ->willReturn('form_remove_html');
 
-        $this->expectOutputString('html log');
+        $this->expectOutputRegex('/form_remove_html/');
 
-        $controller->showLog($params);
+        $this->controller->removeFixtureForm($params);
     }
 
 
 
 
+    
+    public function testRemoveFixtureValidationErrors()
+    {
+        $params = [
+            'idSpectacle' => 'texte-invalide', 
+            'idScene' => 10
+        ];
+        
+        $_POST['idFixture'] = '100-1'; 
+
+        $this->twigMock->expects($this->once())
+            ->method('render')
+            ->with(
+                'scene/SceneRemoveFixtureForm.twig',
+                $this->callback(function($args) {
+                    return isset($args['dVueError']) && 
+                           in_array("Invalid id show.", $args['dVueError']);
+                })
+            )
+            ->willReturn('form_with_errors');
+
+        $this->expectOutputString('form_with_errors');
+
+        $this->serviceMock->expects($this->never())
+            ->method('removeFixtureFromScene');
+
+        $this->controller->removeFixture($params);
+    }
 
 
-    public function testLogCallsShowLog()
+
+    public function testRemoveFixtureSuccess()
     {
         $params = [
             'idSpectacle' => 5,
-            'idScene' => 10
+            'idScene' => 42
         ];
+        
+        $_POST['idFixture'] = "15-1";
 
-        $controller = $this->getMockBuilder(SceneController::class)
-            ->onlyMethods(['showLog'])
-            ->getMock();
+         $this->serviceMock->expects($this->once())
+            ->method('removeFixtureFromScene')
+            ->with(
+                $this->equalTo(42), 
+                $this->equalTo(15)
+            );
 
-        $controller->expects($this->once())
-            ->method('showLog')
-            ->with($params);
+        ob_start();
+        $this->controller->removeFixture($params);
+        ob_get_clean();
 
-        $controller->log($params);
+        $this->assertArrayHasKey('flash', $_SESSION);
+        $this->assertEquals('Fixture retirée de la scène.', $_SESSION['flash']['success']);
     }
 
-
-
-
-
-
-    public function testLogContentCallsGetLogContent()
-    {
-        $params = [
-            'idSpectacle' => 5,
-            'idScene' => 10
-        ];
-
-        $controller = $this->getMockBuilder(SceneController::class)
-            ->onlyMethods(['getLogContent'])
-            ->getMock();
-
-        $controller->expects($this->once())
-            ->method('getLogContent')
-            ->with($params);
-
-        $controller->logContent($params);
-    }
-
+    
 }
