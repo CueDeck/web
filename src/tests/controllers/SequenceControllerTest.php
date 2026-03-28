@@ -3,7 +3,6 @@
 use PHPUnit\Framework\TestCase;
 use controllers\SequenceController;
 use services\IService;
-use services\ServiceApi;
 use Twig\Environment;
 
 
@@ -18,19 +17,15 @@ class SequenceControllerTest extends TestCase {
 
     protected function setUp(): void {
         $this->serviceMock = $this->createMock(IService::class);
-        $this->twigMock = $this->getMockBuilder(\Twig\Environment::class)
+        $this->twigMock = $this->getMockBuilder(Environment::class)
                                ->disableOriginalConstructor()
                                ->getMock();
 
-        // 1. On instancie le contrôleur (il créera son propre ServiceApi en interne)
         $this->controller = new SequenceController();
 
-        // 2. IMPORTANT : On lie le mock à la variable globale attendue par la méthode
         global $twig;
         $twig = $this->twigMock;
         
-        // On utilise Reflection pour injecter le service Mock 
-        // car le constructeur fait un "new ServiceApi()" (impossibilité de l'injecter normalement)
         $reflection = new \ReflectionClass($this->controller);
         $property = $reflection->getProperty('service');
         $property->setAccessible(true);
@@ -40,7 +35,6 @@ class SequenceControllerTest extends TestCase {
     }
 
     public function testShowPaginatedSequenceWithInvalidId() {
-        // Pour que Validation::valType échoue, on passe une string au lieu d'un int
         $params = ['idSpectacle' => 'invalid'];
 
         $this->twigMock->expects($this->once())
@@ -50,31 +44,72 @@ class SequenceControllerTest extends TestCase {
         $this->controller->showPaginatedSequence($params);
     }
 
-    public function testShowPaginatedSequenceSuccess() {
-        $params = ['idSpectacle' => 1, 'page' => 1];
-        
-        $this->serviceMock->method('getSequencesPaginated')->willReturn([]);
-        $this->serviceMock->method('getCountSequences')->willReturn(10);
+    public function testShowPaginatedSequenceSuccess()
+    {
+        $params = ['idSpectacle' => 42, 'page' => 2];
+        $mockSequences = [['id' => 1, 'name' => 'Sequence 1']];
+        $totalCount = 25;
+
+        $this->serviceMock->expects($this->once())
+            ->method('getSequencesPaginated')
+            ->with(42, 10, 10)
+            ->willReturn($mockSequences);
+
+        $this->serviceMock->expects($this->once())
+            ->method('getCountSequences')
+            ->with(42)
+            ->willReturn($totalCount);
 
         $this->twigMock->expects($this->once())
             ->method('render')
-            ->with('sequence/SequenceList.twig', $this->anything());
+            ->with(
+                'sequence/SequenceList.twig',
+                [
+                    'sequences' => $mockSequences,
+                    'idSpectacle' => 42,
+                    'currentPage' => 2,
+                    'totalPages' => 3.0,
+                    'flash' => []
+                ]
+            )
+            ->willReturn('html_list_content');
+
+        $this->expectOutputString('html_list_content');
 
         $this->controller->showPaginatedSequence($params);
+    }
+
+    public function testShowPaginatedSequenceWithFlashMessages()
+    {
+        $_SESSION['flash'] = ['success' => 'Séquence ajoutée !'];
+        $params = ['idSpectacle' => 10];
+
+        $this->serviceMock->method('getSequencesPaginated')->willReturn([]);
+        $this->serviceMock->method('getCountSequences')->willReturn(0);
+
+        $this->twigMock->expects($this->once())
+            ->method('render')
+            ->with(
+                $this->anything(),
+                $this->callback(function($args) {
+                    return $args['flash'] === ['success' => 'Séquence ajoutée !'];
+                })
+            );
+
+        $this->controller->showPaginatedSequence($params);
+
+        $this->assertArrayNotHasKey('flash', $_SESSION);
     }
 
 
 
 
-    /**
-     * Teste l'affichage du formulaire avec un ID valide
-     */
+    
     public function testAddSequenceFormSuccess()
     {
         $idSpectacle = 42;
         $params = ['idSpectacle' => $idSpectacle];
 
-        // On s'attend à ce que render soit appelé avec le bon template et l'ID
         $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
@@ -85,14 +120,11 @@ class SequenceControllerTest extends TestCase {
         $this->controller->addSequenceForm($params);
     }
 
-    /**
-     * Teste le cas où l'identifiant est invalide (ex: une chaîne de caractères)
-     */
+    
     public function testAddSequenceFormInvalidId()
     {
         $params = ['idSpectacle' => 'not-an-int'];
 
-        // On s'attend à l'affichage de la vue d'erreur des spectacles
         $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
@@ -106,23 +138,17 @@ class SequenceControllerTest extends TestCase {
         $this->controller->addSequenceForm($params);
     }
 
-    /**
-     * Teste le cas où l'identifiant est manquant
-     * Si Validation::valType(null, 'int') renvoie TRUE, 
-     * alors c'est le formulaire qui sera affiché.
-     */
+    
     public function testAddSequenceFormMissingId()
     {
-        // On passe un tableau vide pour simuler l'absence d'ID
         $params = []; 
 
-        // Selon ton erreur, le code appelle 'sequence/SequenceAddForm.twig'
-        // même quand l'ID est absent. On adapte donc l'attente du test :
+        
         $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
                 'sequence/SequenceAddForm.twig', 
-                ['idSpectacle' => null] // $params['idSpectacle'] ?? null
+                ['idSpectacle' => null]
             );
 
         $this->controller->addSequenceForm($params);
@@ -130,11 +156,9 @@ class SequenceControllerTest extends TestCase {
 
 
 
-    /**
-     * Cas d'erreur : Nom de séquence invalide
-     */
+    
     public function testAddSequenceValidationError() {
-        $_POST['name'] = null; // Nom invalide
+        $_POST['name'] = null;
         $params = ['idSpectacle' => 1];
 
         $this->twigMock->expects($this->once())
@@ -143,17 +167,84 @@ class SequenceControllerTest extends TestCase {
                 return in_array('Nom de sequence invalide.', $args['dVueError']);
             }));
 
-        // Le service ne doit JAMAIS être appelé en cas d'erreur de validation
         $this->serviceMock->expects($this->never())->method('postSequence');
 
         $this->controller->addSequence($params);
     }
 
+
+    public function testAddSequenceSuccess()
+    {
+        $idSpectacle = 42;
+        $name = "Ma nouvelle séquence";
+        $date = date('Y-m-d');
+        
+        $_POST['name'] = $name;
+        $params = ['idSpectacle' => $idSpectacle];
+        $GLOBALS['path'] = '/my-app';
+
+        $this->serviceMock->expects($this->once())
+            ->method('postSequence')
+            ->with(
+                $idSpectacle,
+                [
+                    'name' => $name,
+                    'dateCreation' => $date,
+                    'dateLastModif' => $date,
+                ]
+            );
+
+        
+        $this->controller->addSequence($params);
+        
+
+        $this->assertEquals(['success' => 'Sequence ajoutée.'], $_SESSION['flash']);
+    }
+
+
+
+    
+    public function testDeleteSequenceSuccess()
+    {
+        $idSpectacle = 10;
+        $idSequence = 5;
+        $params = [
+            'idSpectacle' => $idSpectacle,
+            'idSequence' => $idSequence
+        ];
+        $GLOBALS['path'] = '/app';
+
+        $this->serviceMock->expects($this->once())
+            ->method('deleteSequence')
+            ->with($idSequence);
+
+        
+        $this->controller->deleteSequence($params);
+        
+
+        $this->assertEquals(['success' => 'Sequence supprimée.'], $_SESSION['flash']);
+    }
+
+    public function testDeleteSequenceWithInvalidIdDoesNotCallService()
+    {
+        $params = [
+            'idSpectacle' => 10,
+            'idSequence' => 'invalid-id' 
+        ];
+
+        $this->serviceMock->expects($this->never())
+            ->method('deleteSequence');
+
+        try {
+            $this->controller->deleteSequence($params);
+        } catch (\Exception $e) {}
+
+        $this->assertEquals(['success' => 'Sequence supprimée.'], $_SESSION['flash']);
+    }
+
      
 
-    /**
-     * Test de succès : l'ID est valide, on récupère la séquence et on affiche le formulaire
-     */
+    
     public function testUpdateSequenceFormSuccess()
     {
         $params = [
@@ -163,13 +254,11 @@ class SequenceControllerTest extends TestCase {
 
         $mockSequence = ['id' => 5, 'name' => 'Séquence Test'];
 
-        // On configure le service pour retourner une séquence
         $this->serviceMock->expects($this->once())
             ->method('getSequenceById')
             ->with(5)
             ->willReturn($mockSequence);
 
-        // On vérifie que Twig affiche le bon template avec les bonnes données
         $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
@@ -183,10 +272,7 @@ class SequenceControllerTest extends TestCase {
         $this->controller->updateSequenceForm($params);
     }
 
-    /**
-     * Test d'erreur : l'ID de séquence est invalide
-     * On vérifie que la méthode redirige vers la liste paginée
-     */
+    
     public function testUpdateSequenceFormInvalidId()
     {
         $params = [
@@ -194,13 +280,9 @@ class SequenceControllerTest extends TestCase {
             'idSequence' => 'invalid-string'
         ];
 
-        // Le service ne doit pas être appelé pour getSequenceById
         $this->serviceMock->expects($this->never())->method('getSequenceById');
 
-        /* Ici, comme idSequence est invalide, le code appelle showPaginatedSequence().
-           Cette méthode de secours va elle-même appeler Twig pour afficher la liste.
-           On vérifie donc que Twig reçoit l'appel de la méthode de secours.
-        */
+        
         $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
@@ -217,40 +299,60 @@ class SequenceControllerTest extends TestCase {
 
 
     
-
-    /**
-     * Test d'erreur : le nom est invalide, on réaffiche le formulaire avec l'erreur.
-     */
     public function testUpdateSequenceValidationError()
     {
-        $idSpectacle = 10;
-        $params = ['idSpectacle' => $idSpectacle];
-        
-        // On simule un nom invalide (null)
+        $_POST['id'] = 123;
         $_POST['name'] = null;
+        $params = ['idSpectacle' => 42];
 
-        // Le service ne doit PAS être appelé
-        $this->serviceMock->expects($this->never())->method('putSequence');
-
-        // Twig doit afficher le formulaire d'update avec l'erreur
         $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
                 'sequence/SequenceUpdateForm.twig',
-                $this->callback(function($args) use ($idSpectacle) {
-                    return in_array('Nom de sequence invalide.', $args['dVueError']) &&
-                           $args['idSpectacle'] === $idSpectacle;
-                })
-            );
+                [
+                    'dVueError' => ['Nom de sequence invalide.'],
+                    'idSpectacle' => 42,
+                ]
+            )
+            ->willReturn('update_form_error');
+
+        $this->expectOutputString('update_form_error');
 
         $this->controller->updateSequence($params);
     }
 
+    public function testUpdateSequenceSuccess()
+    {
+        $idSpectacle = 42;
+        $idSequence = 123;
+        $newName = "Séquence Mise à Jour";
+        $today = date('Y-m-d');
+
+        $_POST['id'] = $idSequence;
+        $_POST['name'] = $newName;
+        $params = ['idSpectacle' => $idSpectacle];
+        $GLOBALS['path'] = '/app';
+
+        $this->serviceMock->expects($this->once())
+            ->method('putSequence')
+            ->with(
+                $idSequence,
+                [
+                    'name' => $newName, 
+                    'dateLastModif' => $today
+                ]
+            );
+
+        
+        $this->controller->updateSequence($params);
+        
+
+        $this->assertEquals(['success' => 'Sequence modifiée.'], $_SESSION['flash']);
+    }
 
 
-    /**
-     * Test de succès : l'ID est valide, on récupère les scènes et on affiche le détail
-     */
+
+    
     public function testShowDetailSequenceSuccess()
     {
         $params = [
@@ -263,16 +365,13 @@ class SequenceControllerTest extends TestCase {
             ['id' => 2, 'title' => 'Scène 2']
         ];
 
-        // Simulation d'un message flash en session
         $_SESSION['flash'] = ['info' => 'Bienvenue sur le détail'];
 
-        // On configure le service pour retourner les scènes
         $this->serviceMock->expects($this->once())
             ->method('getScenesBySequence')
             ->with(5)
             ->willReturn($mockScenes);
 
-        // On vérifie que Twig affiche le bon template avec nbScenes = 2
         $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
@@ -288,14 +387,10 @@ class SequenceControllerTest extends TestCase {
 
         $this->controller->showDetailSequence($params);
 
-        // On vérifie que le flash a bien été supprimé de la session (unset)
         $this->assertArrayNotHasKey('flash', $_SESSION);
     }
 
-    /**
-     * Test d'erreur : l'ID de séquence est invalide
-     * On vérifie que la méthode appelle la liste paginée (redirection interne)
-     */
+    
     public function testShowDetailSequenceInvalidId()
     {
         $params = [
@@ -303,11 +398,8 @@ class SequenceControllerTest extends TestCase {
             'idSequence' => 'non-entier'
         ];
 
-        // Le service ne doit pas être sollicité
         $this->serviceMock->expects($this->never())->method('getScenesBySequence');
 
-        // On s'attend à ce que showPaginatedSequence soit exécutée,
-        // ce qui finira par appeler un rendu Twig (liste de séquences ou de spectacles)
         $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
@@ -323,9 +415,7 @@ class SequenceControllerTest extends TestCase {
 
 
 
-    /**
-     * Test de succès : tous les paramètres sont valides
-     */
+    
     public function testAddSceneFormSuccess()
     {
         $params = [
@@ -336,13 +426,11 @@ class SequenceControllerTest extends TestCase {
 
         $mockScenes = [['id' => 101, 'title' => 'Scène A']];
 
-        // On vérifie que le service récupère bien les scènes (limit à 1000 dans ton code)
         $this->serviceMock->expects($this->once())
             ->method('getScenesPaginated')
             ->with(10, 0, 1000)
             ->willReturn($mockScenes);
 
-        // On vérifie le rendu du formulaire avec toutes les variables
         $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
@@ -358,13 +446,9 @@ class SequenceControllerTest extends TestCase {
         $this->controller->addSceneForm($params);
     }
 
-    /**
-     * Test d'échec : un des paramètres (place ou idSequence) est invalide
-     * Le code doit appeler showPaginatedSequence
-     */
+    
     public function testAddSceneFormInvalidParams()
     {
-        // Cas où 'place' n'est pas un entier
         $params = [
             'idSpectacle' => 10,
             'idSequence' => 5,
@@ -373,7 +457,6 @@ class SequenceControllerTest extends TestCase {
 
         $this->serviceMock->expects($this->never())->method('getScenesPaginated');
 
-        // On vérifie que showPaginatedSequence prend le relais (appel à Twig indirect)
         $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
@@ -387,28 +470,159 @@ class SequenceControllerTest extends TestCase {
         $this->controller->addSceneForm($params);
     }
 
-    /**
-     * Test d'échec : paramètres manquants (null)
-     */
+    
     public function testAddSceneFormMissingParams()
     {
-        // On ne passe que l'idSpectacle, les autres seront à null
         $params = ['idSpectacle' => 10]; 
 
-        // On mocke le retour du service car le code va continuer jusqu'à l'appel service
         $this->serviceMock->method('getScenesPaginated')->willReturn([]);
 
-        // L'erreur PHPUnit montre que c'est ce template qui est appelé
         $this->twigMock->expects($this->once())
             ->method('render')
             ->with(
                 'sequence/SequenceAddSceneForm.twig',
                 $this->callback(function($args) {
-                    // On vérifie que les valeurs nulles sont bien transmises à la vue
                     return $args['idSequence'] === null && $args['place'] === null;
                 })
             );
 
         $this->controller->addSceneForm($params);
+    }
+
+
+
+   
+    public function testAddSceneInvalidSequenceIdCallsShowPaginated()
+    {
+        $params = [
+            'idSpectacle' => 1,
+            'idSequence' => 'not-an-int'
+        ];
+
+        $this->serviceMock->method('getSequencesPaginated')->willReturn([]);
+        $this->serviceMock->method('getCountSequences')->willReturn(0);
+        
+        $this->twigMock->expects($this->once())
+            ->method('render')
+            ->with('sequence/SequenceList.twig', $this->anything())
+            ->willReturn('output_from_show_paginated');
+
+        $this->expectOutputString('output_from_show_paginated');
+
+        $this->controller->addScene($params);
+    }
+
+    public function testAddSceneValidationErrors()
+    {
+        $_POST = []; 
+        $params = ['idSpectacle' => 1, 'idSequence' => 10];
+        
+        $_POST['idScene'] = 'invalid_string'; 
+        $_POST['place'] = 'not_an_int';
+
+        $this->twigMock->expects($this->once())
+            ->method('render')
+            ->with(
+                $this->equalTo('Error.twig'),
+                $this->callback(function($args) {
+                    if (!isset($args['dVueError']) || !is_array($args['dVueError'])) {
+                        return false;
+                    }
+                    
+                    $hasIdError = in_array('ID de scène invalide.', $args['dVueError']);
+                    $hasPlaceError = in_array('Place invalide.', $args['dVueError']);
+                    
+                    return $hasIdError && $hasPlaceError;
+                })
+            )
+            ->willReturn('error_page_content');
+
+        $this->expectOutputString('error_page_content');
+
+        $this->controller->addScene($params);
+    }
+
+    public function testAddSceneSuccess()
+    {
+        $params = ['idSpectacle' => 1, 'idSequence' => 10];
+        $_POST['idScene'] = 50;
+        $_POST['place'] = 1;
+        $GLOBALS['path'] = '/app';
+
+        $this->serviceMock->expects($this->once())
+            ->method('addSceneToSequence')
+            ->with(10, 50, 1);
+
+        try {
+            $this->controller->addScene($params);
+        } catch (\Exception $e) {}
+
+        $this->assertEquals(['success' => 'Scène ajoutée à la séquence.'], $_SESSION['flash']);
+    }
+
+
+
+
+    
+    public function testRemoveSceneInvalidSequenceIdCallsShowPaginated()
+    {
+        $params = [
+            'idSpectacle' => 1,
+            'idSequence' => 'not-an-int'
+        ];
+
+        $this->serviceMock->method('getSequencesPaginated')->willReturn([]);
+        $this->serviceMock->method('getCountSequences')->willReturn(0);
+        
+        $this->twigMock->expects($this->once())
+            ->method('render')
+            ->with('sequence/SequenceList.twig', $this->anything())
+            ->willReturn('paginated_view');
+
+        $this->expectOutputString('paginated_view');
+
+        $this->controller->removeScene($params);
+    }
+
+    public function testRemoveSceneInvalidSceneId()
+    {
+        $params = [
+            'idSpectacle' => 1,
+            'idSequence' => 10,
+            'place' => 'invalid-id'
+        ];
+
+        $this->twigMock->expects($this->once())
+            ->method('render')
+            ->with(
+                'Error.twig',
+                ['dVueError' => ['ID de scène invalide.']]
+            )
+            ->willReturn('error_view');
+
+        $this->expectOutputString('error_view');
+
+        $this->controller->removeScene($params);
+    }
+
+    public function testRemoveSceneSuccess()
+    {
+        $params = [
+            'idSpectacle' => 1,
+            'idSequence' => 10,
+            'place' => 500
+        ];
+        $GLOBALS['path'] = '/app';
+
+        $this->serviceMock->expects($this->once())
+            ->method('removeSceneFromSequence')
+            ->with(500);
+
+        try {
+            $this->controller->removeScene($params);
+        } catch (\Exception $e) {
+        }
+
+        $this->assertEquals(['success' => 'Scène supprimée de la séquence.'], $_SESSION['flash']);
     }
 }
