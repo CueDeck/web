@@ -25,18 +25,15 @@ class ModeFactoryTest extends TestCase
 
         $this->assertInstanceOf(Mode::class, $result);
 
-        // On utilise une petite fonction utilitaire pour lire les propriétés protégées
         $this->assertEquals(42, $this->getProtectedProperty($result, 'id'));
         $this->assertEquals('Standard Mode', $this->getProtectedProperty($result, 'name'));
     }
 
-    /**
-     * Méthode utilitaire pour accéder aux membres protected/private
-     */
+    
     private function getProtectedProperty($object, $propertyName)
     {
         $reflection = new ReflectionProperty(get_class($object), $propertyName);
-        $reflection->setAccessible(true); // On force l'accès
+        $reflection->setAccessible(true);
         return $reflection->getValue($object);
     }
 }
