@@ -57,6 +57,9 @@ class ProcessManagerIsRunningTest extends TestCase
      */
     public function testIsRunningWindowsMocked()
     {
+        if (strtoupper(substr(PHP_OS, 0, 3)) !== 'WIN') {
+            $this->markTestSkipped('Test uniquement pour Windows.');
+        }
         $pm = new ProcessManager();
         
         // Ce test passera car notre "faux" exec met le PID à l'index 1

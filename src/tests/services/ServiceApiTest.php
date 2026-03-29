@@ -554,10 +554,51 @@ XML;
         {
             $svc = new ServiceApi();
             $rm = new \ReflectionMethod(ServiceApi::class, 'request');
-                $closureReq = $rm->getClosure($svc);
-                $res = $closureReq('GET', 'http://127.0.0.1/__nonexistent__');
+                    $closureReq = $rm->getClosure($svc);
+                    $res = $closureReq('GET', 'http://127.0.0.1/__nonexistent__');
                 $this->assertTrue($res === false || is_string($res));
         }
+
+            public function test_request_forces_fallback_when_no_curl(): void
+            {
+                $svc = new class extends ServiceApi {
+                    protected function hasCurl(): bool { return false; }
+                };
+
+                $rm = new \ReflectionMethod(get_class($svc), 'request');
+                $closure = $rm->getClosure($svc);
+                $res = $closure('GET', 'http://127.0.0.1/__nonexistent__');
+                $this->assertTrue($res === false || is_string($res));
+            }
+
+            public function test_protected_url_helpers_are_callable(): void
+            {
+                $svc = new TestableServiceApi();
+                $svc->responses['/test-get'] = 'ok';
+                $svc->responses['/test-post'] = ['body' => 'created', 'code' => 201];
+                $svc->responses['/test-put'] = true;
+                $svc->responses['/test-delete'] = true;
+
+                $m1 = new \ReflectionMethod(get_class($svc), 'getUrl');
+                $c1 = $m1->getClosure($svc);
+                $r1 = $c1('/test-get');
+                $this->assertTrue($r1 === false || is_string($r1));
+
+                $m2 = new \ReflectionMethod(get_class($svc), 'postUrl');
+                $c2 = $m2->getClosure($svc);
+                $r2 = $c2('/test-post', ['a'=>1]);
+                $this->assertTrue($r2 === false || is_string($r2));
+
+                $m3 = new \ReflectionMethod(get_class($svc), 'putUrl');
+                $c3 = $m3->getClosure($svc);
+                $r3 = $c3('/test-put', ['b'=>2]);
+                $this->assertTrue($r3 === false || is_string($r3) || $r3 === true);
+
+                $m4 = new \ReflectionMethod(get_class($svc), 'deleteUrl');
+                $c4 = $m4->getClosure($svc);
+                $r4 = $c4('/test-delete');
+                $this->assertTrue($r4 === false || is_string($r4) || $r4 === true);
+            }
 
         public function test_parseQlcFixtureXml_fallbacks_and_ordering(): void
         {
@@ -599,6 +640,14 @@ XML;
                 $this->assertIsArray($res2);
                 $this->assertNotEmpty($res2['fixture']['modes']);
                 $this->assertEquals('Mode 1', $res2['fixture']['modes'][0]['name']);
+        }
+
+        public function test_hasCurl_returns_bool(): void
+        {
+            $svc = new ServiceApi();
+            $rm = new \ReflectionMethod(ServiceApi::class, 'hasCurl');
+            $closure = $rm->getClosure($svc);
+            $this->assertIsBool($closure());
         }
 
         public function test_importFixture_no_modes_error(): void

@@ -2,7 +2,6 @@
 
 
 
-
 use PHPUnit\Framework\TestCase;
 use config\Connection;
 use gateways\UserGateway;
