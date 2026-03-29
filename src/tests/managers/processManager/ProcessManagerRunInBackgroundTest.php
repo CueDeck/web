@@ -64,6 +64,10 @@ class ProcessManagerRunInBackgroundTest extends TestCase
      */
     public function testIsRunning()
     {
+        if (strtoupper(substr(PHP_OS, 0, 3)) !== 'WIN') {
+            $this->markTestSkipped('Test uniquement pour Windows.');
+        }
+
         // On teste avec le PID 12345 (celui défini dans notre mock plus haut)
         $this->assertTrue($this->pm->isRunning(12345));
     }
