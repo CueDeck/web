@@ -32,7 +32,7 @@ class ServiceApi extends AbsServiceApi implements IService
         }
 
         // Utiliser cURL pour une meilleure gestion HTTPS
-        if (extension_loaded('curl')) {
+        if ($this->hasCurl()) {
             error_log("[API] Using cURL");
             $ch = curl_init($url);
             curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
@@ -122,6 +122,14 @@ class ServiceApi extends AbsServiceApi implements IService
     protected function deleteUrl(string $url)
     {
         return $this->request("DELETE", $url);
+    }
+
+    /**
+     * Allow tests to override cURL availability.
+     */
+    protected function hasCurl(): bool
+    {
+        return extension_loaded('curl');
     }
 
 
