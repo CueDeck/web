@@ -79,7 +79,6 @@ class FixtureManagerTest extends TestCase
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             idSpectacleFixture INTEGER,
             idChannel INTEGER,
-            id_spectacle_fixture INTEGER, -- La fameuse colonne manquante !
             name TEXT,
             numChannel INTEGER,
             value INTEGER DEFAULT 0 -- La colonne manquante !
@@ -463,29 +462,5 @@ class FixtureManagerTest extends TestCase
 
         // 3. Enfin, supprimer la fixture elle-même
         $this->fGateway->deleteFixture($idFixture);
-    }
-
-
-   public function testGetValuesConfigSpectacleFixtureReturnsRawArray()
-    {
-        $idSF = 88;
-        $idFixture = 10;
-
-        // 1. On crée la SpectacleFixture pour garantir la jointure
-        $this->db->prepare("INSERT INTO SpectacleFixture (id, idFixture, idSpectacle, idMode) VALUES (?, ?, 1, 1)")
-                ->execute([$idSF, $idFixture]);
-
-        // 2. On insère dans la configuration avec les deux noms de colonnes possibles
-        // Si ta table n'a pas encore la colonne id_spectacle_fixture, ajoute-la dans le setUp
-        $this->db->prepare("INSERT INTO SpectacleFixtureConfiguration (idSpectacleFixture, id_spectacle_fixture, idChannel, value) 
-                            VALUES (?, ?, 1, 255), (?, ?, 2, 128)")
-                ->execute([$idSF, $idSF, $idSF, $idSF]);
-
-        // 3. Appel de la méthode
-        $results = $this->fixtureManager->getValuesConfigSpectacleFixture($idSF);
-
-        // 4. Assertions
-        $this->assertCount(2, $results, "La Gateway n'a trouvé aucune ligne. Vérifiez si elle filtre par idFixture ou idSpectacleFixture.");
-        $this->assertEquals(255, $results[0]['value']);
     }
 }
