@@ -10,27 +10,29 @@ class AuthManagerTest extends TestCase
     private AuthManager $auth;
     private Connection $db; // C'est cette variable que nous allons utiliser pour le "prepare"
 
+    
+
+
     protected function setUp(): void
     {
-        // 1. Définir les globales pour AuthManager
-        $GLOBALS['dsn'] = 'sqlite:file:testdb?mode=memory&cache=shared';
+        // Utilisation d'un identifiant de fichier fictif avec cache partagé
+        $GLOBALS['dsn'] = 'sqlite:file:auth_test_db?mode=memory&cache=shared';
         $GLOBALS['user'] = '';
         $GLOBALS['passwd'] = '';
 
-        // 2. Créer la connexion locale pour le script de test
-        // C'est elle qui permettra de faire les INSERT avant d'appeler AuthManager
+        // 1. Connexion locale pour préparer le terrain
         $this->db = new Connection($GLOBALS['dsn'], $GLOBALS['user'], $GLOBALS['passwd']);
 
-        // 3. Créer la table (indispensable en In-Memory)
+        // 2. Création de la table (Vérifiez bien les noms des colonnes !)
         $this->db->exec("CREATE TABLE IF NOT EXISTS User (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT UNIQUE,
+            username TEXT UNIQUE, 
             email TEXT UNIQUE, 
             password TEXT,
             isAdmin INTEGER DEFAULT 0
         )");
 
-        // 4. Instancier AuthManager (il créera sa propre connexion sur la même DB shared)
+        // 3. Instanciation de l'objet à tester
         $this->auth = new AuthManager();
     }
 
@@ -130,5 +132,72 @@ class AuthManagerTest extends TestCase
         
         $this->assertFalse($result, "Le login devrait échouer si l'utilisateur n'existe pas.");
         $this->assertArrayNotHasKey('id', $_SESSION, "La session devrait rester vide.");
+    }
+
+
+
+    /**
+     * Test de succès : Nouvel utilisateur
+     */
+    public function testRegisterSuccess()
+    {
+        $username = "nouveau_user";
+        $email = "nouveau@test.com";
+        $password = "password123";
+
+        // Action
+        $result = $this->auth->register($username, $password, $email);
+
+        // --- DEBUG : Si la table est vide, on cherche pourquoi ---
+        $stmtCheck = $this->db->query("SELECT * FROM User");
+        $allUsers = $stmtCheck->fetchAll(PDO::FETCH_ASSOC);
+        
+        if (empty($allUsers)) {
+            // Affiche les erreurs SQL de ta connexion locale
+            print_r($this->db->errorInfo()); 
+            $this->fail("La table User est vide après register(). Vérifie les noms de colonnes dans UserGateway.");
+        }
+        // --- FIN DEBUG ---
+
+        $this->assertNotEmpty($allUsers, "L'utilisateur devrait être présent en base.");
+        $this->assertEquals($email, $allUsers[0]['username']);
+    }
+
+    /**
+     * Test d'échec : Username déjà pris
+     */
+    public function testRegisterDuplicateUsername()
+    {
+        // 1. On insère un utilisateur existant
+        $this->db->prepare("INSERT INTO User (username, email, password) VALUES (?, ?, ?)")
+                 ->execute(['deja_pris', 'autre@test.com', 'hash']);
+
+        // 2. Tentative d'inscription avec le MÊME username
+        $result = $this->auth->register('deja_pris', 'nouveau@test.com', 'pass');
+
+        // Assertion
+        $this->assertFalse($result, "L'inscription devrait échouer si le username existe déjà.");
+    }
+
+    /**
+     * Test d'échec : Email déjà utilisé
+     */
+    public function testRegisterDuplicateEmail()
+    {
+        $emailShared = 'deja@utilise.com';
+
+        // 1. On pré-insère un utilisateur directement via $this->db
+        $stmt = $this->db->prepare("INSERT INTO User (username, email, password) VALUES (?, ?, ?)");
+        $stmt->execute(['ancien_user', $emailShared, 'hash_bidon']);
+
+        // VERIFICATION : On s'assure que l'insertion a marché avant de tester register
+        $check = $this->db->query("SELECT COUNT(*) FROM User WHERE email = '$emailShared'")->fetchColumn();
+        $this->assertEquals(1, $check, "Le setup du test a échoué : l'utilisateur n'a pas été inséré.");
+
+        // 2. Tentative d'inscription avec le MÊME email via AuthManager
+        $result = $this->auth->register('nouveau_user', 'pass123', $emailShared);
+
+        // 3. Assertion
+        $this->assertFalse($result, "L'inscription devrait échouer (retourner false) si l'email existe déjà.");
     }
 }
