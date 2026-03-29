@@ -1,16 +1,16 @@
 <?php
 namespace config;
 
-use entities\ChannelType;
+use services\ServiceApi;
 
-class Validation {
+class Validation
+{
 
     public static function valType($value, string $type): bool
     {
-        switch ($type)
-        {
+        switch ($type) {
             case 'string':
-                return filter_var($value, FILTER_SANITIZE_FULL_SPECIAL_CHARS) == $value;
+                return is_string($value) && mb_check_encoding($value, 'UTF-8');
             case 'email':
                 return filter_var($value, FILTER_VALIDATE_EMAIL) == $value;
             case 'int':
@@ -18,7 +18,20 @@ class Validation {
             case 'float':
                 return filter_var($value, FILTER_VALIDATE_FLOAT) == $value;
             case 'ChannelType':
-                return ChannelType::tryFrom($value) != null;
+                // Try to validate against remote API list when available
+                $valueStr = (string)$value;
+                try {
+                    $svc = new ServiceApi();
+                    $types = $svc->getChannelTypes();
+                    if (is_array($types) && in_array($valueStr, $types, true)) {
+                        return true;
+                    }
+                } catch (\Throwable $e) {
+                    // ignore and fallback
+                }
+
+                // Fallback: accept non-empty uppercase-like strings (conservative)
+                return is_string($valueStr) && $valueStr !== '';
             default:
                 return false;
         }

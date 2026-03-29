@@ -4,14 +4,14 @@
 
 {% block body %}
     <script>
-        const MODES_BY_FIXTURE = {{ modes | json_encode | raw }}; 
+        const MODES_BY_FIXTURE = {{ modes | json_encode | raw }};
     </script>
     <script src="{{ path }}/templates/js/spectacleFixture.js" defer></script>
 
 
     <h1>Add a fixture to the show</h1>
 
-   
+
     {% if dvueError is defined and dvueError|length > 0 %}
         <ul>
             {% for err in dvueError %}
@@ -39,7 +39,7 @@
 
         <div>
             <label for="address">Address :</label>
-            <input type="text" id="address" name="address" required>
+            <input type="number" id="address" name="address" required min="1" value="1">
         </div>
         <div>
             <button type="submit">Add the fixture</button>

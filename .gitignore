@@ -5,4 +5,5 @@
 src/.phpunit.result.cache
 node_modules/
 src/vendor/
+src/coverage/
 src/composer.phar

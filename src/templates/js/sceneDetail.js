@@ -5,9 +5,9 @@ document.addEventListener('DOMContentLoaded', function() {
     sliders.forEach(slider => {
         const channelNum = slider.getAttribute('data-channel-num');
         const valueDisplay = document.getElementById(`value-display-${channelNum}`);
-        
-        if (valueDisplay) { 
-            // Événement déclenché à chaque mouvement du curseur
+
+        if (valueDisplay) {
+            // Ã‰vÃ©nement dÃ©clenchÃ© Ã  chaque mouvement du curseur
             slider.addEventListener('input', function() {
                 valueDisplay.textContent = this.value;
             });
@@ -19,6 +19,11 @@ document.addEventListener('DOMContentLoaded', function() {
             event.preventDefault();
             const sceneId = btnPlay.getAttribute('data-scene-id');
             const url = btnPlay.getAttribute('data-url');
+            const logUrl = btnPlay.getAttribute('data-log-url');
+            // Open the log page in a new window/tab immediately
+            if (logUrl) {
+                window.open(logUrl, '_blank', 'width=900,height=700');
+            }
             executeScene(sceneId, url, false);
         });
     }
@@ -27,7 +32,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 /**
- * Fonction d'exécution de la scene
+ * Fonction d'exÃ©cution de la scene
  */
 function executeScene(id, url, force = false) {
     const formData = new FormData();
@@ -48,3 +53,4 @@ function executeScene(id, url, force = false) {
     })
     .catch(err => console.error("AJAX error:", err));
 }
+

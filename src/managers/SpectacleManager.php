@@ -21,7 +21,7 @@ class SpectacleManager
     public function __construct()
     {
         global $dsn, $user, $passwd;
-        
+
         $this->spectacleGateway = new SpectacleGateway(new Connection($dsn, $user, $passwd));
         $this->fixtureGateway = new FixtureGateway(new Connection($dsn, $user, $passwd));
         $this->channelGateway = new ChannelGateway(new Connection($dsn, $user, $passwd));
@@ -33,8 +33,7 @@ class SpectacleManager
     {
         $results = $this->spectacleGateway->getAllSpectacles($_SESSION['id'], $index, $count);
         $spectacles = [];
-        foreach($results as $result)
-        {
+        foreach($results as $result) {
             $spectacles[] = $this->factory->create($result);
         }
         return $spectacles;
@@ -54,8 +53,7 @@ class SpectacleManager
     public function postSpectacle(string $name): string|bool
     {
         $sId = $this->spectacleGateway->postSpectacle($name);
-        if($sId != false)
-        {
+        if($sId != false) {
             $this->spectacleGateway->postUserSpectacle($_SESSION['id'], (int)$sId);
         }
         return $sId;
@@ -74,11 +72,9 @@ class SpectacleManager
     public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): void
     {
         $idSpectacleFixture = $this->fixtureGateway->postFixtureToSpectacle($idSpectacle, $idMode, $address);
-        if ($idSpectacleFixture != false)
-        {
+        if ($idSpectacleFixture != false) {
             $channels = $this->channelGateway->getAllChannels($idMode);
-            foreach($channels as $channel)
-            {
+            foreach($channels as $channel) {
                 $this->channelGateway->postConfigSpectacleFixture($idSpectacleFixture, $channel['id'], 0);
             }
         }

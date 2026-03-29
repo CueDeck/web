@@ -1,14 +1,20 @@
 <?php
 namespace entities;
 
-class Sequence extends Contener 
+class Sequence extends Contener
 {
     private string $dateCreation;
     private string $dateLastModif;
     private int $place;
 
-    public function __construct(int $id, string $name, string $dateCreation,
-     string $dateLastModif, int $place, array $elements = [])
+    public function __construct(
+        int $id,
+        string $name,
+        string $dateCreation,
+        string $dateLastModif,
+        int $place,
+        array $elements = []
+    )
     {
         parent::__construct($id, $name, $elements);
         $this->setDateCreation($dateCreation);
@@ -25,27 +31,33 @@ class Sequence extends Contener
         }
     }
 
-    public function getDateCreation(): string {
+    public function getDateCreation(): string
+    {
         return $this->dateCreation;
     }
 
-    public function setDateCreation(string $dateCreation): void {
+    public function setDateCreation(string $dateCreation): void
+    {
         $this->dateCreation = $dateCreation;
     }
 
-    public function getDateLastModif(): string {
+    public function getDateLastModif(): string
+    {
         return $this->dateLastModif;
     }
 
-    public function setDateLastModif(string $dateLastModif): void {
+    public function setDateLastModif(string $dateLastModif): void
+    {
         $this->dateLastModif = $dateLastModif;
     }
 
-    public function getPlace(): int {
+    public function getPlace(): int
+    {
         return $this->place;
     }
 
-    public function setPlace(int $place): void {
+    public function setPlace(int $place): void
+    {
         $this->place = $place;
     }
 }

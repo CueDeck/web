@@ -8,9 +8,7 @@ class SpectacleFactory implements IFactory
     public function create(array $object)
     {
         return new Spectacle(
-            $object['id'],
-            $object['name'],
-            $object['elements'] ?? []
+            $object['id'], $object['name'], $object['elements'] ?? []
         );
     }
 }

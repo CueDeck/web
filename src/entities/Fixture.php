@@ -1,14 +1,20 @@
 <?php
 namespace entities;
 
-class Fixture extends Contener 
+class Fixture extends Contener
 {
     private string $manufacturer;
     private string $reference;
     private ?int $address;
 
-    public function __construct(int $id, string $name, string $manufacturer, 
-        string $reference, ?int $address, array $elements = [])
+    public function __construct(
+        int $id,
+        string $name,
+        string $manufacturer,
+        string $reference,
+        ?int $address,
+        array $elements = []
+    )
     {
         parent::__construct($id, $name, $elements);
         $this->setManufacturer($manufacturer);
@@ -18,10 +24,8 @@ class Fixture extends Contener
 
     public function setElements(array $elements): void
     {
-        foreach ($elements as $element) 
-        {
-            if ($element instanceof Mode) 
-            {
+        foreach ($elements as $element) {
+            if ($element instanceof Mode) {
                 $this->elements[] = $element;
             }
         }

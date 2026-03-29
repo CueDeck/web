@@ -1,5 +1,6 @@
 <?php
 namespace services;
 
-interface IService extends IFixtureService, ISpectacleService, ISequenceService, ISceneService, IAuthService {
+interface IService extends IFixtureService, ISpectacleService, ISequenceService, ISceneService, IAuthService
+{
 }

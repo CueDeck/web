@@ -15,24 +15,27 @@ class SceneController
     private const INVALID_ID_SPECTACLE = "Invalid id show.";
     private const INVALID_ID_SCENE = "Invalid id scene.";
 
-
     public function __construct()
     {
-        //$this->service = new ServiceSql();
         $this->service = new ServiceApi();
     }
-    
+
     public function showPaginatedScene(array $params)
     {
         global $twig;
 
         $idSpectacle = $params['idSpectacle'] ?? null;
+        // read flash from session (PRG support)
+        $flash = [];
+        if (!empty($_SESSION['flash'])) {
+            $flash = $_SESSION['flash'];
+            unset($_SESSION['flash']);
+        }
         $page = $params['page'] ?? 1;
         $limit = 10;
         $offset = ($page - 1) * $limit;
 
-        if (!Validation::valType($idSpectacle, 'int'))
-        {
+        if (!Validation::valType($idSpectacle, 'int')) {
             echo $twig->render('spectacle/SpectaclesList.twig', ['dVueError' => [self::INVALID_ID_SPECTACLE]]);
             return;
         }
@@ -46,7 +49,8 @@ class SceneController
             'scenes' => $scenes,
             'idSpectacle' => $idSpectacle,
             'currentPage' => $page,
-            'totalPages' => $totalPages
+            'totalPages' => $totalPages,
+            'flash' => $flash,
         ]);
 
     }
@@ -57,8 +61,7 @@ class SceneController
 
         $idSpectacle = $params['idSpectacle'] ?? null;
 
-        if (!Validation::valType($idSpectacle, 'int'))
-        {
+        if (!Validation::valType($idSpectacle, 'int')) {
             echo $twig->render(self::SPECTACLE_LIST_VIEW, ['dVueError' => [self::INVALID_ID_SPECTACLE]]);
             return;
         }
@@ -86,9 +89,11 @@ class SceneController
         if (!Validation::valType($fadeOut, 'int')) { $dVueError[] = 'Fade Out invalide.'; }
         if (!Validation::valType($intensity, 'int')) { $dVueError[] = 'Intensité invalide.'; }
 
-        if (!empty($dVueError))
-        {
-            echo $twig->render('scene/SceneAddForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
+        if (!empty($dVueError)) {
+            echo $twig->render('scene/SceneAddForm.twig', [
+                'dVueError' => $dVueError,
+                'idSpectacle' => $idSpectacle,
+            ]);
             return;
         }
 
@@ -98,10 +103,11 @@ class SceneController
             'fadeIn' => $fadeIn,
             'fadeOut' => $fadeOut,
             'intensity' => $intensity,
-            'date' => $date
+            'date' => $date,
         ]);
 
-        $this->showPaginatedScene(['idSpectacle' => $idSpectacle, 'page' => 1]);
+        $_SESSION['flash'] = ['success' => 'Scène ajoutée.'];
+        redirect($GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/scene/showPaginatedScene');
     }
 
     public function deleteScene(array $params)
@@ -120,28 +126,40 @@ class SceneController
             return;
         }
         $this->service->deleteScene($idScene);
-
-        $this->showPaginatedScene(['idSpectacle' => $idSpectacle, 'page' => 1]);
+        $_SESSION['flash'] = ['success' => 'Scène supprimée.'];
+        redirect($GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/scene/showPaginatedScene');
     }
 
     public function showDetailScene(array $params)
     {
         global $twig;
         $dVueError = [];
-        
+
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idScene = $params['idScene'] ?? null;
 
         if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
         if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }
-        if(!empty($dVueError))
-        {
+        if(!empty($dVueError)) {
             echo $twig->render(self::SPECTACLE_LIST_VIEW, ['dVueError' => $dVueError]);
             return;
         }
 
+        // read flash from session (PRG support)
+        $flash = [];
+        if (!empty($_SESSION['flash'])) {
+            $flash = $_SESSION['flash'];
+            unset($_SESSION['flash']);
+        }
+
         $detailScene = $this->service->getDetailScene($idScene);
-        echo $twig->render('scene/SceneDetail.twig', ['detailScene' => $detailScene, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+        echo $twig->render('scene/SceneDetail.twig', [
+            'detailScene' => $detailScene,
+            'idSpectacle' => $idSpectacle,
+            'idScene' => $idScene,
+            'showLogOnStart' => true,
+            'flash' => $flash,
+        ]);
     }
 
     public function addFixtureForm(array $params)
@@ -151,16 +169,19 @@ class SceneController
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idScene = $params['idScene'] ?? null;
         if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
-        if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }        
-        if (!empty($dVueError))
-        {
+        if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }
+        if (!empty($dVueError)) {
             echo $twig->render(self::SPECTACLE_LIST_VIEW, ['dVueError' => $dVueError]);
             return;
         }
 
         $fixture = $this->service->getFixtureNotInScene($idScene, $idSpectacle);
 
-        echo $twig->render('scene/SceneAddFixtureForm.twig', ['fixtures' => $fixture, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+        echo $twig->render('scene/SceneAddFixtureForm.twig', [
+            'fixtures' => $fixture,
+            'idSpectacle' => $idSpectacle,
+            'idScene' => $idScene,
+        ]);
     }
 
     public function addFixture(array $params)
@@ -171,8 +192,7 @@ class SceneController
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idScene = $params['idScene'] ?? null;
         $elem = $_POST['idFixture'] ?? null;
-        if ($elem !== null )
-        {
+        if ($elem !== null ) {
             $elem = explode('-', $elem);
             $idFixture = (int)$elem[0];
             $idMode = (int)$elem[1];
@@ -182,15 +202,17 @@ class SceneController
         if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }
         if (!Validation::valType($idFixture, 'int')) { $dVueError[] = 'Identifiant de projecteur invalide.'; }
 
-        if (!empty($dVueError))
-        {
-            echo $twig->render('scene/SceneAddFixtureForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+        if (!empty($dVueError)) {
+            echo $twig->render('scene/SceneAddFixtureForm.twig', [
+                'dVueError' => $dVueError,
+                'idSpectacle' => $idSpectacle,
+                'idScene' => $idScene,
+            ]);
             return;
         }
         $this->service->postFixtureToScene($idScene, $idFixture, $idMode);
-
-
-        $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+        $_SESSION['flash'] = ['success' => 'Fixture ajoutée à la scène.'];
+        redirect($GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/scene/change/showDetailScene/' . $idScene);
     }
 
     public function saveConfig(array $params)
@@ -209,15 +231,17 @@ class SceneController
         }
 
 
-        if (!empty($dVueError))
-        {
-            echo $twig->render('scene/SceneDetail.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+        if (!empty($dVueError)) {
+            echo $twig->render('scene/SceneDetail.twig', [
+                'dVueError' => $dVueError,
+                'idSpectacle' => $idSpectacle,
+                'idScene' => $idScene,
+            ]);
             return;
         }
         $this->service->updateConfig($idScene, $configs);
-        
-        
-        $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+        $_SESSION['flash'] = ['success' => 'Configuration enregistrée.'];
+        redirect($GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/scene/change/showDetailScene/' . $idScene);
     }
 
     public function updateSceneForm(array $params)
@@ -229,7 +253,11 @@ class SceneController
 
         $oldScene = $this->service->getSceneById($idScene);
 
-        echo $twig->render('scene/SceneUpdateForm.twig', ['idScene' => $idScene, 'idSpectacle' => $idSpectacle ,'oldScene' => $oldScene]);
+        echo $twig->render('scene/SceneUpdateForm.twig', [
+            'idScene' => $idScene,
+            'idSpectacle' => $idSpectacle,
+            'oldScene' => $oldScene,
+        ]);
     }
 
     public function updateScene(array $params)
@@ -253,15 +281,25 @@ class SceneController
         if (!Validation::valType($fadeOut, 'int')) { $dVueError[] = 'Fade Out invalide.'; }
         if (!Validation::valType($intensity, 'int')) { $dVueError[] = 'Intensité invalide.'; }
 
-        if (!empty($dVueError))
-        {
-            echo $twig->render('scene/SceneUpdateForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle]);
+        if (!empty($dVueError)) {
+            echo $twig->render('scene/SceneUpdateForm.twig', [
+                'dVueError' => $dVueError,
+                'idSpectacle' => $idSpectacle,
+            ]);
             return;
         }
 
-        $this->service->updateScene($idScene, ['name' => $name, 'time' => $time, 'fadeIn' => $fadeIn, 'fadeOut' => $fadeOut, 'intensity' => $intensity, 'date' => $date]);
-        
-        $this->showPaginatedScene(['idSpectacle' => $idSpectacle]);
+        $this->service->updateScene($idScene, [
+            'name' => $name,
+            'time' => $time,
+            'fadeIn' => $fadeIn,
+            'fadeOut' => $fadeOut,
+            'intensity' => $intensity,
+            'date' => $date,
+        ]);
+
+        $_SESSION['flash'] = ['success' => 'Scène modifiée.'];
+        redirect($GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/scene/showPaginatedScene');
 
     }
 
@@ -276,24 +314,66 @@ class SceneController
         $currentPid = file_exists($pidFile) ? file_get_contents($pidFile) : null;
         $isRunning = $currentPid;
 
-        if ($isRunning && !$force)
-        {
+        if ($isRunning && !$force) {
             echo json_encode(['status' => 'conflict']);
             exit;
         }
 
-        if ($isRunning && $force)
-        {
+        if ($isRunning && $force) {
             $processManager->kill($currentPid);
             unlink($pidFile);
             // On attend un court instant pour libérer le port socket si nécessaire
             usleep(100000);
         }
         $processManager->luch('RunScene.php', $idScene);
-        
+
         header('Content-Type: application/json');
         echo json_encode(['status' => 'success']);
         exit;
+    }
+
+    /**
+     * Render a log page for the running scene.
+     */
+    public function showLog(array $params)
+    {
+        global $twig;
+        $idSpectacle = $params['idSpectacle'] ?? null;
+        $idScene = $params['idScene'] ?? null;
+
+        echo $twig->render('scene/SceneLog.twig', [
+            'idSpectacle' => $idSpectacle,
+            'idScene' => $idScene,
+        ]);
+    }
+
+    /**
+     * Return the current thread log content as JSON. Polled by the log page.
+     */
+    public function getLogContent()
+    {
+        $logFile = __DIR__ . '/../threads/error.log';
+        $content = '';
+        if (file_exists($logFile)) {
+            $content = file_get_contents($logFile);
+        } else {
+            $content = "(No log file found: $logFile)";
+        }
+
+        header('Content-Type: application/json');
+        echo json_encode(['ok' => true, 'log' => $content]);
+        exit;
+    }
+
+    // Compatibility wrappers matching routed action names
+    public function log(array $params)
+    {
+        $this->showLog($params);
+    }
+
+    public function logContent(array $params)
+    {
+        $this->getLogContent($params);
     }
 
     public function removeFixtureForm(array $params)
@@ -302,17 +382,22 @@ class SceneController
 
         $idSpectacle = $params['idSpectacle'] ?? null;
         $idScene = $params['idScene'] ?? null;
+        var_dump($idSpectacle, $idScene);
+
         if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
         if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }
-        if (!empty($dVueError))
-        {
+        if (!empty($dVueError)) {
             echo $twig->render(self::SPECTACLE_LIST_VIEW, ['dVueError' => $dVueError]);
             return;
         }
 
         $fixture = $this->service->getFixtureInScene($idScene);
 
-        echo $twig->render('scene/SceneRemoveFixtureForm.twig', ['fixtures' => $fixture, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+        echo $twig->render('scene/SceneRemoveFixtureForm.twig', [
+            'fixtures' => $fixture,
+            'idSpectacle' => $idSpectacle,
+            'idScene' => $idScene,
+        ]);
     }
 
     public function removeFixture(array $params)
@@ -326,21 +411,23 @@ class SceneController
         if ($elem !== null ) {
             $elem = explode('-', $elem);
             $idFixture = (int)$elem[0];
-            $idMode = (int)$elem[1];
         }
 
         if (!Validation::valType($idSpectacle, 'int')) { $dVueError[] = self::INVALID_ID_SPECTACLE; }
         if (!Validation::valType($idScene, 'int')) { $dVueError[] = self::INVALID_ID_SCENE; }
         if (!Validation::valType($idFixture, 'int')) { $dVueError[] = 'Identifiant de projecteur invalide.'; }
 
-        if (!empty($dVueError))
-        {
-            echo $twig->render('scene/SceneRemoveFixtureForm.twig', ['dVueError' => $dVueError, 'idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+        if (!empty($dVueError)) {
+            echo $twig->render('scene/SceneRemoveFixtureForm.twig', [
+                'dVueError' => $dVueError,
+                'idSpectacle' => $idSpectacle,
+                'idScene' => $idScene,
+            ]);
             return;
         }
         $this->service->removeFixtureFromScene($idScene, $idFixture);
-        $this->showDetailScene(['idSpectacle' => $idSpectacle, 'idScene' => $idScene]);
+        $_SESSION['flash'] = ['success' => 'Fixture retirée de la scène.'];
+        redirect($GLOBALS['path'] . '/user/spectacle/' . $idSpectacle . '/scene/change/showDetailScene/' . $idScene);
 
-    }
-
+    } 
 }

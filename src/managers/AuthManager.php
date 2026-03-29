@@ -5,7 +5,8 @@ use gateways\UserGateway;
 use config\Connection;
 
 
-class AuthManager {
+class AuthManager
+{
     private UserGateway $uGateway;
 
     public function __construct()
@@ -17,8 +18,7 @@ class AuthManager {
     public function logInByEmail(string $email, string $password): bool
     {
         $pwHash = $this->uGateway->getPasswordHashByEmail($email);
-        if ($pwHash && password_verify($password, $pwHash)) 
-        {
+        if ($pwHash && password_verify($password, $pwHash)) {
             $this->logIn($email);
             return true;
         }
@@ -29,19 +29,17 @@ class AuthManager {
     {
         $user = $this->uGateway->getUserByEmail($username)[0];
         $_SESSION['id'] = $user['id'];
-        if ($user['isAdmin']) 
-        {
-            $_SESSION['role'] = 'admin';  
+        if ($user['isAdmin']) {
+            $_SESSION['role'] = 'admin';
         } else {
             $_SESSION['role'] = 'user';
         }
     }
 
-    public function logInByUsername(string $username, string $password): bool 
+    public function logInByUsername(string $username, string $password): bool
     {
         $pwHash = $this->uGateway->getPasswordHashByUsername($username);
-        if ($pwHash && password_verify($password, $pwHash))
-        {
+        if ($pwHash && password_verify($password, $pwHash)) {
             $user = $this->uGateway->getUserByUsername($username)[0];
             $_SESSION['id'] = $user['id'];
             return true;
@@ -49,17 +47,16 @@ class AuthManager {
         return false;
     }
 
-    public function logout(): void 
+    public function logout(): void
     {
         session_unset();
         session_destroy();
     }
 
-    public function register(string $username, string $password, string $email): bool 
+    public function register(string $username, string $password, string $email): bool
     {
 
-        if (!empty($this->uGateway->getUserByUsername($username)) || !empty($this->uGateway->getUserByEmail($email)))
-        {
+        if (!empty($this->uGateway->getUserByUsername($username)) || !empty($this->uGateway->getUserByEmail($email))) {
             return false;
         }
         $this->uGateway->postUser($username, $email, password_hash($password, PASSWORD_BCRYPT));

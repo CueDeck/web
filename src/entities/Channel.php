@@ -1,14 +1,15 @@
 <?php
 namespace entities;
 
-class Channel extends Element 
+class Channel extends Element
 {
     private int $numChannel;
     private int $value;
-    private ChannelType $type;
+    private string $type;
     private bool $isTechnical;
 
-    public function __construct(int $id, int $numChannel, int $value, ChannelType $type, bool $isTechnical){
+    public function __construct(int $id, int $numChannel, int $value, string $type, bool $isTechnical)
+    {
         $this->id = $id;
         $this->numChannel = $numChannel;
         $this->value = $value;
@@ -38,10 +39,10 @@ class Channel extends Element
 
     public function getType(): string
     {
-        return $this->type->value;
+        return $this->type;
     }
 
-    public function setType(ChannelType $type): void
+    public function setType(string $type): void
     {
         $this->type = $type;
     }

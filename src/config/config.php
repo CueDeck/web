@@ -8,7 +8,7 @@ $passwd="meow";
 
 // $dsn="mysql:host=londres.uca.local;dbname=dbelchieze";
 // $user="elchieze";
-// $passwd="achanger"; 
+// $passwd="achanger";
 
 
 // MAMP Database
@@ -26,6 +26,3 @@ $passwd="meow";
 // $dsn="mysql:host=localhost;dbname=regiemaster";
 // $user="root";
 // $passwd="root";
-
-
-?>

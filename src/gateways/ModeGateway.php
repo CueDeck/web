@@ -22,18 +22,17 @@ class ModeGateway extends Gateway
     public function postMode(int $idFixture, string $name): string|bool
     {
         $query = "INSERT INTO Mode VALUES (null, :name, :idFixture)";
-        $this->co->executeQuery($query, 
-        [':name' => [$name, PDO::PARAM_STR],
-         ':idFixture' => [$idFixture, PDO::PARAM_INT]]);
+        $this->co->executeQuery($query, [
+            ':name' => [$name, PDO::PARAM_STR],
+            ':idFixture' => [$idFixture, PDO::PARAM_INT]
+        ]);
         return $this->getLastInsertedId();
     }
 
     public function putMode(int $idMode, string $name): void
     {
         $query = "UPDATE Mode SET name = :name WHERE id = :idMode";
-        $this->co->executeQuery($query, 
-        [':name' => [$name, PDO::PARAM_STR],
-         ':idMode' => [$idMode, PDO::PARAM_INT]]);
+        $this->co->executeQuery($query, [':name' => [$name, PDO::PARAM_STR], ':idMode' => [$idMode, PDO::PARAM_INT]]);
     }
 
     public function deleteMode(int $idMode): void

@@ -12,9 +12,8 @@ $threadPidFile = __DIR__ . '/thread.pid';
 
 file_put_contents($threadPidFile, getmypid());
 
-// Récupérer le token d'authentification et le host passés en paramètres
+// Récupérer le token d'authentification
 $authToken = $argv[2] ?? null;
-$customHost = $argv[3] ?? null;
 
 // Reconstituer la session avec le token
 if ($authToken) {
@@ -22,22 +21,21 @@ if ($authToken) {
     $_SESSION['auth_token'] = $authToken;
 }
 
-// Propager le host custom au thread et au ProcessManager
-if ($customHost) {
-    $GLOBALS['host'] = $customHost;
-    if (session_status() === PHP_SESSION_ACTIVE) {
-        $_SESSION['host'] = $customHost;
-    }
-}
 
 $service = new ServiceApi();
+$host = $service->getHost();
+error_log("[RunSequence] Host from service: " . ($host ?: 'NO HOST'));
+
 $manager = new ProcessManager();
 $scenesData = $service->getScenesBySequence($argv[1]);
 try {
+    // Ouvrir une seule websocket pour toute la séquence
+    $manager->openWebsocketConnection($host);
     foreach ($scenesData as $scene) {
         if (!file_exists($threadPidFile)) { break; }
-        $manager->runScene($scene->getId());
+        $manager->runScene($scene->getId(), $host);
     }
+    $manager->closeWebsocketConnection();
 } finally {
     // Nettoyage
     if (file_exists($threadPidFile)) {

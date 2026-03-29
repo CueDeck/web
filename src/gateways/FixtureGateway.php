@@ -4,7 +4,7 @@ namespace gateways;
 use config\Connection;
 use PDO;
 
-class FixtureGateway extends Gateway 
+class FixtureGateway extends Gateway
 {
 
     private const ID_USER = ":idUser";
@@ -19,7 +19,7 @@ class FixtureGateway extends Gateway
 
     public function getPaginated(int $idUser, int $offset, int $limit): array
     {
-        $query = "SELECT f.* FROM Fixture f 
+        $query = "SELECT f.* FROM Fixture f
         JOIN UserFixture uf ON f.id = uf.idFixture and uf.idUser = :idUser
         LIMIT :limit OFFSET :offset ";
         $this->co->executeQuery($query, array(
@@ -60,10 +60,14 @@ class FixtureGateway extends Gateway
 
     public function getFixtureNotInScene(int $idScene, int $idSpectacle): array
     {
-        $query = "SELECT sf.id, f.name, f.manufacturer, f.reference, m.id as mId, m.name as mName, sf.address FROM Fixture f
+        $query = "SELECT sf.id, f.name, f.manufacturer, f.reference, m.id as mId, m.name as mName, sf.address
+                  FROM Fixture f
                   JOIN Mode m ON f.id = m.idFixture
                   JOIN SpectacleFixture sf ON m.id = sf.idMode and sf.idSpectacle = :idSpectacle
-                  WHERE NOT EXISTS (SELECT sf2.idSpectacleFixture FROM Scene_spectacleFixture sf2 WHERE sf2.idScene = :idScene and sf2.idSpectacleFixture = sf.id)";
+                  WHERE NOT EXISTS (
+                        SELECT sf2.idSpectacleFixture
+                        FROM Scene_spectacleFixture sf2
+                        WHERE sf2.idScene = :idScene and sf2.idSpectacleFixture = sf.id)";
         $this->co->executeQuery($query, [
             self::ID_SPECTACLE => [$idSpectacle, PDO::PARAM_INT],
             self::ID_SCENE => [$idScene, PDO::PARAM_INT]
@@ -73,7 +77,8 @@ class FixtureGateway extends Gateway
 
     public function getFixtureInScene(int $idScene): array
     {
-        $query = "SELECT sf.id, f.name, f.manufacturer, f.reference, m.id as mId, m.name as mName, sf.address FROM Fixture f
+        $query = "SELECT sf.id, f.name, f.manufacturer, f.reference, m.id as mId, m.name as mName, sf.address
+                  FROM Fixture f
                   JOIN Mode m ON f.id = m.idFixture
                   JOIN SpectacleFixture sf ON m.id = sf.idMode
                   JOIN Scene_spectacleFixture ssf ON sf.id = ssf.idSpectacleFixture and ssf.idScene = :idScene";
@@ -86,29 +91,33 @@ class FixtureGateway extends Gateway
     public function postFixture(array $fixture): string|bool
     {
         $query = "INSERT INTO Fixture VALUES (null, :name, :manufacturer, :reference)";
-        $this->co->executeQuery($query, 
-        [':name' => [$fixture['name'], PDO::PARAM_STR],
-         ':manufacturer' => [$fixture['manufacturer'], PDO::PARAM_STR],
-         ':reference' => [$fixture['reference'], PDO::PARAM_STR]]);
+        $this->co->executeQuery($query, [
+            ':name' => [$fixture['name'], PDO::PARAM_STR],
+            ':manufacturer' => [$fixture['manufacturer'], PDO::PARAM_STR],
+            ':reference' => [$fixture['reference'], PDO::PARAM_STR]
+        ]);
         return $this->getLastInsertedId();
     }
 
     public function postUserFixture(int $idUser, int $idFixture): void
     {
         $query = "INSERT INTO UserFixture VALUES (:idUser, :idFixture)";
-        $this->co->executeQuery($query, 
-        [self::ID_USER => [$idUser, PDO::PARAM_INT],
-         self::ID_FIXTURE => [$idFixture, PDO::PARAM_INT]]);
+        $this->co->executeQuery($query, [
+            self::ID_USER => [$idUser, PDO::PARAM_INT],
+            self::ID_FIXTURE => [$idFixture, PDO::PARAM_INT]
+        ]);
     }
 
     public function putFixture(int $idFixture, array $fixture): void
     {
-        $query = "UPDATE Fixture SET name = :name, manufacturer = :manufacturer, reference = :reference WHERE id = :idFixture";
-        $this->co->executeQuery($query, 
-        [':name' => [$fixture['name'], PDO::PARAM_STR],
-         ':manufacturer' => [$fixture['manufacturer'], PDO::PARAM_STR],
-         ':reference' => [$fixture['reference'], PDO::PARAM_STR],
-         self::ID_FIXTURE => [$idFixture, PDO::PARAM_INT]]);
+        $query = "UPDATE Fixture SET name = :name, manufacturer = :manufacturer, reference = :reference
+                WHERE id = :idFixture";
+        $this->co->executeQuery($query, [
+            ':name' => [$fixture['name'], PDO::PARAM_STR],
+            ':manufacturer' => [$fixture['manufacturer'], PDO::PARAM_STR],
+            ':reference' => [$fixture['reference'], PDO::PARAM_STR],
+            self::ID_FIXTURE => [$idFixture, PDO::PARAM_INT]
+        ]);
     }
 
     public function deleteFixture(int $idFixture): void
@@ -120,10 +129,11 @@ class FixtureGateway extends Gateway
     public function postFixtureToSpectacle(int $idSpectacle, int $idMode, int $address): string|bool
     {
         $query = "INSERT INTO SpectacleFixture VALUES (null, :address, :idMode, :idSpectacle)";
-        $this->co->executeQuery($query, 
-        [self::ID_SPECTACLE => [$idSpectacle, PDO::PARAM_INT],
-         ':idMode' => [$idMode, PDO::PARAM_INT],
-         ':address' => [$address, PDO::PARAM_INT]]);
+        $this->co->executeQuery($query, [
+            self::ID_SPECTACLE => [$idSpectacle, PDO::PARAM_INT],
+            ':idMode' => [$idMode, PDO::PARAM_INT],
+            ':address' => [$address, PDO::PARAM_INT]
+        ]);
         return $this->getLastInsertedId();
     }
 
@@ -131,16 +141,16 @@ class FixtureGateway extends Gateway
     {
         $query = "DELETE FROM SpectacleFixture
                   WHERE id = :idFixture";
-        $this->co->executeQuery($query, 
-        [self::ID_FIXTURE => [$idFixture, PDO::PARAM_INT]]);
+        $this->co->executeQuery($query, [self::ID_FIXTURE => [$idFixture, PDO::PARAM_INT]]);
     }
 
     public function postFixtureToScene(int $idScene, int $idFixture): string|bool
     {
         $query = "INSERT INTO Scene_spectacleFixture VALUES (:idFixture, :idScene)";
-        $this->co->executeQuery($query, 
-        [self::ID_SCENE => [$idScene, PDO::PARAM_INT],
-         self::ID_FIXTURE => [$idFixture, PDO::PARAM_INT]]);
+        $this->co->executeQuery($query, [
+            self::ID_SCENE => [$idScene, PDO::PARAM_INT],
+            self::ID_FIXTURE => [$idFixture, PDO::PARAM_INT]
+        ]);
         return $this->getLastInsertedId();
     }
 
@@ -148,9 +158,10 @@ class FixtureGateway extends Gateway
     {
         $query = "DELETE FROM Scene_spectacleFixture
                   WHERE idScene = :idScene AND idSpectacleFixture = :idSpectacleFixture";
-        $this->co->executeQuery($query, 
-        [self::ID_SCENE => [$idScene, PDO::PARAM_INT],
-         ':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT]]);
+        $this->co->executeQuery($query, [
+            self::ID_SCENE => [$idScene, PDO::PARAM_INT],
+            ':idSpectacleFixture' => [$idSpectacleFixture, PDO::PARAM_INT]
+        ]);
     }
 
     public function getValuesConfigSpectacleFixture(int $idSpectacleFixture): array
